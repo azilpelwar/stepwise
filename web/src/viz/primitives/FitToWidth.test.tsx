@@ -121,3 +121,22 @@ describe('FitToWidth (VS-55)', () => {
     expect(f).toHaveAttribute('data-zoom', '0.55');
   });
 });
+
+describe('FitToWidth oscillation guard', () => {
+  it('stops after MAX_BURST size changes when the panel width depends on the zoom (no update-depth error)', () => {
+    // A view that also scales to its box: zoomed it reports a much wider natural width, unzoomed a narrower one,
+    // so a naive fit flips between two sizes forever.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (!this.classList.contains('viz-fit-natural')) return new DOMRect(0, 0, 0, 0);
+      const zoom = parseFloat((this.parentElement as HTMLElement).style.zoom) || 1;
+      const natural = zoom >= 0.5 ? 900 : 400;
+      return new DOMRect(0, 0, natural * zoom, 40 * zoom);
+    });
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { container, rerender } = render(<FitToWidth floor={0.3}>wide</FitToWidth>);
+    rerender(<FitToWidth floor={0.3}>wider</FitToWidth>);
+    const zoom = Number(container.querySelector('.viz-fit')?.getAttribute('data-zoom'));
+    expect(zoom).toBeGreaterThan(0);
+    expect(errors.mock.calls.flat().join(' ')).not.toMatch(/Maximum update depth/);
+  });
+});

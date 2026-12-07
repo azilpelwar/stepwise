@@ -10,13 +10,19 @@
  * measured in a layout effect after every commit, before paint, so a panel whose content just grew (a queue that
  * gained an item) is zoomed in the same frame and never sticks out for a frame; a ResizeObserver catches size changes
  * that come from outside (the viewport, the column, a late web font). The effect only reads two widths and sets state
- * when one moved by half a pixel or more, so it settles after at most one extra render.
+ * when one moved by a whole pixel or more, so it normally settles after one extra render. A panel whose own width
+ * depends on the zoom (a view that also scales to its box) could otherwise flip between two sizes forever; a burst
+ * guard stops after MAX_BURST size changes before the next animation frame and keeps the last size (CI saw React's
+ * "Maximum update depth exceeded" at 375px on the tree and heap panels).
  */
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { fitZoom } from './fitZoom';
 import { useCompact } from './motion';
 
 type Size = { available: number; natural: number };
+
+/** Size changes allowed before the next animation frame; more means the measurement is oscillating. */
+export const MAX_BURST = 4;
 
 export function FitToWidth({
   children,
@@ -40,17 +46,34 @@ export function FitToWidth({
   const zoomBox = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size>({ available: 0, natural: 0 });
+  const burst = useRef(0);
+  const frame = useRef<number | null>(null);
   const measure = useCallback(() => {
     const o = outer.current;
     const z = zoomBox.current;
     const i = inner.current;
     if (!fit || !o || !z || !i) return;
     const applied = parseFloat(z.style.zoom) || 1;
-    const next = { available: o.clientWidth, natural: i.getBoundingClientRect().width / applied };
-    setSize((s) =>
-      Math.abs(s.available - next.available) < 0.5 && Math.abs(s.natural - next.natural) < 0.5 ? s : next,
-    );
+    const next = { available: o.clientWidth, natural: Math.round(i.getBoundingClientRect().width / applied) };
+    setSize((s) => {
+      if (Math.abs(s.available - next.available) < 1 && Math.abs(s.natural - next.natural) < 1) return s;
+      if (burst.current >= MAX_BURST) return s;
+      burst.current += 1;
+      if (frame.current === null && typeof requestAnimationFrame === 'function') {
+        frame.current = requestAnimationFrame(() => {
+          frame.current = null;
+          burst.current = 0;
+        });
+      }
+      return next;
+    });
   }, [fit]);
+  useLayoutEffect(
+    () => () => {
+      if (frame.current !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
   // Every commit: new content (children) is measured before the browser paints it (no one-frame overflow).
   useLayoutEffect(() => measure());
   useLayoutEffect(() => {
