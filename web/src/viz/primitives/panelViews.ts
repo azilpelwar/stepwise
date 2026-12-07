@@ -5,6 +5,7 @@ import type { ComponentType } from 'react';
 import type { PanelState } from '../engine/types';
 import { ArrayView } from './ArrayView';
 import { HashMapView } from './HashMapView';
+import { NeedRowView } from './NeedRowView';
 import { PairGridView } from './PairGridView';
 
 /** Props every panel view receives from `VizStage`; `options` are the slot's per-kind extras (e.g. `tall`). */
@@ -23,3 +24,4 @@ export function panelView(kind: string): ComponentType<PanelViewProps> | undefin
 registerPanelView('array', ArrayView);
 registerPanelView('hashmap', HashMapView);
 registerPanelView('pairgrid', PairGridView);
+registerPanelView('need', NeedRowView);

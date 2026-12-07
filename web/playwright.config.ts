@@ -56,6 +56,8 @@ export default defineConfig({
       url: 'http://localhost:5173',
       reuseExistingServer: true,
       timeout: 60_000,
+      // FR-44: the About page's build links (same default as docker-compose.yml).
+      env: { VITE_REPO_URL: process.env.VITE_REPO_URL ?? 'https://github.com/azilpelwar/stepwise' },
     },
   ],
 });

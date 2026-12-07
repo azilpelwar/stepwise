@@ -1,0 +1,23 @@
+/**
+ * Lazy problem registry: slug → loader, so each problem is its own chunk (NFR-1, D-029). Orchestrator-owned: each
+ * problem slice gets one line here.
+ */
+import type { ProblemModule } from './types';
+
+type Loader = () => Promise<{ default: ProblemModule }>;
+
+export const problemLoaders: Record<string, Loader> = {
+  'two-sum': () => import('./two-sum'),
+};
+
+export function hasProblemModule(slug: string): boolean {
+  return Object.hasOwn(problemLoaders, slug);
+}
+
+/** Loads the module of `slug`, or null when no module is registered. */
+export async function loadProblemModule(slug: string): Promise<ProblemModule | null> {
+  const load = Object.hasOwn(problemLoaders, slug) ? problemLoaders[slug] : undefined;
+  return load ? (await load()).default : null;
+}
+
+export type { ProblemModule } from './types';

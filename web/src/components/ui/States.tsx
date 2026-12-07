@@ -53,12 +53,16 @@ export function EmptyState({
   title,
   description,
   action,
+  headingLevel = 3,
 }: {
   icon?: IconName;
   title: string;
   description?: string;
   action?: ReactNode;
+  /** Keep heading order: 2 when the view sits right under the page h1. */
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <div className="px-6 py-12 text-center">
       <div className="mb-4 inline-flex">
@@ -66,7 +70,7 @@ export function EmptyState({
           <Icon name={icon} size={24} />
         </IconWell>
       </div>
-      <h3 className="mb-2 text-lg font-medium tracking-tight text-ds-text">{title}</h3>
+      <Heading className="mb-2 text-lg font-medium tracking-tight text-ds-text">{title}</Heading>
       {description && <p className="mx-auto mb-4 max-w-sm text-[15px] leading-relaxed text-ds-muted">{description}</p>}
       {action}
     </div>

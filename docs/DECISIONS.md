@@ -174,3 +174,16 @@ Search matches a title substring or the exact LeetCode number (optional `#`). UR
 
 ## D-034 Primitives styling (S06)
 Visualization styling is one CSS file (`web/src/viz/primitives/viz.css`) using only design tokens (`--ds-*` plus project tokens `--viz-slate15`, `--viz-on-accent` added to `web/src/styles/tokens.css`), because the prototype's absolute geometry and pseudo-elements don't map to Tailwind utilities. Compact breakpoint 640px, values 15px there (spec over prototype). A `link` stays drawn while the frame's effects contain it. `VizStage` needs a `frameKey` that changes with example, approach and frame.
+
+## D-035 Problem module contract (S08)
+`web/src/viz/problems/types.ts` defines `ProblemModule` (slug, explainer, explainerLayout, approaches key → {trace,
+panelKinds, effectKinds, counterLabel, layout}, inputs {limits, validate, randomValid}, reference, leadPanel,
+orderInsensitive, resultDetails). Layouts are plain data the page maps onto `VizStage`. Explainer frames may carry
+`goal` and `enter` (ProblemExplainerFrame). Explainer arcs live inside the lead array panel state. A `link` that
+must stay drawn is repeated on later frames. `web/src/viz/problems/index.ts` is a lazy import map (one chunk per
+problem, NFR-1). Two Sum's validation messages: §9 text for the pair rule; others from the prototype.
+
+## D-036 About build links (S09)
+Links are `${VITE_REPO_URL}/blob/main/<path>`; unset, empty or non-http(s) → file names only. compose passes
+`VITE_REPO_URL` (default https://github.com/azilpelwar/stepwise; set empty to disable). `VITE_HAS_REPORT` is
+computed in vite.config.ts from `docs/auto/REPORT.md`, which compose passes as an extra build context.

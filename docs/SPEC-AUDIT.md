@@ -44,8 +44,8 @@
 | FR-40 | 151 | Chips "Example 1", "Example 2", "Edge: …", "Custom". Custom opens the problem's form (§7.5); Run validates;... | planned | |
 | FR-41 | 152 | Custom input has no scenario: the scenario strip is hidden and cells show no names. | planned | |
 | FR-42 | 156 | One sentence per frame (≤ 140 chars) in a band under the visualization, announced via aria-live="polite". K... | planned | |
-| FR-43 | 160 | Sections: what Stepwise is; how a problem works (two stages, scenarios, approaches); player shortcuts table... | planned | |
-| FR-44 | 161 | "How Stepwise was built": 3–5 sentences on the agent-harness workflow, then links to these files in the pub... | planned | |
+| FR-43 | 160 | Sections: what Stepwise is; how a problem works (two stages, scenarios, approaches); player shortcuts table... | delivered | /about (web/src/pages/About.tsx): What Stepwise is; How a problem works (two stages, scenarios, approaches); player shortcuts table with the FR-24..FR-28 keys (Space, ←/→, Home/End, Shift+←/Shift+→, arrows on the scrubber); legend of the 9 §6.1 states + pointer tag + range band drawn with the real ArrayView; credits and disclaimer (FR-2 text); licence (solutions MIT). About.test.tsx + e2e/about.spec.ts (light, dark, 375px axe clean, no horizontal scroll), screenshots .harness/screenshots/about*.png. Static page, so no loading/empty/error states (SCREENS.md). |
+| FR-44 | 161 | "How Stepwise was built": 3–5 sentences on the agent-harness workflow, then links to these files in the pub... | partial | 4 sentences on the harness workflow, then SPEC.md, docs/PLAN.md, docs/DECISIONS.md, docs/design/prototype-two-sum.html linked to ${VITE_REPO_URL}/blob/main/<path> (new tab, rel noopener noreferrer); unset/empty/non-http VITE_REPO_URL → file names only (About.test.tsx both ways; e2e with the compose default https://github.com/azilpelwar/stepwise). docs/auto/REPORT.md is linked only when it exists at build time (vite.config.ts sets VITE_HAS_REPORT; compose passes docs/auto as the `autodocs` build context): it does not exist yet, so the link is not shown. Docker image build not verified here (npm ci inside docker fails in this sandbox); vite build with VITE_REPO_URL verified locally. |
 | FR-45 | 165 | Problems are listed in pattern order (§8.1), then sortOrder. | partial | API orders by pattern sortOrder, problem sortOrder, lcNumber (test/catalog.test.ts with 5 rows); real data has 1 problem; catalogue UI not built |
 | FR-46 | 166 | Each problem has 1–3 approaches in fixed order; exactly one is the default (optimal). | partial | validator enforces 1-3 approaches, one default (test/content-seed.test.ts); served for P01 only, 12 problems pending |
 | FR-47 | 167 | Each approach has code in exactly three languages: python, javascript, typescript. | partial | validator requires .py/.js/.ts per approach; P01 served with 3 languages; 12 problems pending |
@@ -89,10 +89,10 @@
 | VS-34 | 295 | Animate transform and opacity (plus colour on state changes); 60 fps. | partial | Overlay animates transform/opacity (+ stroke-dashoffset for link draw); CSS transitions colour/transform/opacity only. 60 fps not measured yet. |
 | VS-35 | 296 | Reveal transition (≤ 500 ms): the locked card fades (150 ms) while the problem card collapses into the prob... | planned | |
 | VS-36 | 297 | prefers-reduced-motion: reduce: every transition is instant, including reveal, fly and link; autoplay still... | partial | Reduced motion: VizStage .viz-noanim, overlay plays no chips/animations and draws links instantly (test). @media rule in viz.css. Not checked in a browser screen yet. |
-| VS-40 | 301 | Every approach has a signature: the one visual idea that shows why it works and what it costs. §9 defines i... | planned | |
-| VS-41 | 302 | Two approaches of the same problem must differ in at least two of: panel set, motion vocabulary used, and w... | planned | |
-| VS-42 | 303 | The optimal approach's signature must make its key insight visible on screen at the key moment (e.g. Two Su... | planned | |
-| VS-43 | 304 | Non-optimal approaches must make their cost visible as it grows (a grid of pairs filling up, a recursion tr... | planned | |
+| VS-40 | 301 | Every approach has a signature: the one visual idea that shows why it works and what it costs. §9 defines i... | partial | P01 signatures (every pair visibly / remember then look up) in two-sum tracers + layout; tests only, no screen yet; 12 problems pending |
+| VS-41 | 302 | Two approaches of the same problem must differ in at least two of: panel set, motion vocabulary used, and w... | partial | P01: panel sets, motions and counters differ (checkSignatures in two-sum.test.ts); 12 problems pending |
+| VS-42 | 303 | The optimal approach's signature must make its key insight visible on screen at the key moment (e.g. Two Su... | partial | P01 hash map: probe fly to the hit row + link to the partner cell on "Found the pair" (two-sum.test.ts); not seen on screen yet |
+| VS-43 | 304 | Non-optimal approaches must make their cost visible as it grows (a grid of pairs filling up, a recursion tr... | partial | P01 brute force: pair grid fills per check, counter climbs, ends on comparison bars (two-sum.test.ts); not seen on screen yet; 12 problems pending |
 | VS-50 | 308 | Visualization area: card, 32px padding desktop / 16px mobile; panel titles small uppercase muted (code-like... | partial | VizStage: 32px/16px padding, small uppercase titles, <Code> keeps case, hairline side rows (VizStage.test). No screen yet. |
 | VS-51 | 309 | Array/grid/string cells 52px desktop, 38px mobile; tree/graph nodes 40px; values 17px mono (15px mobile). | partial | 52px/10px cells, 38px/6px <640px (useCompact), values 17/15px (ArrayView.test geometry). No screen yet. |
 | VS-52 | 310 | Arrows and connectors 1.5px with round caps; DP dependency arrows curve around numbers. | partial | Arcs/links stroke 1.5 round caps (viz.css); DP arrows belong to DPTableView (later). Partial by design. |
@@ -117,20 +117,20 @@
 | EN-14 | 384 | Every key in code is emitted on at least one example. init and return exist in every language. | planned | |
 | EN-15 | 385 | Variable names in pointer tags and Variables exist with identical spelling in all three code files. | planned | |
 | EN-16 | 389 | LeetCode-style signatures: Python class Solution with type hints; JavaScript var fnName = function(...); Ty... | partial | verifier built; P01 6/6 runs via run-local (host Python 3.13, TS 5.9.3); verifier image not built in sandbox (B-1); 12 problems pending |
-| EN-17 | 390 | Same algorithm, variable names and structure in all three, so highlighted lines correspond. JavaScript and ... | planned | |
-| EN-18 | 391 | Idiomatic otherwise (Python dict/deque/heapq; JS/TS Map/Set/arrays; a tiny shared MinHeap class shown in a ... | planned | |
-| EN-19 | 392 | ≤ 40 lines per approach per language where possible; at most one short comment per 10 lines. | planned | |
+| EN-17 | 390 | Same algorithm, variable names and structure in all three, so highlighted lines correspond. JavaScript and ... | partial | P01 snippets: same names/structure in py/js/ts, step keys checked by runProblemChecks (EN-13/EN-14/EN-15); 12 problems pending |
+| EN-18 | 391 | Idiomatic otherwise (Python dict/deque/heapq; JS/TS Map/Set/arrays; a tiny shared MinHeap class shown in a ... | partial | P01 uses dict / Map; 12 problems pending |
+| EN-19 | 392 | ≤ 40 lines per approach per language where possible; at most one short comment per 10 lines. | partial | P01 snippets ≤ 12 lines, no comments; 12 problems pending |
 | EN-20 | 393 | ListNode/TreeNode use LeetCode's definitions, shown in a collapsed "Definitions" block. | planned | |
-| EN-21 | 407 | Inputs that break a problem guarantee are rejected with the specific message in §9. | planned | |
-| EN-22 | 411 | Tracer vs reference: an independent TypeScript reference per problem is run on the examples and 200 seeded ... | planned | |
+| EN-21 | 407 | Inputs that break a problem guarantee are rejected with the specific message in §9. | partial | P01 inputs.validate rejects each limit with its message, pair rule with the §9 text (two-sum.test.ts); not yet wired to the custom-input form; 12 problems pending |
+| EN-22 | 411 | Tracer vs reference: an independent TypeScript reference per problem is run on the examples and 200 seeded ... | partial | P01 tracers vs independent two-pointer reference on 3 examples + 200 seeded inputs (two-sum.test.ts); 12 problems pending |
 | EN-23 | 412 | Snippets vs tests: each problem's tests.json (the 3 examples + ≥ 5 original edge cases) is run against ever... | partial | verifier built; P01 6/6 runs via run-local (host Python 3.13, TS 5.9.3); verifier image not built in sandbox (B-1); 12 problems pending |
 | EN-24 | 413 | Explainer checks per example: EN-8. | planned | |
 | EN-25 | 414 | Frame invariants: schema-valid panels, pointers in bounds, narration ≤ 140, starts init, ends return, ≥ 1 k... | planned | |
-| EN-26 | 415 | Signature check: for problems with 2+ approaches, a test asserts VS-41 from the declared panel kinds, effec... | planned | |
+| EN-26 | 415 | Signature check: for problems with 2+ approaches, a test asserts VS-41 from the declared panel kinds, effec... | partial | P01 signature check in two-sum.test.ts; 12 problems pending |
 | EN-27 | 416 | Visual regression on Example 1, light and dark: explainer last frame; for each approach, solution frame 0, ... | planned | |
-| CT-1 | 454 | Every example has a scenario. The three scenarios of a problem come from three different domains (e.g. shop... | planned | |
-| CT-2 | 455 | The scenario must be one where this exact problem, with these exact inputs, is a reasonable way to model th... | planned | |
-| CT-3 | 456 | Edge-case examples use their scenario to explain the edge (e.g. "Ana's 4 hours + Ana's 4 hours = 8, but one... | planned | |
+| CT-1 | 454 | Every example has a scenario. The three scenarios of a problem come from three different domains (e.g. shop... | partial | P01 three scenarios from shopping / banking / scheduling (meta.json, S03); 12 problems pending |
+| CT-2 | 455 | The scenario must be one where this exact problem, with these exact inputs, is a reasonable way to model th... | partial | P01 scenario answers match expected (explainer narration checked by EN-8); fit is a human check; 12 problems pending |
+| CT-3 | 456 | Edge-case examples use their scenario to explain the edge (e.g. "Ana's 4 hours + Ana's 4 hours = 8, but one... | partial | P01 edge example explains duplicates with the Ana/Ben watch-out; 12 problems pending |
 | CT-4 | 457 | Names are original, plain, ≤ 12 characters, and contain no brands or real people. | partial | validator enforces names ≤ 12 chars and count = element count; P01 names per D-028; originality/no-brands is a human check; 12 problems pending |
 | CT-5 | 478 | Seeding at startup: validate, upsert in one transaction, re-seed only when the content hash changes, delete... | delivered | "content seeded" on first start, "content skipped" on restart, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); invalid content exits 1 naming file+field, removed-problem delete, concurrent seeders: test/content-seed.test.ts |
 | CT-6 | 479 | Summaries, examples, scenarios and tests are original; never LeetCode's text or example values. | partial | P01 summary/scenarios/tests original (summary from the approved prototype; scenarios from SPEC §9); 12 problems pending |
@@ -138,7 +138,7 @@
 | CT-8 | 481 | Titles and numbers match leetcode.com; leetcodeUrl = https://leetcode.com/problems/<lc-slug>/. | partial | leetcodeUrl derived from the slug; P01 title/number match; 12 problems pending |
 | CT-9 | 718 | docs/design/prototype-two-sum.html (provided) and docs/design/README.md: what the prototype decided and why... | planned | |
 | CT-10 | 719 | README.md opens with a one-paragraph product summary, a screenshot of Two Sum's key moment, the live URL, a... | planned | |
-| P01 | 487 | · Two Sum (#1) · Easy · Arrays & Hashing | planned | |
+| P01 | 487 | · Two Sum (#1) · Easy · Arrays & Hashing | partial | web/src/viz/problems/two-sum/ (explainer, brute-force/hash-map tracers per prototype, reference, inputs, layout) + two-sum.test.ts (runProblemChecks on 3 examples + 200 random, prototype frames); verifier 6/6. Not yet seen in the app (problem screen pending) |
 | P02 | 502 | · Valid Parentheses (#20) · Easy · Stacks & Linked Lists | planned | |
 | P03 | 515 | · Best Time to Buy and Sell Stock (#121) · Easy · Two Pointers & Sliding Window | planned | |
 | P04 | 528 | · Longest Substring Without Repeating Characters (#3) · Medium · Two Pointers & Sliding Window | planned | |
@@ -191,8 +191,8 @@
 | AC-7 | 709 | No summary over 600 chars; disclaimer footer on every screen. | planned | |
 | AC-8 | 710 | Every problem opens in Stage 1 with no solution code in the DOM; the reveal finishes within 500 ms and is i... | planned | |
 | AC-9 | 711 | Two Sum matches the prototype (VS-60) at 1280px and 390px in both themes. | planned | |
-| AC-10 | 712 | The About page's "How Stepwise was built" section links to the build documents (FR-44). | planned | |
-| S-1 | 74 | Not found screen for unknown route or slug, "Back to all problems" | planned | |
+| AC-10 | 712 | The About page's "How Stepwise was built" section links to the build documents (FR-44). | partial | Same as FR-44: links to SPEC.md, PLAN.md, DECISIONS.md and the prototype verified in e2e/about.spec.ts; the docs/auto/REPORT.md link appears only once that file exists (written at the end of the auto run) and the web image is rebuilt. |
+| S-1 | 74 | Not found screen for unknown route or slug, "Back to all problems" | partial | web/src/pages/NotFound.tsx (exported, optional description for the Problem slice's unknown slugs): h1 "Not found", h2 "Problem not found", "Back to all problems" LinkButton → /. NotFound.test.tsx; e2e/about.spec.ts unknown route light + dark/375px axe clean, screenshot .harness/screenshots/not-found.png. Unknown slugs: reused by the Problem slice (not wired yet; /p/:slug is still a placeholder). |
 | S-2 | 92 | Stage 1 layout: 40/60 columns >= 900px, one column below, sticky buttons < 640px | planned | |
 | S-3 | 113 | Stage 2 layout: 60/40 columns, mobile collapse rules | planned | |
 | S-4 | 231 | Element states table (9 states with non-colour cues) | partial | All 9 states rendered with non-colour cues in ArrayView (test.each over VISUAL_STATES), map rows and pair cells. No screen yet. |

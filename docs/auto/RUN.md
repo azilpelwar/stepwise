@@ -5,3 +5,4 @@
 02:30 · S01 plan · 🔴 · done (reviewer 1H/16M/13L fixed; 4 product-owner decisions) · 0 tests · f91fd6c
 02:46 · S02 scaffold · 🟢 · done · API 16, web 9, e2e 4 · 03072f5
 03:12 · S03-S05 wave 2 · 🟡 · done (reviewer 0H/4M/10L, all fixed) · API 156, web 161, verifier P01 6/6 · a7b41f0
+03:35 · S06-S07 wave 3 · 🟡 · done (reviewer 0H/2M/6L fixed) · web 314, e2e 13 · d9d9701

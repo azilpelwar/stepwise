@@ -6,6 +6,7 @@ export { arcPath, boundLabel, pointerLevels } from './arrayGeometry';
 export { CellValue } from './CellValue';
 export { HashMapView, type HashMapViewProps } from './HashMapView';
 export { PairGridView, type PairGridViewProps } from './PairGridView';
+export { NeedRowView, type NeedRowViewProps } from './NeedRowView';
 export { StateCue } from './StateCue';
 export { VizStage, Code, type PanelSlot, type VizRow, type VizStageProps } from './VizStage';
 export { describeFrame } from './describe';
