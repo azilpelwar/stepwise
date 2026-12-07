@@ -41,6 +41,10 @@
   --ds-radius-md: 12px;          /* cards, panels */
   --ds-radius-lg: 16px;          /* dialogs, large CTA cards */
   --ds-max: 1180px;              /* content max width */
+
+  /* Visualization (web/src/viz/primitives/viz.css) */
+  --viz-slate15: rgba(100, 116, 139, 0.15); /* neutral wash behind ghost ranges and folds */
+  --viz-on-accent: #ffffff;                 /* text on accent/success/danger fills */
 }
 
 /* Explicit dark choice (set by the theme toggle on <html data-theme="dark">). */
@@ -62,6 +66,8 @@
   --ds-danger: #f87171;
   --ds-danger-soft: rgba(239, 68, 68, 0.15);
   --ds-danger-border: rgba(239, 68, 68, 0.35);
+  --viz-slate15: rgba(148, 163, 184, 0.15);
+  --viz-on-accent: #ffffff;
 }
 
 /* No explicit choice yet: follow the OS. Same values as [data-theme='dark']. */
@@ -84,6 +90,8 @@
     --ds-danger: #f87171;
     --ds-danger-soft: rgba(239, 68, 68, 0.15);
     --ds-danger-border: rgba(239, 68, 68, 0.35);
+    --viz-slate15: rgba(148, 163, 184, 0.15);
+    --viz-on-accent: #ffffff;
   }
 }
 

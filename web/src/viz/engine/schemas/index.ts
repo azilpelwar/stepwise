@@ -1,0 +1,7 @@
+/**
+ * Registers every panel schema. Import this module once (engine checks, problem pages) before validating frames.
+ * Each primitive slice appends its own line.
+ */
+import './array';
+import './hashmap';
+import './pairgrid';

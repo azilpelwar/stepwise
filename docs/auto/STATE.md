@@ -7,8 +7,8 @@
 | S03 | content API | slice | content-api | w2 | done | |
 | S04 | engine | slice | engine | w2 | done | |
 | S05 | verifier | slice | verifier | w2 | done | |
-| S06 | primitives core | ui-slice | primitives-core | w3 | todo | |
-| S07 | catalogue screen | ui-slice | catalogue | w3 | todo | |
+| S06 | primitives core | ui-slice | primitives-core | w3 | done | |
+| S07 | catalogue screen | ui-slice | catalogue | w3 | done | |
 | S08 | Two Sum tracers | slice | problem:two-sum | w4 | todo | |
 | S09 | about + not found | ui-slice | about | w4 | todo | |
 | S10 | problem screen | ui-slice | problem | | todo | Two Sum must match the prototype |

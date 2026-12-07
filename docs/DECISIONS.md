@@ -168,3 +168,9 @@ TypeScript is pinned (5.9.3) in `verifier/package.json`. `verifier/run-local.sh`
 
 ## D-032 Engine contracts (S04)
 `panelKinds` maps panel id → kind; tracer signature `trace(input, { names? })`; manual navigation pauses autoplay (as in the prototype); key-moment/scrub/jump/Replay render without animation; `reached-end` fires on arriving at the last frame and the UI marks viewed only for the default approach; Stage 1 speed fixed at 1×; `fly` 400 ms, `link` 700 ms including a 400 ms delay. Every trace, including random inputs, must have ≥ 1 key moment (EN-25).
+
+## D-033 Catalogue details (S07)
+Search matches a title substring or the exact LeetCode number (optional `#`). URL values: `difficulty=easy|medium|hard`, `status=not-viewed|viewed|bookmarked`; "All" is omitted. Section counts show visible rows; empty sections hide. Difficulty dots: easy success, medium accent, hard danger, always with text. "N of M viewed" uses the API count. Pressed bookmark = accent-soft fill + border (no filled Line Awesome bookmark). Filters sit on one row from 1280px; they wrap at 1024px and below.
+
+## D-034 Primitives styling (S06)
+Visualization styling is one CSS file (`web/src/viz/primitives/viz.css`) using only design tokens (`--ds-*` plus project tokens `--viz-slate15`, `--viz-on-accent` added to `web/src/styles/tokens.css`), because the prototype's absolute geometry and pseudo-elements don't map to Tailwind utilities. Compact breakpoint 640px, values 15px there (spec over prototype). A `link` stays drawn while the frame's effects contain it. `VizStage` needs a `frameKey` that changes with example, approach and frame.

@@ -7,3 +7,7 @@ export const NAV: NavItem[] = [
   { to: '/', label: 'Problems', icon: 'home' },
   { to: '/about', label: 'About', icon: 'info' },
 ];
+
+/** FR-2: shown on every screen, word for word. */
+export const FOOTER_TEXT =
+  'Not affiliated with LeetCode. Problem summaries, examples and scenarios are original. Solutions are MIT licensed.';

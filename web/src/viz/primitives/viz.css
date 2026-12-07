@@ -1,0 +1,911 @@
+/*
+ * Visualization primitives (SPEC §6, VS-1..VS-55). Reproduces docs/design/prototype-two-sum.html (VS-60) with the
+ * design tokens only (var(--ds-*)); where the prototype and SPEC differ, SPEC wins (VS-61): the compact breakpoint is
+ * 640px (VS-51), values are 15px there, and code-like names in panel titles keep their case (VS-50).
+ * Motion durations are 1x values multiplied by --viz-k (speed factor, D-023), set on .viz-stage.
+ */
+:root {
+  /* --viz-slate15 and --viz-on-accent are design tokens: defined per theme in src/styles/tokens.css. */
+  --viz-ease: cubic-bezier(0.2, 0, 0, 1);
+  --viz-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --viz-sans: Inter, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ---------- stage and panel layout (VS-50) ---------- */
+.viz-stage {
+  --viz-k: 1;
+  --viz-pad: 32px;
+  position: relative;
+  padding: var(--viz-pad);
+  display: grid;
+  gap: 20px;
+  background: var(--ds-card);
+  font-variant-numeric: tabular-nums;
+}
+.viz-stage * {
+  font-variant-ligatures: none;
+}
+.viz-label {
+  font: 500 11px/1.6 var(--viz-sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ds-text-muted);
+}
+.viz-label .viz-code {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.viz-muted {
+  color: var(--ds-text-muted);
+  font-size: 13px;
+}
+.viz-panel {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  min-width: 0;
+}
+.viz-panel > .viz-label,
+.viz-panel > .viz-phead {
+  justify-self: stretch;
+}
+.viz-phead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.viz-lead {
+  position: relative;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.viz-scroll {
+  width: 100%;
+  max-width: 100%;
+}
+.viz-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  border-top: 1px solid var(--ds-border);
+  margin: 0 calc(-1 * var(--viz-pad));
+}
+.viz-sides.viz-last {
+  margin-bottom: calc(-1 * var(--viz-pad));
+}
+.viz-sides > div {
+  padding: 20px 24px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.viz-sides > div + div {
+  border-left: 1px solid var(--ds-border);
+}
+
+/* ---------- ArrayView (VS-10) ---------- */
+.viz-arr {
+  position: relative;
+  margin: 0 auto;
+  transition: opacity 0.2s;
+}
+.viz-cell {
+  position: absolute;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text);
+  display: grid;
+  place-items: center;
+  font: 500 17px/1 var(--viz-mono);
+  transition:
+    background-color calc(200ms * var(--viz-k)),
+    color calc(200ms * var(--viz-k)),
+    border-color calc(200ms * var(--viz-k)),
+    box-shadow calc(200ms * var(--viz-k)),
+    opacity calc(250ms * var(--viz-k));
+}
+.viz-compact .viz-cell {
+  font-size: 15px;
+}
+.viz-cell .viz-ix {
+  position: absolute;
+  top: calc(100% + 6px);
+  font: 400 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+.viz-cell .viz-cap {
+  position: absolute;
+  top: calc(100% + 22px);
+  font: 500 11.5px var(--viz-sans);
+  color: var(--ds-text);
+  white-space: nowrap;
+}
+.viz-cell[data-state='active'] {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--viz-on-accent);
+  box-shadow: 0 0 0 1px var(--ds-accent);
+}
+.viz-cell[data-state='compare'] {
+  box-shadow: inset 0 0 0 2px var(--ds-accent);
+  border-color: var(--ds-accent);
+}
+.viz-cell[data-state='range'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent-border);
+}
+.viz-cell[data-state='done'] {
+  background: var(--viz-slate15);
+  color: var(--ds-text-muted);
+  border-color: var(--ds-border);
+}
+.viz-cell[data-state='found'] {
+  background: var(--ds-success-soft);
+  border-color: var(--ds-success);
+  box-shadow: 0 0 0 1px var(--ds-success);
+  color: var(--ds-text);
+}
+.viz-cell[data-state='rejected'] {
+  border: 2px dashed var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+.viz-cell[data-state='ghost'] {
+  border: 1.5px dashed var(--ds-text-muted);
+  background: transparent;
+  color: var(--ds-text-muted);
+}
+.viz-cell[data-state='new'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent);
+}
+.viz-slot {
+  position: absolute;
+  border-radius: 8px;
+  border: 1.5px dashed var(--ds-border);
+  display: grid;
+  place-items: center;
+}
+.viz-slot .viz-ix {
+  position: absolute;
+  top: calc(100% + 6px);
+  font: 400 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+.viz-strike {
+  text-decoration: line-through;
+  text-decoration-color: var(--ds-danger);
+}
+/* found: check badge (non-colour cue, §6.1) */
+.viz-check {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ds-success);
+  color: var(--viz-on-accent);
+  font: 600 10px/16px var(--viz-sans);
+  text-align: center;
+}
+/* ghost: "best" label (non-colour cue, §6.1) */
+.viz-best {
+  position: absolute;
+  top: -9px;
+  right: -8px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text-muted);
+  border-radius: 4px;
+  padding: 0 4px;
+  font: 500 10px/14px var(--viz-sans);
+}
+
+/* pointer tags (VS-3) */
+.viz-ptr {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  transition:
+    transform calc(250ms * var(--viz-k)) var(--viz-ease),
+    opacity calc(200ms * var(--viz-k));
+  font: 500 12px/1.5 var(--viz-mono);
+  background: var(--ds-card);
+  border: 1px solid var(--ds-border-strong);
+  color: var(--ds-text-muted);
+  border-radius: 999px;
+  padding: 1px 9px;
+  white-space: nowrap;
+}
+.viz-ptr[data-primary='true'] {
+  color: var(--ds-accent-text);
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+}
+.viz-ptr::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-top-color: var(--ds-border-strong);
+  border-bottom: 0;
+}
+.viz-ptr[data-primary='true']::after {
+  border-top-color: var(--ds-accent-border);
+}
+
+/* arcs (VS-10, VS-52) */
+.viz-arcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.viz-arcs path {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.viz-arcl {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 500 12px/1.5 var(--viz-mono);
+  border-radius: 6px;
+  padding: 1px 8px;
+  white-space: nowrap;
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+  border: 1px solid var(--ds-success-border);
+  z-index: 1;
+}
+.viz-arcl[data-state='rejected'] {
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+  border-color: var(--ds-danger-border);
+}
+.viz-arcl[data-state='compare'] {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-text);
+  border-color: var(--ds-accent-border);
+}
+
+/* range bands with bracket ends (§6.1 range, ghost, found) */
+.viz-range {
+  --viz-range-c: var(--ds-accent);
+  position: absolute;
+  background: var(--ds-accent-soft);
+  border-radius: 6px;
+  transition:
+    transform calc(250ms * var(--viz-k)) var(--viz-ease),
+    width calc(250ms * var(--viz-k)) var(--viz-ease),
+    opacity calc(200ms * var(--viz-k));
+}
+.viz-range::before,
+.viz-range::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border: 2px solid var(--viz-range-c);
+}
+.viz-range::before {
+  left: 0;
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+}
+.viz-range::after {
+  right: 0;
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+.viz-range[data-state='found'] {
+  --viz-range-c: var(--ds-success);
+  background: var(--ds-success-soft);
+}
+.viz-range[data-state='ghost'] {
+  --viz-range-c: var(--ds-text-muted);
+  background: transparent;
+  outline: 1.5px dashed var(--ds-text-muted);
+  outline-offset: -1px;
+}
+.viz-range[data-state='ghost']::before,
+.viz-range[data-state='ghost']::after {
+  border-style: dashed;
+}
+.viz-range-l {
+  position: absolute;
+  top: -9px;
+  left: 8px;
+  font: 500 10px/16px var(--viz-sans);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--ds-card);
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+
+/* ---------- target badge, goal line, output / result card ---------- */
+.viz-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--ds-text-muted);
+  background: var(--ds-card);
+  transition:
+    opacity calc(250ms * var(--viz-k)),
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.viz-badge b {
+  font: 500 18px var(--viz-mono);
+  color: var(--ds-text);
+}
+.viz-badge[data-emphasized='true'] {
+  border-color: var(--ds-accent);
+  box-shadow: inset 0 0 0 1px var(--ds-accent);
+}
+.viz-goal {
+  font-size: 14px;
+  color: var(--ds-text-muted);
+  min-height: 22px;
+  text-align: center;
+}
+.viz-out {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--ds-success);
+  background: var(--ds-success-soft);
+  border-radius: 12px;
+  padding: 10px 18px;
+}
+.viz-out[data-state='rejected'] {
+  border-color: var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+.viz-out .viz-out-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.viz-out .viz-v {
+  font: 500 26px/1.2 var(--viz-mono);
+}
+.viz-out .viz-x {
+  font-size: 12.5px;
+  color: var(--ds-text-muted);
+}
+
+/* ---------- need row + probe chip ---------- */
+.viz-needrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 400 14px var(--viz-mono);
+  color: var(--ds-text-muted);
+  min-height: 40px;
+  border-top: 1px dashed var(--ds-border);
+  padding-top: 16px;
+}
+.viz-needrow .viz-lbl {
+  font: 500 11px var(--viz-sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.viz-probe {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1.5px dashed var(--ds-border-strong);
+  font: 500 16px var(--viz-mono);
+  color: var(--ds-text-muted);
+}
+.viz-probe[data-on='true'] {
+  border: 1.5px solid var(--ds-accent);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-text);
+}
+
+/* ---------- HashMapView (VS-11, VS-53) ---------- */
+.viz-map {
+  display: grid;
+  gap: 6px;
+  font: 500 14px var(--viz-mono);
+  width: 100%;
+  max-width: 280px;
+}
+.viz-mh,
+.viz-mr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  align-items: center;
+  text-align: center;
+  height: 34px;
+  border-radius: 8px;
+}
+.viz-map[data-set='true'] .viz-mh,
+.viz-map[data-set='true'] .viz-mr {
+  grid-template-columns: 1fr;
+}
+.viz-mh {
+  font: 500 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+  height: 18px;
+  letter-spacing: 0.04em;
+}
+.viz-mr {
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  transition:
+    background-color calc(200ms * var(--viz-k)),
+    border-color calc(200ms * var(--viz-k));
+}
+.viz-mr .viz-arrow {
+  color: var(--ds-text-muted);
+}
+.viz-mr small {
+  font: 400 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+  margin-left: 6px;
+}
+.viz-mr[data-state='new'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent-border);
+}
+.viz-mr[data-state='found'] {
+  background: var(--ds-success-soft);
+  border-color: var(--ds-success);
+  box-shadow: 0 0 0 1px var(--ds-success);
+}
+.viz-mr[data-state='active'] {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--viz-on-accent);
+}
+.viz-mr[data-state='active'] .viz-arrow,
+.viz-mr[data-state='active'] small {
+  color: inherit;
+}
+.viz-mr[data-state='compare'] {
+  box-shadow: inset 0 0 0 2px var(--ds-accent);
+  border-color: var(--ds-accent);
+}
+.viz-mr[data-state='done'] {
+  background: var(--viz-slate15);
+  color: var(--ds-text-muted);
+  border-color: var(--ds-border);
+}
+.viz-mr[data-state='rejected'] {
+  border: 2px dashed var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+.viz-mr[data-state='ghost'] {
+  border: 1.5px dashed var(--ds-text-muted);
+  background: transparent;
+  color: var(--ds-text-muted);
+}
+.viz-mr[data-state='range'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent-border);
+}
+.viz-mr.viz-miss {
+  border: 1.5px dashed var(--ds-border-strong);
+  color: var(--ds-text-muted);
+  font: 400 13px var(--viz-sans);
+  grid-template-columns: 1fr;
+}
+.viz-empty {
+  border: 1.5px dashed var(--ds-border);
+  border-radius: 8px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--ds-text-muted);
+  font: 400 13px var(--viz-sans);
+}
+
+/* ---------- PairGridView (VS-25) ---------- */
+.viz-pairs {
+  --pc: 34px;
+  display: grid;
+  gap: 3px;
+  justify-content: start;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.viz-pairs.viz-compact {
+  --pc: 28px;
+}
+.viz-pairs > span {
+  position: relative;
+  width: var(--pc);
+  height: var(--pc);
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font: 500 12px var(--viz-mono);
+}
+.viz-pairs .viz-ph {
+  color: var(--ds-text-muted);
+  font: 400 11px var(--viz-sans);
+}
+.viz-pairs .viz-pc {
+  border: 1px dashed var(--ds-border-strong);
+}
+.viz-pairs .viz-pc[data-state='done'] {
+  border: 1px solid var(--ds-border);
+  background: var(--viz-slate15);
+  color: var(--ds-text-muted);
+}
+.viz-pairs .viz-pc[data-state='default'] {
+  border: 1px solid var(--ds-border-strong);
+}
+.viz-pairs .viz-pc[data-state='active'] {
+  background: var(--ds-accent);
+  color: var(--viz-on-accent);
+  border: 1px solid var(--ds-accent);
+}
+.viz-pairs .viz-pc[data-state='compare'] {
+  border: 1px solid var(--ds-accent);
+  box-shadow: inset 0 0 0 2px var(--ds-accent);
+}
+.viz-pairs .viz-pc[data-state='new'],
+.viz-pairs .viz-pc[data-state='range'] {
+  border: 1px solid var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+}
+.viz-pairs .viz-pc[data-state='found'] {
+  background: var(--ds-success-soft);
+  border: 1.5px solid var(--ds-success);
+  color: var(--ds-text);
+}
+.viz-pairs .viz-pc[data-state='rejected'] {
+  border: 1.5px dashed var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+.viz-pairs .viz-pc[data-state='ghost'] {
+  border: 1.5px dashed var(--ds-text-muted);
+  color: var(--ds-text-muted);
+}
+.viz-pairs .viz-pc[data-negative='true'] {
+  color: var(--ds-text-muted);
+}
+.viz-pairs .viz-check {
+  top: -5px;
+  right: -5px;
+  width: 12px;
+  height: 12px;
+  font-size: 8px;
+  line-height: 12px;
+}
+
+/* ---------- counter, comparison bars ---------- */
+.viz-big {
+  font: 500 34px/1 var(--viz-mono);
+}
+.viz-bars {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.viz-bars li {
+  display: grid;
+  gap: 4px;
+}
+.viz-bars i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ds-accent);
+}
+.viz-bars li[data-optimal='true'] i {
+  background: var(--ds-success);
+}
+
+/* ---------- scenario strip (FR-12) ---------- */
+.viz-rw {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-canvas);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.viz-compact .viz-rw {
+  padding: 10px 12px;
+}
+.viz-rw .viz-t {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+.viz-rw p {
+  margin: 2px 0 8px;
+  font-size: 14px;
+  color: var(--ds-text-muted);
+}
+.viz-rw[data-compact='true'] .viz-maps {
+  margin-top: 6px;
+}
+.viz-rw .viz-maps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.viz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-canvas);
+  color: var(--ds-text-muted);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: normal;
+}
+.viz-well {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-text);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* ---------- narration band (FR-42) ---------- */
+.viz-narr {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 14px 20px;
+  border-top: 1px solid var(--ds-border);
+  background: var(--ds-canvas);
+  min-height: 56px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.viz-km {
+  flex: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ds-accent-text);
+  background: var(--ds-accent-soft);
+  border: 1px solid var(--ds-accent-border);
+  border-radius: 6px;
+  padding: 0 8px;
+}
+
+/* ---------- Variables panel (FR-39) ---------- */
+.viz-vars {
+  margin: 0;
+  padding: 6px 0;
+}
+.viz-vars > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  padding: 7px 20px;
+  font-size: 13.5px;
+  border-top: 1px solid var(--ds-border);
+}
+.viz-vars > div:first-child {
+  border-top: 0;
+}
+.viz-vars dt {
+  font-family: var(--viz-mono);
+  color: var(--ds-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viz-vars dd {
+  margin: 0;
+  font-family: var(--viz-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.viz-vars [data-changed='true'] dd {
+  color: var(--ds-accent-text);
+}
+.viz-vars .viz-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ds-accent);
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* ---------- effect overlay: fly chips and link curves (§6.3) ---------- */
+.viz-ovl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
+}
+.viz-ovl path {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.viz-chips {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.viz-fly {
+  position: absolute;
+  pointer-events: none;
+}
+.viz-fly > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ds-accent);
+  background: var(--ds-card);
+  color: var(--ds-accent-text);
+  font: 500 14px var(--viz-mono);
+  white-space: nowrap;
+}
+
+/* ---------- motion keyframes (§6.3); durations x --viz-k ---------- */
+@keyframes viz-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes viz-exit {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes viz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes viz-fill {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes viz-value {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+@keyframes viz-connect {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes viz-fade {
+  from {
+    opacity: 0;
+  }
+}
+.viz-m-enter {
+  animation: viz-enter calc(250ms * var(--viz-k)) var(--viz-ease) var(--viz-delay, 0ms) backwards;
+}
+.viz-m-exit {
+  animation: viz-exit calc(200ms * var(--viz-k)) var(--viz-ease) forwards;
+}
+.viz-m-rise {
+  animation: viz-rise calc(350ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-m-fill {
+  animation: viz-fill calc(250ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-m-value {
+  display: inline-block;
+  animation: viz-value calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+path.viz-m-connect {
+  stroke-dasharray: 1 1;
+  animation: viz-connect calc(300ms * var(--viz-k)) var(--viz-ease);
+}
+path.viz-m-connect-fade {
+  animation: viz-fade calc(300ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-m-emphasize {
+  animation: viz-fade calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+
+/* jumps and scrubbing render instantly (VS-33); mount animations are only added when motion is on */
+.viz-noanim,
+.viz-noanim * {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .viz-stage,
+  .viz-stage *,
+  .viz-stage *::before,
+  .viz-stage *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- compact (< 640px, VS-50, VS-51) ---------- */
+@media (max-width: 639.98px) {
+  .viz-stage {
+    --viz-pad: 16px;
+  }
+  .viz-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viz-sides > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--ds-border);
+  }
+  .viz-cell {
+    font-size: 15px;
+  }
+  .viz-pairs {
+    --pc: 28px;
+  }
+}
+@media (max-width: 639.98px) {
+  /* VS-55: wide arrays scroll inside their panel; padding keeps labels above the cells visible. */
+  .viz-scroll {
+    overflow-x: auto;
+    padding-top: 8px;
+    margin-top: -8px;
+  }
+}
+/* side-by-side panels align to the start, as the prototype's .sides */
+.viz-sides .viz-panel {
+  justify-items: stretch;
+  align-content: start;
+}

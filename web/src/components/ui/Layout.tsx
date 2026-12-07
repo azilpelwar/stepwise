@@ -1,18 +1,25 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
-import { applyTheme, getAppliedTheme, type ThemeName } from '../../design/tokens';
+import { applyTheme, getAppliedTheme, getSystemTheme, readStoredTheme, type ThemeName } from '../../design/tokens';
 
 /* ---------- Brand mark ---------- */
 
-/** Solid accent square with a white glyph: the only solid-accent icon in the product. */
-export function BrandMark({ size = 32, icon = 'home' }: { size?: number; icon?: IconName }) {
+/** Solid accent square with three white rising bars (steps), as in the prototype. The only solid-accent mark. */
+export function BrandMark({ size = 28 }: { size?: number }) {
+  const unit = size / 28;
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center bg-ds-accent text-white"
-      style={{ width: size, height: size, borderRadius: Math.max(6, Math.round(size / 4)) }}
+      className="inline-flex shrink-0 items-end justify-center bg-ds-accent"
+      style={{ width: size, height: size, borderRadius: Math.round(8 * unit), paddingBottom: Math.round(5 * unit) }}
       aria-hidden="true"
     >
-      <Icon name={icon} size={Math.round(size * 0.56)} />
+      {[8, 13, 18].map((h) => (
+        <span
+          key={h}
+          className="block bg-white"
+          style={{ width: 4 * unit, height: h * unit, borderRadius: 2 * unit, margin: `0 ${1.5 * unit}px` }}
+        />
+      ))}
     </span>
   );
 }
@@ -22,6 +29,21 @@ export function BrandMark({ size = 32, icon = 'home' }: { size?: number; icon?: 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<ThemeName>(() => getAppliedTheme());
   const next: ThemeName = theme === 'dark' ? 'light' : 'dark';
+
+  // Follow the OS theme until the user picks one (FR-52).
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      if (readStoredTheme()) return;
+      const sys = getSystemTheme();
+      document.documentElement.setAttribute('data-theme', sys);
+      setTheme(sys);
+    };
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
   return (
     <button
       type="button"
@@ -56,6 +78,7 @@ export function AppShell({
   activePath,
   renderLink,
   account,
+  footer,
   children,
 }: {
   appName: string;
@@ -63,6 +86,8 @@ export function AppShell({
   activePath: string;
   renderLink: (item: NavItem, className: string, content: ReactNode) => ReactNode;
   account?: ReactNode;
+  /** Shown under every screen, above the mobile bottom bar. */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const isActive = (to: string) => activePath === to || activePath.startsWith(`${to}/`);
@@ -123,7 +148,16 @@ export function AppShell({
         ))}
       </nav>
 
-      <main className="pb-20 md:pb-0">{children}</main>
+      <div className="flex min-h-[calc(100vh-4rem)] flex-col pb-20 md:pb-0">
+        <main className="flex-1">{children}</main>
+        {footer && (
+          <footer className="border-t border-ds-border">
+            <div className="mx-auto flex max-w-ds flex-wrap justify-between gap-x-6 gap-y-1.5 px-6 pb-7 pt-5 text-[13px] text-ds-muted">
+              {footer}
+            </div>
+          </footer>
+        )}
+      </div>
     </div>
   );
 }

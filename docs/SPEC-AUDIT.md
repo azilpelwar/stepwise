@@ -2,12 +2,12 @@
 
 | ID | SPEC line | Requirement | Status | Evidence |
 |---|---|---|---|---|
-| FR-1 | 76 | App shell: brand mark + "Stepwise" on the left; nav "Problems" (/) and "About" (/about); theme toggle on th... | planned | |
-| FR-2 | 77 | Footer on every screen: "Not affiliated with LeetCode. Problem summaries, examples and scenarios are origin... | planned | |
-| FR-3 | 81 | Header: title "Problems", description "13 interview problems, explained step by step.", progress readout "N... | planned | |
-| FR-4 | 82 | Filters in one row (wraps on mobile): search (title or LeetCode number, case-insensitive, trimmed, 0–60 cha... | planned | |
-| FR-5 | 83 | One section per pattern (name, count). Each row: LeetCode number, title, difficulty (status dot + text), ap... | planned | |
-| FR-6 | 84 | States: loading = skeleton rows; empty = "No problems match these filters" + "Clear filters"; error = the A... | planned | |
+| FR-1 | 76 | App shell: brand mark + "Stepwise" on the left; nav "Problems" (/) and "About" (/about); theme toggle on th... | delivered | e2e/shell.spec.ts "brand, nav and the footer": brand mark + Stepwise, Problems/About nav (Problems aria-current), theme toggle; catalogue.spec 375px: bottom nav shown, top nav hidden. /about itself is FR-43 (not built yet). |
+| FR-2 | 77 | Footer on every screen: "Not affiliated with LeetCode. Problem summaries, examples and scenarios are origin... | delivered | Footer lives in AppLayout, so every route has it; e2e/shell.spec.ts checks the exact text on /, /p/two-sum and an unknown route. About and the real Problem screen are later slices and inherit it. |
+| FR-3 | 81 | Header: title "Problems", description "13 interview problems, explained step by step.", progress readout "N... | partial | e2e/catalogue.spec.ts: h1 "Problems", exact description, "0 of 1 viewed" / "1 of 1 viewed" from stepwise.viewed ∩ known slugs, Start with Two Sum / Continue (D-027). Only 1 of 13 problems in content, so the readout shows "of 1" until content lands. |
+| FR-4 | 82 | Filters in one row (wraps on mobile): search (title or LeetCode number, case-insensitive, trimmed, 0–60 cha... | partial | e2e + Catalogue.test.tsx + catalogueFilters.test.ts: search (title or exact LC number, trimmed, maxLength 60), difficulty/status chips, pattern select, AND, URL ?q=&difficulty=&pattern=&status= with replace, unknown values ignored; search box re-syncs from the URL q (nav to / clears it; Catalogue.test.tsx). One row: e2e at 1280px asserts search, pattern select and both chip groups share the same top (±4px), screenshot .harness/screenshots/catalogue-1280.png; wraps on small screens (375px e2e). Verified on real data with only Two Sum / 1 pattern; multi-pattern behaviour proven only on component-test fixtures. |
+| FR-5 | 83 | One section per pattern (name, count). Each row: LeetCode number, title, difficulty (status dot + text), ap... | partial | e2e: section "Arrays & Hashing" with count, row #1 Two Sum, EASY StatusDot, "2 approaches", scenario "Spend a gift card exactly", Viewed text cue, bookmark toggle, link /p/two-sum. One section only on real data (1 of 13 problems); /p/:slug is a placeholder until the Problem slice. |
+| FR-6 | 84 | States: loading = skeleton rows; empty = "No problems match these filters" + "Clear filters"; error = the A... | delivered | e2e: loading = the real /api/problems held ~1 s (route.continue), skeleton (role status "Loading problems") shown, then the Two Sum row; empty "No problems match these filters" + Clear filters; error: the 503 from /api/problems is stubbed with route.fulfill (there is no real way to make the local API fail), shows the API message + Try again, which recovers against the real API. Also Catalogue.test.tsx for all three states. |
 | FR-7 | 88 | Header band: LeetCode number + title (h1), difficulty, pattern chip, approach selector (Stage 2 only, segme... | planned | |
 | FR-8 | 95 | Summary (≤ 600 characters). | planned | |
 | FR-9 | 96 | Input / Output definition: one row per parameter (name in monospace, type chip, one-line description) and o... | planned | |
@@ -51,9 +51,9 @@
 | FR-47 | 167 | Each approach has code in exactly three languages: python, javascript, typescript. | partial | validator requires .py/.js/.ts per approach; P01 served with 3 languages; 12 problems pending |
 | FR-48 | 168 | Each problem has exactly 3 examples; each example has a scenario (§8.3). | partial | validator requires exactly 3 examples with scenarios; P01 served; 12 problems pending |
 | FR-49 | 169 | Deep link: /p/:slug?view=<problem/solution>&approach=<key>&lang=<language>&ex=<1/2/3>&frame=<n> or &in=<bas... | planned | |
-| FR-50 | 173 | Bookmarks toggle the slug in stepwise.bookmarks. | planned | |
-| FR-51 | 174 | Without localStorage the app works fully, without persistence and without an error. | planned | |
-| FR-52 | 175 | Theme follows the OS until chosen; the choice persists (theme). | planned | |
+| FR-50 | 173 | Bookmarks toggle the slug in stepwise.bookmarks. | delivered | e2e: bookmark toggle aria-pressed, stepwise.bookmarks = ["two-sum"], persists across reload, drives the Bookmarked filter. Problem-screen bookmark (FR-7) is a later slice. |
+| FR-51 | 174 | Without localStorage the app works fully, without persistence and without an error. | partial | web/src/lib/storage.ts is the only localStorage access (theme included); e2e "works without localStorage" (getItem/setItem throw): catalogue renders, bookmark works for the visit, theme toggles, no page error. Problem and About screens not built yet. |
+| FR-52 | 175 | Theme follows the OS until chosen; the choice persists (theme). | delivered | e2e/shell.spec.ts: follows emulated OS dark/light until chosen, toggle persists `theme`, survives reload, then ignores OS changes; pre-paint script in index.html. |
 | FR-53 | 183 | GET /api/patterns / [{ slug, name, description, sortOrder, problemCount }], only patterns with problems / | delivered | GET /api/patterns returns only arrays-hashing with problemCount 1, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); test/catalog.test.ts |
 | FR-54 | 184 | GET /api/problems / [{ slug, lcNumber, title, difficulty, pattern, sortOrder, approachCount, scenarioTitle ... | delivered | GET /api/problems exact shape incl. scenarioTitle "Spend a gift card exactly", seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); test/catalog.test.ts |
 | FR-55 | 185 | GET /api/problems/:slug / Full problem (below) / | delivered | GET /api/problems/two-sum full shape (3 examples, 2 approaches x 3 languages), seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); test/catalog.test.ts |
@@ -61,11 +61,11 @@
 | FR-57 | 220 | Unknown slug → 404 {"error":"not_found","message":"Problem not found"}. | delivered | curl /api/problems/nope and --path-as-is /api/problems/../x → 404 exact body, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); malformed slugs in test/catalog.test.ts |
 | FR-58 | 221 | Responses carry Cache-Control: public, max-age=300 and an ETag from the content hash; If-None-Match returns... | delivered | Cache-Control public, max-age=300 + strong ETag; If-None-Match → 304 size 0, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); weak/list/* forms in test/catalog.test.ts |
 | FR-59 | 222 | Code lines arrive with step markers removed and tokens pre-classified (kw, num, str, com, id, punct, ws). | delivered | markers stripped, tokens kw/num/str/com/id/punct/ws in /api/problems/two-sum, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); test/content-tokenize.test.ts |
-| VS-1 | 226 | Built only from the project's design system (its design-system rules and tokens.css): one accent, accent-so... | planned | |
-| VS-2 | 227 | Fonts: Inter 400/500 for UI; JetBrains Mono 400/500 for code and data values only, tabular numerals, ligatu... | planned | |
-| VS-3 | 243 | Pointer tags: pill chips with a caret, text = the variable name exactly as in code; primary pointer in acce... | planned | |
-| VS-10 | 251 | ArrayView: cells (value, index, optional scenario name below), pointer tags, range bands, arcs between cell... | planned | |
-| VS-11 | 252 | HashMapView: rows key → value (+ optional scenario name), dashed "x → not found" row for a miss, empty plac... | planned | |
+| VS-1 | 226 | Built only from the project's design system (its design-system rules and tokens.css): one accent, accent-so... | partial | Component tests: every §6.1 state uses only var(--ds-*) tokens (viz.css) and has a shape/text cue (check badge, strike-through, 'best', ring/outline weight) - ArrayView/HashMapView/PairGridView tests. Not yet seen on a screen. |
+| VS-2 | 227 | Fonts: Inter 400/500 for UI; JetBrains Mono 400/500 for code and data values only, tabular numerals, ligatu... | partial | viz.css: values JetBrains Mono, ligatures off, tabular-nums (17px / 15px <640px). Fonts self-hosted already (main.tsx). Not yet seen on a screen. |
+| VS-3 | 243 | Pointer tags: pill chips with a caret, text = the variable name exactly as in code; primary pointer in acce... | partial | ArrayView.test: pill tags with caret, name as given, primary marked, stacking (22px per level), -1/length slots 'before start'/'past end'. No screen yet. |
+| VS-10 | 251 | ArrayView: cells (value, index, optional scenario name below), pointer tags, range bands, arcs between cell... | partial | web/src/viz/primitives/ArrayView.tsx + ArrayView.test.tsx (values, index, names, pointers, ranges w/ brackets, arcs incl. self-loop, folds, empty). Schema engine/schemas/array.ts. No screen yet. |
+| VS-11 | 252 | HashMapView: rows key → value (+ optional scenario name), dashed "x → not found" row for a miss, empty plac... | partial | HashMapView.tsx + test: key→value rows, names, dashed 'x → not found' miss row (fly target), 'empty' outline, set mode. Schema hashmap.ts. No screen yet. |
 | VS-12 | 253 | StackView: vertical, "top" label, push from above, pop up and out / P02, P06, P07 / | planned | |
 | VS-13 | 254 | QueueView: horizontal, "front"/"back" labels / P07, P08, P09 / | planned | |
 | VS-14 | 255 | LinkedListView: node boxes, next arrows, null terminal, pointer tags; arrow re-targeting redraws the curve ... | planned | |
@@ -79,25 +79,25 @@
 | VS-22 | 263 | HeapView: tree with array form below, linked by index, sift swaps in both / P13 / | planned | |
 | VS-23 | 264 | BucketView: labelled shelves (frequency 1…n), items drop onto shelves / P13 / | planned | |
 | VS-24 | 265 | SeriesView: line with points over days, labelled reference line, profit bracket, ghost "best" bracket / P03 / | planned | |
-| VS-25 | 266 | PairGridView: upper-triangle grid of (i, j) pairs, fills with the checked value; "k of n pairs checked" / P... | planned | |
+| VS-25 | 266 | PairGridView: upper-triangle grid of (i, j) pairs, fills with the checked value; "k of n pairs checked" / P... | partial | PairGridView.tsx + test: upper triangle, filled values/states, 'k of n pairs checked', fill motion, muted negatives. Schema pairgrid.ts. No screen yet. |
 | VS-26 | 267 | StringView: characters as cells; characters can collapse out (used for "remove pairs") / P02, P04, P11 / | planned | |
-| VS-27 | 269 | Universal pieces: scenario strip, narration band, Variables panel, operation counter ("comparisons", "looku... | planned | |
-| VS-30 | 291 | Easing cubic-bezier(0.2, 0, 0, 1) everywhere; no bounce, overshoot, pulse or loop. | planned | |
-| VS-31 | 292 | Durations scale with speed (2× halves, 4× quarters, 0.5× × 1.6). | planned | |
-| VS-32 | 293 | Stepping back renders the previous state with plain state transitions; fly and link play only when stepping... | planned | |
-| VS-33 | 294 | Scrubbing and jumps render without transitions. A new step cancels running transitions and removes in-fligh... | planned | |
-| VS-34 | 295 | Animate transform and opacity (plus colour on state changes); 60 fps. | planned | |
+| VS-27 | 269 | Universal pieces: scenario strip, narration band, Variables panel, operation counter ("comparisons", "looku... | partial | primitives/universal/: ScenarioStrip, NarrationBand, Counter, ResultCard/OutputCard, ComparisonBars, VariablesPanel, TargetBadge, NeedRow + universal.test.tsx (incl. axe-core in jsdom). No screen yet. |
+| VS-30 | 291 | Easing cubic-bezier(0.2, 0, 0, 1) everywhere; no bounce, overshoot, pulse or loop. | partial | engine/timing EASING used by viz.css (--viz-ease) and overlay WAAPI; no bounce/loop keyframes. Component tests only. |
+| VS-31 | 292 | Durations scale with speed (2× halves, 4× quarters, 0.5× × 1.6). | partial | VizStage sets --viz-k = speed factor (test: 2x→0.5, 0.5x→1.6); overlay fly 400ms×factor (test 2x→200). Component tests only. |
+| VS-32 | 293 | Stepping back renders the previous state with plain state transitions; fly and link play only when stepping... | partial | EffectOverlay.test: fly/link/fold play only on 'forward-one'; 'plain'/'none' render static. Needs the player wiring in the problem screen. |
+| VS-33 | 294 | Scrubbing and jumps render without transitions. A new step cancels running transitions and removes in-fligh... | partial | EffectOverlay.test: new frame cancels in-flight animations and removes chips; rapid steps never stack chips; jumps add .viz-noanim (no transitions). Component tests only. |
+| VS-34 | 295 | Animate transform and opacity (plus colour on state changes); 60 fps. | partial | Overlay animates transform/opacity (+ stroke-dashoffset for link draw); CSS transitions colour/transform/opacity only. 60 fps not measured yet. |
 | VS-35 | 296 | Reveal transition (≤ 500 ms): the locked card fades (150 ms) while the problem card collapses into the prob... | planned | |
-| VS-36 | 297 | prefers-reduced-motion: reduce: every transition is instant, including reveal, fly and link; autoplay still... | planned | |
+| VS-36 | 297 | prefers-reduced-motion: reduce: every transition is instant, including reveal, fly and link; autoplay still... | partial | Reduced motion: VizStage .viz-noanim, overlay plays no chips/animations and draws links instantly (test). @media rule in viz.css. Not checked in a browser screen yet. |
 | VS-40 | 301 | Every approach has a signature: the one visual idea that shows why it works and what it costs. §9 defines i... | planned | |
 | VS-41 | 302 | Two approaches of the same problem must differ in at least two of: panel set, motion vocabulary used, and w... | planned | |
 | VS-42 | 303 | The optimal approach's signature must make its key insight visible on screen at the key moment (e.g. Two Su... | planned | |
 | VS-43 | 304 | Non-optimal approaches must make their cost visible as it grows (a grid of pairs filling up, a recursion tr... | planned | |
-| VS-50 | 308 | Visualization area: card, 32px padding desktop / 16px mobile; panel titles small uppercase muted (code-like... | planned | |
-| VS-51 | 309 | Array/grid/string cells 52px desktop, 38px mobile; tree/graph nodes 40px; values 17px mono (15px mobile). | planned | |
-| VS-52 | 310 | Arrows and connectors 1.5px with round caps; DP dependency arrows curve around numbers. | planned | |
-| VS-53 | 311 | Empty structures render their outline with "empty", never blank space. | planned | |
-| VS-54 | 312 | Both themes designed together; every state meets contrast in both. | planned | |
+| VS-50 | 308 | Visualization area: card, 32px padding desktop / 16px mobile; panel titles small uppercase muted (code-like... | partial | VizStage: 32px/16px padding, small uppercase titles, <Code> keeps case, hairline side rows (VizStage.test). No screen yet. |
+| VS-51 | 309 | Array/grid/string cells 52px desktop, 38px mobile; tree/graph nodes 40px; values 17px mono (15px mobile). | partial | 52px/10px cells, 38px/6px <640px (useCompact), values 17/15px (ArrayView.test geometry). No screen yet. |
+| VS-52 | 310 | Arrows and connectors 1.5px with round caps; DP dependency arrows curve around numbers. | partial | Arcs/links stroke 1.5 round caps (viz.css); DP arrows belong to DPTableView (later). Partial by design. |
+| VS-53 | 311 | Empty structures render their outline with "empty", never blank space. | partial | 'empty' outline for ArrayView, HashMapView, PairGridView (tests). Other structures are later slices. |
+| VS-54 | 312 | Both themes designed together; every state meets contrast in both. | partial | viz.css uses only light/dark tokens (+ slate15 per theme); dark rendering spot-checked on a throwaway harness screenshot; contrast to be proven by e2e axe on the problem screen. |
 | VS-55 | 313 | At 1024px, the maximum custom input of every problem fits without horizontal scroll. Under 640px, ArrayView... | planned | |
 | VS-60 | 661 | docs/design/prototype-two-sum.html is the approved look and feel: layout, spacing, type, colours, cell size... | planned | |
 | VS-61 | 662 | Where this spec and the prototype disagree, this spec wins. Known differences the build must apply: the mob... | planned | |
@@ -195,8 +195,8 @@
 | S-1 | 74 | Not found screen for unknown route or slug, "Back to all problems" | planned | |
 | S-2 | 92 | Stage 1 layout: 40/60 columns >= 900px, one column below, sticky buttons < 640px | planned | |
 | S-3 | 113 | Stage 2 layout: 60/40 columns, mobile collapse rules | planned | |
-| S-4 | 231 | Element states table (9 states with non-colour cues) | planned | |
-| S-5 | 275 | Motion vocabulary table (13 motions with 1x durations) | planned | |
+| S-4 | 231 | Element states table (9 states with non-colour cues) | partial | All 9 states rendered with non-colour cues in ArrayView (test.each over VISUAL_STATES), map rows and pair cells. No screen yet. |
+| S-5 | 275 | Motion vocabulary table (13 motions with 1x durations) | partial | motion.ts + viz.css keyframes (enter/exit/rise/fill/value/connect/emphasize), move via transform transitions, fly/link/fold in EffectOverlay; durations from engine/timing. swap/stagger used by later primitives. Component tests only. |
 | S-6 | 319 | Frame / Effect / ExplainerFrame types | planned | |
 | S-7 | 365 | Typed, schema-validated state per primitive | planned | |
 | S-8 | 397 | Custom input editors per type | planned | |

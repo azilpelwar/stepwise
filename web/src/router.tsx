@@ -1,14 +1,16 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AppLayout } from '@/components/AppLayout';
-import { Home } from '@/pages/Home';
+import { Catalogue } from '@/pages/Catalogue';
 import { NotFound } from '@/pages/NotFound';
+import { ProblemPlaceholder } from '@/pages/ProblemPlaceholder';
 
-/** Routes from docs/SCREENS.md. Later screens: /p/:slug (Problem), /about (About). */
+/** Routes from docs/SCREENS.md. Still to come: /about (About); /p/:slug is a placeholder until the Problem slice. */
 export const routes: RouteObject[] = [
   {
     element: <AppLayout />,
     children: [
-      { path: '/', element: <Home /> },
+      { path: '/', element: <Catalogue /> },
+      { path: '/p/:slug', element: <ProblemPlaceholder /> },
       { path: '*', element: <NotFound /> },
     ],
   },

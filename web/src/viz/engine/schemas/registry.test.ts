@@ -126,6 +126,29 @@ describe('base schemas', () => {
     expect(v.ok).toBe(false);
     if (!v.ok) expect(v.errors[0]).toMatch(/^ranges\.0\.to/);
   });
+
+  it('refineSpanBounds with ordered rejects from > to; without it (arcs) both directions pass', () => {
+    const schema = z
+      .object({
+        kind: panelKind('test-order'),
+        cells: z.array(cellSchema),
+        pointers: z.array(pointerSchema),
+        ranges: z.array(rangeSchema),
+        arcs: z.array(arcSchema),
+      })
+      .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.ranges, 'ranges', { ordered: true }))
+      .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.arcs, 'arcs'));
+    registerPanelSchema('test-order', schema);
+    const cells = [1, 2, 3].map((value) => ({ value, state: 'default' }));
+    const base = { kind: 'test-order', cells, pointers: [], arcs: [] };
+    expect(validatePanel({ ...base, ranges: [{ from: 0, to: 2, state: 'range' }] }).ok).toBe(true);
+    expect(validatePanel({ ...base, ranges: [{ from: 1, to: 1, state: 'range' }] }).ok).toBe(true);
+    const bad = validatePanel({ ...base, ranges: [{ from: 2, to: 0, state: 'range' }] });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors[0]).toMatch(/^ranges\.0\.from/);
+    const arcs = [{ from: 2, to: 0, label: 'back', state: 'compare' }];
+    expect(validatePanel({ ...base, ranges: [], arcs }).ok).toBe(true);
+  });
 });
 
 describe('element ids (EN-7 targets)', () => {

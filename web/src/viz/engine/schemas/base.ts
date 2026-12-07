@@ -84,20 +84,27 @@ export function refinePointerBounds<T extends { pointers: ReadonlyArray<{ name: 
 
 /**
  * A `superRefine` callback checking that `from`/`to` of ranges or arcs are element indices in `[0, length − 1]`.
+ * With `ordered` (ranges and folds), `from > to` is rejected too; arcs leave it off because they may point either way.
  */
 export function refineSpanBounds<T>(
   lengthOf: (state: T) => number,
   spansOf: (state: T) => ReadonlyArray<{ from: number; to: number }>,
   key: string,
+  { ordered = false }: { ordered?: boolean } = {},
 ) {
   return (state: T, ctx: RefineCtx): void => {
     const length = lengthOf(state);
     spansOf(state).forEach((s, i) => {
+      let inBounds = true;
       for (const end of ['from', 'to'] as const) {
         const v = s[end];
         if (!Number.isInteger(v) || v < 0 || v >= length) {
+          inBounds = false;
           ctx.addIssue({ code: 'custom', path: [key, i, end], message: `${key}[${i}].${end} ${v} is outside [0, ${length - 1}]` });
         }
+      }
+      if (ordered && inBounds && s.from > s.to) {
+        ctx.addIssue({ code: 'custom', path: [key, i, 'from'], message: `${key}[${i}].from ${s.from} is after to ${s.to}` });
       }
     });
   };

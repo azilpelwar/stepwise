@@ -3,6 +3,8 @@
  * Copied to web/src/design/tokens.ts by /scaffold. Values mirror tokens.css: change both together.
  */
 
+import { getString, setString, STORAGE_KEYS } from '../lib/storage';
+
 export type ThemeName = 'light' | 'dark';
 
 export interface Palette {
@@ -15,6 +17,10 @@ export interface Palette {
   accentText: string;
   success: string;
   danger: string;
+  /** --viz-slate15: neutral wash in visualizations. */
+  vizSlate15: string;
+  /** --viz-on-accent: text on accent/success/danger fills in visualizations. */
+  vizOnAccent: string;
 }
 
 export const lightPalette: Palette = {
@@ -27,6 +33,8 @@ export const lightPalette: Palette = {
   accentText: '#2563eb',
   success: '#047857',
   danger: '#b91c1c',
+  vizSlate15: 'rgba(100, 116, 139, 0.15)',
+  vizOnAccent: '#ffffff',
 };
 
 export const darkPalette: Palette = {
@@ -39,6 +47,8 @@ export const darkPalette: Palette = {
   accentText: '#60a5fa',
   success: '#10b981',
   danger: '#f87171',
+  vizSlate15: 'rgba(148, 163, 184, 0.15)',
+  vizOnAccent: '#ffffff',
 };
 
 export function getPalette(theme: ThemeName): Palette {
@@ -63,15 +73,11 @@ export function withAlpha(hex: string, alpha: number): string {
 
 // ---- Theme plumbing (used by ThemeToggle and the pre-paint script in index.html) ----
 
-export const THEME_STORAGE_KEY = 'theme';
+export const THEME_STORAGE_KEY = STORAGE_KEYS.theme;
 
 export function readStoredTheme(): ThemeName | null {
-  try {
-    const v = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return v === 'light' || v === 'dark' ? v : null;
-  } catch {
-    return null;
-  }
+  const v = getString(STORAGE_KEYS.theme);
+  return v === 'light' || v === 'dark' ? v : null;
 }
 
 export function getSystemTheme(): ThemeName {
@@ -90,10 +96,7 @@ export function getAppliedTheme(): ThemeName {
 /** Set <html data-theme>, remember the choice, and notify non-React listeners (charts). */
 export function applyTheme(theme: ThemeName): void {
   document.documentElement.setAttribute('data-theme', theme);
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch {
-    // storage blocked: the choice lasts for this page view
-  }
+  // storage.ts swallows a blocked localStorage: the choice then lasts for this page view (FR-51).
+  setString(STORAGE_KEYS.theme, theme);
   window.dispatchEvent(new CustomEvent<ThemeName>('themechange', { detail: theme }));
 }
