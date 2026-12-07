@@ -130,5 +130,7 @@ requirements:
   reached within the §9 input limits, so it is never seen in the running app.
 - **EC-21 (`fixture-only`):** a problem without `watchOut` (three chapters) does not exist in the published content;
   covered by fixtures only.
+- **FR-44, AC-10 (`deferred`, accepted):** the About page's "How Stepwise was built" section was removed at the
+  owner's request (D-048); the build documents are linked from this README instead.
 - Rate limits are per app instance (in-memory), not distributed (docs/REDTEAM.md A-3).
 - `429` and `500` responses send `Cache-Control: no-store`, a deliberate departure from FR-58's literal text (D-026).

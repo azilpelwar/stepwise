@@ -93,7 +93,7 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
     await page.goto('/');
     const cont = page.getByRole('link', { name: 'Continue', exact: true });
     await expect(cont).toHaveAttribute('href', '/p/two-sum');
-    await expect(cont).toHaveAccessibleDescription('Two Sum');
+    await expect(cont).toHaveAccessibleDescription('Last opened: Two Sum');
     await expect(page.getByTestId('progress')).toHaveText(`1 of ${problems.length} viewed`);
     await expect(twoSumRow(page)).toContainText('Viewed');
     await page.getByRole('group', { name: 'Status' }).getByRole('button', { name: 'Not viewed' }).click();

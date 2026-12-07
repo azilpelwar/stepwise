@@ -329,3 +329,40 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
 - FR-44: the About page links docs/auto/REPORT.md only when it exists at build time (SPEC "when it exists").
 - Per the human (2026-12-07): S27–S30 were not checkpointed one by one; the full suite and screenshots run once, in
   the final checkpoint.
+
+## D-047 Slower Stage 1 explainer (CR-1)
+- Context: the human (2026-12-07) found the "See the problem" animation too fast. It autoplayed at the Stage 2 1×
+  pace, 900 ms per frame, while each frame carries a narration sentence of up to 140 characters (EN-25). FR-16 sets
+  no Stage 1 pace; FR-29's 900 ms is the Stage 2 speed menu, which Stage 1 does not have.
+- Decision: Stage 1 autoplay holds each frame for `max(2400 ms, 1200 ms + 220 ms × words in its narration)`
+  (`explainerHoldMs` in `web/src/viz/engine/timing.ts`), and explainer motions run at the 0.5× durations (×1.6).
+  A 10-word frame stays up 3.4 s; the longest (~22 words) about 6 s. Stage 2 timing is unchanged.
+- Trade-off: a full explainer now takes roughly 30–60 s instead of 10–18 s. Manual stepping is unaffected.
+
+## D-048 "How Stepwise was built" removed from About (CR-2)
+- Context: the human (2026-12-07) asked to remove the "How Stepwise was built" section from the app.
+- Decision: the section, its build-link code (`web/src/lib/buildLinks.ts`), the `VITE_REPO_URL` / `VITE_HAS_REPORT`
+  build config and the `autodocs` Docker build context are removed. FR-44 and AC-10 are dropped from scope
+  (SPEC-AUDIT `deferred`, accepted by the human). The README keeps its own "How it was built" section.
+- Trade-off: the build documents are only reachable from the repository, not from the app.
+
+## D-049 Primary hover colour (CR-3)
+- Context: the human (2026-12-07) found "Reveal solution" turned grey with unreadable white text on hover in light
+  mode. Cause: `.sw-btn:hover:not(:disabled)` (canvas fill) out-ranks `.sw-btn.sw-pri` in specificity, so every
+  primary `.sw-btn` lost its accent fill on hover; the Stage 1/2 Play button (`.sw-pb.sw-play` vs `.sw-pb:hover`)
+  had the same bug. A pressed `.sw-btn` (Bookmark) also lost its accent-soft fill on hover.
+- Decision: new token `--ds-accent-hover: #1d4ed8` (Tailwind `ds-accent-hover`); every primary fill (sw-pri,
+  sw-play, kit `Button`/`LinkButton` primary) darkens to it on hover instead of `opacity: 0.9`. White on #1d4ed8 is
+  6.7:1 in both themes. Pressed buttons keep their accent-soft fill and darken to `accent-soft-strong` on hover.
+- Trade-off: one extra token beyond the harness design set.
+
+## D-050 Brand links home; "Continue" labelled (CR-4)
+- Context: the human (2026-12-07) asked for the top-left "Stepwise" brand to go to the home page, and asked what
+  the catalogue header's "<problem title> · Continue" was while the readout said "0 of 13 viewed". It is the
+  spec's "Continue (last opened problem)" (§5 screens table, D-027): `stepwise.lastOpened` is set as soon as a
+  problem page opens, while "viewed" (FR-35) needs the default approach to reach its last frame in Stage 2. So
+  opening a problem without finishing it shows Continue with 0 viewed, which is correct but was unlabelled.
+- Decision: the brand (mark + name) is a link to `/` named "Stepwise home" (AppShell `renderBrand`). The Continue
+  hint now reads "Last opened: <title>"; the behaviour stays as the spec defines it (last opened, not last viewed).
+- Trade-off: none beyond a slightly longer header hint.
+

@@ -44,11 +44,10 @@ No login or logout.
   found view (EC-1); success = Stage 1 or 2.
 - Custom input form fields per problem type (§7.5) with the §9 limits; errors under each field (`role="alert"`).
 
-## About (`/about`) — FR-43, FR-44
+## About (`/about`) — FR-43
 
 Sections: what Stepwise is; how a problem works; player shortcuts table; visual-state legend rendered with the real
-primitives; credits and disclaimer; licence; "How Stepwise was built" with repository links from `VITE_REPO_URL`
-(file names only when unset). No loading/empty/error states (static).
+primitives; credits and disclaimer; licence. ("How Stepwise was built", FR-44, was removed: D-048.) No loading/empty/error states (static).
 
 ## Route errors
 

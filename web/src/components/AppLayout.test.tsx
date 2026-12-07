@@ -41,6 +41,14 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     expect(screen.queryByRole('button', { name: /log ?out|sign ?out/i })).not.toBeInTheDocument();
   });
 
+  it('links the brand to the home page from any screen', async () => {
+    renderRoute('/about');
+    const brand = within(screen.getByRole('banner')).getByRole('link', { name: 'Stepwise home' });
+    expect(brand).toHaveAttribute('href', '/');
+    await userEvent.click(brand);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Problems' })).toBeInTheDocument();
+  });
+
   it.each(['/', '/p/two-sum', '/no-such-page'])('shows the exact footer on %s', (path) => {
     renderRoute(path);
     expect(screen.getByRole('contentinfo')).toHaveTextContent(FOOTER);

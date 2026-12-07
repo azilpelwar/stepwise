@@ -23,6 +23,8 @@ export type PlayerLoad = {
   /** Start frame (deep link, Hide solution → last explainer frame). */
   index?: number;
   autoplay?: boolean;
+  /** Per-frame autoplay hold in ms (Stage 1 explainer, D-047); replaces the speed-based hold when set. */
+  frameMs?: readonly number[];
 };
 
 type Internal = { key: string; player: PlayerState; animate: Animate; seq: number };
@@ -67,7 +69,8 @@ export function usePlayer(load: PlayerLoad, opts: { speed: Speed; speedLocked?: 
   }, []);
 
   // Autoplay timer: one pending tick at a time; any state change reschedules.
-  const delay = tickDelay(current.player);
+  const baseDelay = tickDelay(current.player);
+  const delay = baseDelay === null ? null : (load.frameMs?.[current.player.index] ?? baseDelay);
   useEffect(() => {
     if (delay === null) return;
     const id = window.setTimeout(() => dispatch({ type: 'tick' }), delay);

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 const variants = {
-  primary: 'bg-ds-accent text-white hover:opacity-90',
+  primary: 'bg-ds-accent text-white hover:bg-ds-accent-hover',
   secondary: 'border border-ds-border bg-transparent text-ds-text hover:border-ds-border-strong hover:bg-ds-canvas',
 } as const;
 

@@ -28,6 +28,7 @@ module.exports = {
           'accent-soft': 'var(--ds-accent-soft)',
           'accent-soft-strong': 'var(--ds-accent-soft-strong)',
           'accent-border': 'var(--ds-accent-border)',
+          'accent-hover': 'var(--ds-accent-hover)',
           success: 'var(--ds-success)',
           'success-soft': 'var(--ds-success-soft)',
           'success-border': 'var(--ds-success-border)',

@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { APP_NAME, FOOTER_TEXT, NAV } from '@/components/nav';
 import { AppShell } from '@/components/ui';
 
@@ -14,6 +14,11 @@ export function AppLayout() {
         <NavLink to={item.to} end className={className}>
           {content}
         </NavLink>
+      )}
+      renderBrand={(className, content) => (
+        <Link to="/" className={className} aria-label={`${APP_NAME} home`}>
+          {content}
+        </Link>
       )}
       footer={<p>{FOOTER_TEXT}</p>}
     >

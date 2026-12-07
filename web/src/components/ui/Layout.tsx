@@ -101,6 +101,7 @@ export function AppShell({
   nav,
   activePath,
   renderLink,
+  renderBrand,
   account,
   footer,
   children,
@@ -109,6 +110,8 @@ export function AppShell({
   nav: NavItem[];
   activePath: string;
   renderLink: (item: NavItem, className: string, content: ReactNode) => ReactNode;
+  /** Wraps the brand (mark + name) in a link, usually to the home route. Without it the brand is plain text. */
+  renderBrand?: (className: string, content: ReactNode) => ReactNode;
   account?: ReactNode;
   /** Shown under every screen, above the mobile bottom bar. */
   footer?: ReactNode;
@@ -116,6 +119,12 @@ export function AppShell({
 }) {
   const mobileNavRef = useRef<HTMLElement>(null);
   useNavHeightVar(mobileNavRef);
+  const brand = (
+    <>
+      <BrandMark />
+      <span className="text-[19px] font-medium tracking-tight text-ds-text">{appName}</span>
+    </>
+  );
   const isActive = (to: string) => activePath === to || activePath.startsWith(`${to}/`);
   const linkClass = (to: string) =>
     `flex items-center gap-2 rounded-ds px-3 py-2 text-sm font-medium transition-colors duration-200 ${
@@ -126,10 +135,11 @@ export function AppShell({
     <div className="min-h-screen bg-ds-canvas">
       <header className="sticky top-0 z-40 border-b border-ds-border bg-ds-card">
         <div className="mx-auto flex h-16 max-w-ds items-center justify-between px-6">
-          <div className="flex items-center gap-2.5">
-            <BrandMark />
-            <span className="text-[19px] font-medium tracking-tight text-ds-text">{appName}</span>
-          </div>
+          {renderBrand ? (
+            renderBrand('flex items-center gap-2.5 rounded-ds', brand)
+          ) : (
+            <div className="flex items-center gap-2.5">{brand}</div>
+          )}
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {nav.map((item) => (
               <span key={item.to}>
