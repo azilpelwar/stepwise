@@ -122,10 +122,10 @@ describe('FitToWidth (VS-55)', () => {
   });
 });
 
-describe('FitToWidth oscillation guard', () => {
-  it('stops after MAX_BURST size changes when the panel width depends on the zoom (no update-depth error)', () => {
-    // A view that also scales to its box: zoomed it reports a much wider natural width, unzoomed a narrower one,
-    // so a naive fit flips between two sizes forever.
+describe('FitToWidth zoom-independent measurement', () => {
+  it('measures the natural width unzoomed, so a zoom-dependent reading cannot make it flip (no update-depth error)', () => {
+    // A browser whose zoomed reading disagrees with the unzoomed one: dividing the zoomed width by the zoom flips
+    // between two sizes forever (CI: "Maximum update depth exceeded").
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       if (!this.classList.contains('viz-fit-natural')) return new DOMRect(0, 0, 0, 0);
       const zoom = parseFloat((this.parentElement as HTMLElement).style.zoom) || 1;
@@ -136,7 +136,8 @@ describe('FitToWidth oscillation guard', () => {
     const { container, rerender } = render(<FitToWidth floor={0.3}>wide</FitToWidth>);
     rerender(<FitToWidth floor={0.3}>wider</FitToWidth>);
     const zoom = Number(container.querySelector('.viz-fit')?.getAttribute('data-zoom'));
-    expect(zoom).toBeGreaterThan(0);
+    // Measured unzoomed: 900px natural in a 300px column.
+    expect(zoom).toBeCloseTo(300 / 900, 2);
     expect(errors.mock.calls.flat().join(' ')).not.toMatch(/Maximum update depth/);
   });
 });
