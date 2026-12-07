@@ -8,7 +8,7 @@ import type { ArrayArc } from '../../engine/schemas/array';
 import type { PairCell, PairGridViewState } from '../../engine/schemas/pairgrid';
 import type { Frame, Tracer, VisualState } from '../../engine/types';
 import { traceHashMap } from './hash-map.trace';
-import { asTwoSum, numsNames, numsPanel, plural } from './model';
+import { asTwoSum, numsNames, numsPanel, par, plural } from './model';
 
 export const BRUTE_FORCE_COUNTER = 'pair sums checked';
 
@@ -62,7 +62,7 @@ export const traceBruteForce: Tracer = (input, options) => {
       const state = (k: number): VisualState =>
         ok && (k === i || k === j) ? 'found' : k < i ? 'done' : k === i ? 'active' : k === j ? 'compare' : 'default';
       const arcs: ArrayArc[] = [
-        { from: i, to: j, label: ok ? `${a} + ${b} = ${sum}` : `${a} + ${b} = ${sum} ≠ ${target}`, state: ok ? 'found' : 'compare' },
+        { from: i, to: j, label: ok ? `${a} + ${par(b)} = ${sum}` : `${a} + ${par(b)} = ${sum} ≠ ${target}`, state: ok ? 'found' : 'compare' },
       ];
       const pointers = [
         { name: 'i', index: i, primary: true },
@@ -71,7 +71,7 @@ export const traceBruteForce: Tracer = (input, options) => {
       const panels = { nums: numsPanel(nums, state, names, { pointers, arcs }), pairs: pairs() };
       push({
         step: 'check',
-        narration: ok ? `${a} + ${b} = ${target}. This pair works.` : `${a} + ${b} = ${sum}, not ${target}. Next pair.`,
+        narration: ok ? `${a} + ${par(b)} = ${target}. This pair works.` : `${a} + ${par(b)} = ${sum}, not ${target}. Next pair.`,
         panels,
         vars: vars(i, j, sum),
         ...(ok ? { keyMoment: { label: 'Found the pair' } } : {}),

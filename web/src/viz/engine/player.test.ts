@@ -240,6 +240,16 @@ describe('readout and frame clamping (FR-30, FR-49)', () => {
     expect(clampFrame(undefined, 10)).toBe(0);
   });
 
+  it('clampFrame: string frames must be plain digits (1e1, 0x5, " 3", "3.0" fall back to 0)', () => {
+    expect(clampFrame('1e1', 20)).toBe(0);
+    expect(clampFrame('0x5', 20)).toBe(0);
+    expect(clampFrame(' 3', 20)).toBe(0);
+    expect(clampFrame('3.0', 20)).toBe(0);
+    expect(clampFrame('+3', 20)).toBe(0);
+    expect(clampFrame('007', 20)).toBe(7);
+    expect(clampFrame('99999999999999999999', 20)).toBe(19);
+  });
+
   it('createPlayer drops markers outside the trace and sorts them', () => {
     expect(createPlayer({ frameCount: 5, markers: [4, 1, 9, 1, -1] }).markers).toEqual([1, 4]);
   });

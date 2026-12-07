@@ -16,6 +16,8 @@
   --viz-k: 1;
   --viz-pad: 32px;
   position: relative;
+  /* Own stacking context: the overlay (2), result card / need row (3) and fly chips (4) layer inside it. */
+  isolation: isolate;
   padding: var(--viz-pad);
   display: grid;
   gap: 20px;
@@ -366,17 +368,32 @@
   min-height: 22px;
   text-align: center;
 }
+/* Result card and need row sit above the effect overlay (z-index 2), so a link curve passes behind them. The card
+   is a solid card fill with its tint on an inner layer, so nothing shows through. */
 .viz-out {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 16px;
   border: 1px solid var(--ds-success);
-  background: var(--ds-success-soft);
+  background: var(--ds-card);
   border-radius: 12px;
   padding: 10px 18px;
 }
+.viz-out::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ds-success-soft);
+  pointer-events: none;
+}
 .viz-out[data-state='rejected'] {
   border-color: var(--ds-danger);
+}
+.viz-out[data-state='rejected']::before {
   background: var(--ds-danger-soft);
 }
 .viz-out .viz-out-head {
@@ -394,6 +411,9 @@
 
 /* ---------- need row + probe chip ---------- */
 .viz-needrow {
+  position: relative;
+  z-index: 3;
+  background: var(--ds-card);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -767,7 +787,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 4;
 }
 .viz-fly {
   position: absolute;

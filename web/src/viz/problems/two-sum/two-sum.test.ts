@@ -87,6 +87,16 @@ describe('two-sum explainer (prototype frames)', () => {
     expect(frames[5]?.narration).toBe('W');
   });
 
+  it('custom inputs with the problem watchOut always give 6 frames ending on Watch out (FR-14: 6–20)', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const input = twoSum.inputs.randomValid(seed);
+      const frames = twoSum.explainer({ input, expected: twoSum.reference(input), scenario: null, watchOut: meta.watchOut });
+      expect(frames.length).toBeGreaterThanOrEqual(6);
+      expect(frames.length).toBeLessThanOrEqual(20);
+      expect(frames.at(-1)?.chapter).toBe('watch-out');
+    }
+  });
+
   it('reads correctly without a scenario (custom input)', () => {
     const custom = twoSum.explainer({ input: { nums: [4, 1, 6], target: 5 }, expected: [0, 1], scenario: null, watchOut: meta.watchOut });
     expect(custom[0]?.narration).toBe('nums is a list of 3 numbers. Each has a position, starting at 0.');
@@ -130,7 +140,9 @@ describe('two-sum hash map trace (signature: remember, then look up in one jump)
     expect(hit.narration).toBe('8 is already in seen at index 1 (Notebook). No scanning: one lookup found it.');
     expect(hit.effects?.map((e) => e.kind)).toEqual(['fly', 'link']);
     expect(hit.effects?.[1]).toEqual({ kind: 'link', from: { panel: 'seen', id: '8' }, to: { panel: 'nums', id: '1' }, state: 'found' });
-    expect(frames.at(-1)?.effects).toEqual([hit.effects?.[1]]);
+    // The link is drawn only on the key moment; the return frame (with the result card) has no effects.
+    expect(frames.at(-1)?.effects).toEqual([]);
+    expect(frames.filter((f) => f.effects?.some((e) => e.kind === 'link'))).toEqual([hit]);
   });
 });
 
@@ -194,5 +206,29 @@ describe('two-sum inputs (EN-21, EC-7)', () => {
       expect(countPairs(input.nums as number[], input.target as number)).toBe(1);
     }
     expect(twoSum.inputs.randomValid(42)).toEqual(twoSum.inputs.randomValid(42));
+  });
+});
+
+describe('two-sum labels with negative operands (par, like the hash-map equation)', () => {
+  const ex2 = { nums: [-3, 6, 1, 9], target: 7 };
+
+  it('Example 2: arc labels and narration read naturally with a negative left operand', () => {
+    const expl = twoSum.explainer({ input: ex2, expected: [1, 2], scenario: null, watchOut: meta.watchOut });
+    expect(numsOf(expl[3]).arcs?.[0]?.label).toBe('6 + 1 = 7');
+    const brute = twoSum.approaches['brute-force']!.trace(ex2);
+    const first = brute.find((f) => numsOf(f).arcs?.length);
+    expect(numsOf(first).arcs?.[0]?.label).toBe('-3 + 6 = 3 ≠ 7');
+  });
+
+  it('a negative right operand is parenthesized in arcs, narration and the watch-out', () => {
+    const input = { nums: [5, -2, 9], target: 3 };
+    const expl = twoSum.explainer({ input, expected: [0, 1], scenario: null, watchOut: meta.watchOut });
+    expect(numsOf(expl[3]).arcs?.[0]?.label).toBe('5 + (-2) = 3');
+    expect(expl[3]?.narration).toBe('nums[0] + nums[1] = 5 + (-2) = 3.');
+    expect(numsOf(expl.at(-1)).arcs?.[0]?.label).toBe('-2 + (-2): same position');
+    const brute = twoSum.approaches['brute-force']!.trace(input);
+    const labels = brute.flatMap((f) => numsOf(f).arcs?.map((a) => a.label) ?? []);
+    expect(labels).toContain('5 + (-2) = 3');
+    expect(brute.map((f) => f.narration)).toContain('5 + (-2) = 3. This pair works.');
   });
 });

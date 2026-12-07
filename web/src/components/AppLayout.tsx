@@ -8,7 +8,8 @@ export function AppLayout() {
     <AppShell
       appName={APP_NAME}
       nav={NAV}
-      activePath={pathname}
+      // A problem page belongs to "Problems" (prototype: the nav item stays active on /p/:slug).
+      activePath={pathname.startsWith('/p/') ? '/' : pathname}
       renderLink={(item, className, content) => (
         <NavLink to={item.to} end className={className}>
           {content}

@@ -187,3 +187,14 @@ problem, NFR-1). Two Sum's validation messages: §9 text for the pair rule; othe
 Links are `${VITE_REPO_URL}/blob/main/<path>`; unset, empty or non-http(s) → file names only. compose passes
 `VITE_REPO_URL` (default https://github.com/azilpelwar/stepwise; set empty to disable). `VITE_HAS_REPORT` is
 computed in vite.config.ts from `docs/auto/REPORT.md`, which compose passes as an extra build context.
+
+## D-037 Problem screen details (S10)
+Header band is custom (prototype markup), not PageShell; styling in `web/src/problem/problem.css` with tokens only.
+"Problems" stays the active nav item on `/p/`. Shortcuts stay live during reveal (250 ms busy guard). Hide moves
+focus to "Reveal solution". Example cards play when clicked, also under reduced motion (instant transitions). A
+`frame` parameter disables explainer autoplay. URLs with parameters are normalized once on open (replace); the
+address bar never carries `frame`. Decoded `in` keeps only `io.inputs` names. ←/→/Home/End are left to the browser
+inside scroll regions (`.sw-pre`, `[role=region][tabindex]`). Reveal animations are timed from the click event so
+the whole transition ends by 500 ms. The success `link` shows only on the key-moment frame (supersedes the D-034
+note); result card and need row sit above the overlay. The page supplies `watchOut` for custom input (EC-21 kept).
+AppShell publishes `--app-nav-h` for fixed mobile bars. The custom-input "Run" is a secondary button.

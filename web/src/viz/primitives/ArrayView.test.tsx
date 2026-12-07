@@ -53,6 +53,19 @@ describe('ArrayView cells (VS-10, FR-13)', () => {
   });
 });
 
+describe('noPointerRow (static legends)', () => {
+  it('drops the empty pointer-tag row: cells sit 12px from the top and the box shrinks by the same amount', () => {
+    const { container } = renderInMotion(<ArrayView state={base()} noPointerRow />);
+    expect(cells(container)[0]?.style.top).toBe('12px');
+    expect(container.querySelector<HTMLElement>('.viz-arr')?.style.height).toBe('112px');
+  });
+
+  it('is ignored when the state has pointers', () => {
+    const { container } = renderInMotion(<ArrayView state={base({ pointers: [{ name: 'i', index: 0, primary: true }] })} noPointerRow />);
+    expect(cells(container)[0]?.style.top).toBe('62px');
+  });
+});
+
 describe('element states with non-colour cues (§6.1, VS-1)', () => {
   it.each(VISUAL_STATES)('renders the %s state', (state: VisualState) => {
     const s = base({ cells: [{ value: 7, state }] });

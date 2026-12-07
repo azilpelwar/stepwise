@@ -7,7 +7,7 @@
 import type { ArrayArc } from '../../engine/schemas/array';
 import type { VisualState } from '../../engine/types';
 import type { ProblemExplainer, ProblemExplainerFrame } from '../types';
-import { asTwoSum, firstPair, numsNames, numsPanel } from './model';
+import { asTwoSum, firstPair, numsNames, numsPanel, par } from './model';
 
 export const explainTwoSum: ProblemExplainer = ({ input, scenario, watchOut }) => {
   const { nums, target } = asTwoSum(input);
@@ -21,7 +21,7 @@ export const explainTwoSum: ProblemExplainer = ({ input, scenario, watchOut }) =
     nums: numsPanel(nums, state, names, { arcs }),
   });
   const pairState = (k: number): VisualState => (k === a || k === b ? 'found' : 'done');
-  const arc = { from: a, to: b, label: `${nums[a]} + ${nums[b]} = ${target}`, state: 'found' as const };
+  const arc = { from: a, to: b, label: `${nums[a]} + ${par(nums[b]!)} = ${target}`, state: 'found' as const };
   const badge = { label: 'target', value: target };
   const numsMeaning = meaning('nums');
   const targetMeaning = meaning('target');
@@ -57,7 +57,7 @@ export const explainTwoSum: ProblemExplainer = ({ input, scenario, watchOut }) =
       narration:
         na && nb
           ? `${na} (${nums[a]}) + ${nb} (${nums[b]}) = ${target}.`
-          : `nums[${a}] + nums[${b}] = ${nums[a]} + ${nums[b]} = ${target}.`,
+          : `nums[${a}] + nums[${b}] = ${nums[a]} + ${par(nums[b]!)} = ${target}.`,
       panels: cells(pairState, [arc]),
       badge,
       goal: '',
@@ -79,10 +79,10 @@ export const explainTwoSum: ProblemExplainer = ({ input, scenario, watchOut }) =
       narration:
         scenario?.narration.watchOut ??
         (twiceAt >= 0
-          ? `${v} + ${v} = ${target}, but that uses position ${w} twice. Not allowed.`
+          ? `${v} + ${par(v!)} = ${target}, but that uses position ${w} twice. Not allowed.`
           : `A position can't pair with itself: nums[${w}] + nums[${w}] is not allowed.`),
       panels: cells((k) => (k === w ? 'rejected' : pairState(k)), [
-        { from: w, to: w, label: `${v} + ${v}: same position`, state: 'rejected' },
+        { from: w, to: w, label: `${v} + ${par(v!)}: same position`, state: 'rejected' },
       ]),
       badge,
       output: [a, b],

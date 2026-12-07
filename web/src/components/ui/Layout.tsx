@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Icon, type IconName } from './Icon';
 import { applyTheme, getAppliedTheme, getSystemTheme, readStoredTheme, type ThemeName } from '../../design/tokens';
 
@@ -67,6 +67,30 @@ export interface NavItem {
   icon: IconName;
 }
 
+/** CSS variable on `<html>` holding the mobile bottom nav's height in px (0 when it is hidden, from `md`). */
+export const NAV_HEIGHT_VAR = '--app-nav-h';
+
+/**
+ * Publishes the element's rendered height as `NAV_HEIGHT_VAR`, kept current with a ResizeObserver, so fixed
+ * bars on a screen can sit right above the bottom nav without hard-coding its size.
+ */
+function useNavHeightVar(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const root = document.documentElement;
+    if (!el) return;
+    const publish = () => root.style.setProperty(NAV_HEIGHT_VAR, `${Math.round(el.getBoundingClientRect().height)}px`);
+    publish();
+    if (typeof ResizeObserver === 'undefined') return () => root.style.removeProperty(NAV_HEIGHT_VAR);
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty(NAV_HEIGHT_VAR);
+    };
+  }, [ref]);
+}
+
 /**
  * Sticky top bar on the card surface: brand left, nav centre-right, theme toggle + account at the end.
  * On small screens the nav moves to a fixed bottom bar. Pass your router's link component through
@@ -90,6 +114,8 @@ export function AppShell({
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  const mobileNavRef = useRef<HTMLElement>(null);
+  useNavHeightVar(mobileNavRef);
   const isActive = (to: string) => activePath === to || activePath.startsWith(`${to}/`);
   const linkClass = (to: string) =>
     `flex items-center gap-2 rounded-ds px-3 py-2 text-sm font-medium transition-colors duration-200 ${
@@ -130,6 +156,7 @@ export function AppShell({
       </header>
 
       <nav
+        ref={mobileNavRef}
         aria-label="Main mobile"
         className="fixed inset-x-0 bottom-0 z-40 grid gap-0.5 border-t border-ds-border bg-ds-card px-1 py-1.5 md:hidden"
         style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}

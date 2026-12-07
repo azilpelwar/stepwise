@@ -20,6 +20,8 @@ export type ArrayViewProps = {
   tall?: boolean;
   /** Play the staggered `enter` of all cells on this frame (explainer Input). */
   enter?: boolean;
+  /** Without pointers, leave out the empty pointer-tag row above the cells (static legends, About page). */
+  noPointerRow?: boolean;
 };
 
 const ARC_COLOUR: Record<ArrayArc['state'], string> = {
@@ -109,10 +111,10 @@ function Range({ range, g }: { range: ArrayRange; g: Geometry }) {
   );
 }
 
-export function ArrayView({ state, panelId, tall = false, enter = false }: ArrayViewProps) {
+export function ArrayView({ state, panelId, tall = false, enter = false, noPointerRow = false }: ArrayViewProps) {
   const compact = useCompact();
   const levels = pointerLevels(state.pointers);
-  const g = geometry(state, compact, tall, levels);
+  const g = geometry(state, compact, tall, levels, noPointerRow);
   const n = state.cells.length;
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeIndex = state.cells.findIndex((c) => c.state === 'active' || c.state === 'compare' || c.state === 'found');

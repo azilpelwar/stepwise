@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 test.use({ reducedMotion: 'reduce' });
 
 const SHOTS = '../.harness/screenshots';
-const REPO = process.env.VITE_REPO_URL ?? 'https://github.com/azilpelwar/stepwise';
+const REPO = process.env.VITE_REPO_URL || 'https://github.com/azilpelwar/stepwise';
 const DOC_PATHS = ['SPEC.md', 'docs/PLAN.md', 'docs/DECISIONS.md', 'docs/design/prototype-two-sum.html'];
 
 async function expectAxeClean(page: Page) {

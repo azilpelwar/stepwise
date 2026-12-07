@@ -1,9 +1,14 @@
 # UI image: build the static bundle with Node, serve it with nginx (port 80, published as 8080).
 
-# The repo's docs/auto folder. docker-compose.yml passes it as the `autodocs` build context; a plain
-# `docker build web` gets this empty stage instead. vite.config.ts links docs/auto/REPORT.md on the About page
-# only when the file exists (FR-44).
+# The repo's docs/auto folder. docker-compose.yml passes it as the `autodocs` build context (additional_contexts),
+# which replaces the stage below. A plain `docker build web` (classic builder or BuildKit) gets this stage instead:
+# a real, near-empty layer holding only `.keep`. vite.config.ts links docs/auto/REPORT.md on the About page only
+# when the file exists (FR-44).
+FROM busybox AS autodocs-empty
+RUN mkdir -p /x && touch /x/.keep
+
 FROM scratch AS autodocs
+COPY --from=autodocs-empty /x/ /
 
 FROM node:22-alpine AS build
 WORKDIR /app

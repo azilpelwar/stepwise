@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { FOOTER_TEXT } from '@/components/nav';
-import { Card, DataTable, Icon, IconWell, PageShell, type Column, type IconName } from '@/components/ui';
+import { Card, DataTable, Icon, IconWell, Kbd, PageShell, type Column, type IconName } from '@/components/ui';
 import { buildDocsFromEnv, type BuildDoc } from '@/lib/buildLinks';
-import { ArrayView, useCompact } from '@/viz/primitives';
+import { ArrayView } from '@/viz/primitives';
 import type { ArrayViewState } from '@/viz/engine/schemas/array';
 import type { VisualState } from '@/viz/engine/types';
 
@@ -52,14 +52,6 @@ const SHORTCUTS: Shortcut[] = [
   },
   { keys: [['←'], ['→']], action: 'With the scrubber focused: move along the scrubber' },
 ];
-
-function Kbd({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="inline-flex min-w-[26px] items-center justify-center rounded-ds-sm border border-ds-border bg-ds-canvas px-1.5 py-0.5 font-mono text-[12.5px] text-ds-text">
-      {children}
-    </kbd>
-  );
-}
 
 function KeyCombos({ keys }: { keys: string[][] }) {
   return (
@@ -149,14 +141,9 @@ const LEGEND: LegendItem[] = [
 ];
 
 function LegendVisual({ view }: { view: ArrayViewState }) {
-  const compact = useCompact();
-  // Without pointer tags the row reserved for them above the cells stays empty: pull the cells up into it.
-  const crop = view.pointers.length > 0 ? 0 : compact ? 44 : 50;
   return (
     <div aria-hidden="true" className="w-[120px] shrink-0 overflow-hidden">
-      <div style={{ marginTop: -crop }}>
-        <ArrayView state={view} />
-      </div>
+      <ArrayView state={view} noPointerRow />
     </div>
   );
 }

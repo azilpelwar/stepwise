@@ -5,7 +5,8 @@
 import { comparisonLabel } from '../format';
 import '../viz.css';
 
-export type BarSide = { approach: string; value: number; unit: string };
+/** `label` overrides the computed "<approach> · <n> <unit>" (a frame's `compare.mineLabel` comes preformatted). */
+export type BarSide = { approach: string; value: number; unit: string; label?: string };
 
 export type ComparisonBarsProps = {
   mine: BarSide;
@@ -24,11 +25,11 @@ export function ComparisonBars({ mine, optimal, title }: ComparisonBarsProps) {
   return (
     <ul className="viz-bars" aria-label={title} data-testid="comparison-bars">
       <li>
-        <span>{comparisonLabel(mine)}</span>
+        <span>{mine.label ?? comparisonLabel(mine)}</span>
         <i aria-hidden="true" style={{ width: width(mine.value, max) }} />
       </li>
       <li data-optimal="true">
-        <span>{comparisonLabel(optimal)}</span>
+        <span>{optimal.label ?? comparisonLabel(optimal)}</span>
         <i aria-hidden="true" style={{ width: width(optimal.value, max) }} />
       </li>
     </ul>

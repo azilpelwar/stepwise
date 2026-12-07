@@ -5,6 +5,7 @@ import { apiGet } from '@/api/client';
 import { __resetStorageForTests } from '@/lib/storage';
 import { renderRoute } from '@/test/render';
 import { PATTERNS, PROBLEMS } from '@/test/catalogueFixtures';
+import { TWO_SUM } from '@/test/problemFixtures';
 
 vi.mock('@/api/client', async (orig) => ({ ...(await orig<typeof import('@/api/client')>()), apiGet: vi.fn() }));
 
@@ -17,10 +18,15 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     localStorage.clear();
     __resetStorageForTests();
     vi.mocked(apiGet).mockImplementation((path: string) =>
-      Promise.resolve((path === '/patterns' ? PATTERNS : PROBLEMS) as never),
+      Promise.resolve((path === '/patterns' ? PATTERNS : path === '/problems/two-sum' ? TWO_SUM : PROBLEMS) as never),
     );
   });
   afterEach(() => vi.mocked(apiGet).mockReset());
+
+  it('publishes the mobile nav height as the --app-nav-h CSS variable', () => {
+    renderRoute('/');
+    expect(document.documentElement.style.getPropertyValue('--app-nav-h')).toMatch(/^\d+px$/);
+  });
 
   it('shows the brand, one h1, and Problems/About nav with Problems active', () => {
     renderRoute('/');
@@ -71,9 +77,11 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     expect(screen.getByRole('link', { name: 'Back to all problems' })).toHaveAttribute('href', '/');
   });
 
-  it('routes /p/:slug to a placeholder inside the shell', () => {
+  it('routes /p/:slug to the Problem screen inside the shell, with Problems active', async () => {
     renderRoute('/p/two-sum');
-    expect(screen.getByRole('heading', { level: 1, name: 'Problem' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to all problems' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('status', { name: 'Loading problem' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /Two Sum/ })).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Problems' }).className).toContain('bg-ds-accent-soft');
   });
 });

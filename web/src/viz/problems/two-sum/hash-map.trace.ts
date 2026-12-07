@@ -94,8 +94,8 @@ export const traceHashMap: Tracer = (input, options) => {
         narration: `Return [${j}, ${i}]. One pass, ${plural(lookups, 'lookup', 'lookups')}.`,
         panels,
         vars: vars(i, num, need),
-        // The link stays drawn on the final frame (D-034); it is not replayed.
-        effects: [link],
+        // The link lives only on the "Found the pair" key moment: here the result card would sit on its path.
+        effects: [],
         result,
       });
       return frames;

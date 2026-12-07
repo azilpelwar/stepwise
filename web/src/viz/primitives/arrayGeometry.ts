@@ -37,7 +37,14 @@ export function boundLabel(index: number, length: number): string | null {
   return null;
 }
 
-export function geometry(state: ArrayViewState, compact: boolean, tall: boolean, levels: number[]): Geometry {
+/** Height of the pointer-tag row above the cells (desktop / compact), minus a 12px breathing gap. */
+export const POINTER_ROW = { regular: 50, compact: 44 } as const;
+
+/**
+ * `noPointerRow`: when the state has no pointers, drop the row reserved for pointer tags so the cells sit 12px
+ * from the top (static legends and thumbnails). Ignored when there are pointers.
+ */
+export function geometry(state: ArrayViewState, compact: boolean, tall: boolean, levels: number[], noPointerRow = false): Geometry {
   const { C, G } = cellGeometry(compact);
   const slot = C + G;
   const n = state.cells.length;
@@ -45,8 +52,9 @@ export function geometry(state: ArrayViewState, compact: boolean, tall: boolean,
   const after = state.pointers.some((p) => p.index === n);
   const extra = Math.max(0, ...levels) * POINTER_STEP;
   const lift = tall ? 30 : 0;
-  const cellTop = (compact ? 56 : 62) + lift + extra;
-  const ptrTop = (compact ? 20 : 24) + lift + extra;
+  const drop = noPointerRow && state.pointers.length === 0 ? (compact ? POINTER_ROW.compact : POINTER_ROW.regular) : 0;
+  const cellTop = (compact ? 56 : 62) + lift + extra - drop;
+  const ptrTop = (compact ? 20 : 24) + lift + extra - drop;
   const named = tall || state.cells.some((c) => c.name);
   const slots = n + (before ? 1 : 0) + (after ? 1 : 0);
   return {

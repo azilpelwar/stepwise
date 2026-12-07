@@ -63,7 +63,8 @@ function uniqSorted(list: readonly number[], frameCount: number): number[] {
 
 /** FR-49: a frame value that is not an integer or < 0 → 0; past the end → last frame. */
 export function clampFrame(value: unknown, frameCount: number): number {
-  const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  // Strings (deep-link `frame`) must be plain decimal digits: `1e1`, `0x5`, ` 3`, `-1` all fall back to 0.
+  const n = typeof value === 'string' ? (/^\d+$/.test(value) ? Number(value) : NaN) : value;
   if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) return 0;
   return Math.min(n, Math.max(0, frameCount - 1));
 }
