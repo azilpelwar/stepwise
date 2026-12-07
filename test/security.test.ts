@@ -229,8 +229,8 @@ describe('logs', () => {
     const secrets = {
       jwt: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2VjcmV0LXNpZ25hdHVyZQ',
       cookie: 'session=cookie-secret-4f9a',
-      apiKey: 'api-key-secret-77d1',
-      password: 'Passw0rd-secret-91',
+      apiKey: 'api-key-secret-77d1', // gitleaks:allow (fake value)
+      password: 'Passw0rd-secret-91', // gitleaks:allow (fake value)
     };
     const lines: string[] = [];
     const stream = new Writable({

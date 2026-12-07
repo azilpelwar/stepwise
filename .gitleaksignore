@@ -1,0 +1,4 @@
+# Fake values in the log-redaction test (test/security.test.ts): they are sent in requests to prove the logs never
+# contain them. Not real credentials.
+1fba1a2052b4eb11ef88c3d83fa50e6ab4de7064:test/security.test.ts:generic-api-key:232
+1fba1a2052b4eb11ef88c3d83fa50e6ab4de7064:test/security.test.ts:generic-api-key:233
