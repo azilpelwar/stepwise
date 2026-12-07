@@ -81,6 +81,24 @@ export const explainStock: ProblemExplainer = ({ input, scenario, watchOut }) =>
     },
   ];
 
+  // Without a watchOut the Answer chapter gets one more beat (FR-14's 6-frame minimum): the buy and sell points turn
+  // `found` first, then the bracket draws, then the output (§9 P03). With no profitable trade, the flat or falling
+  // prices are shown first.
+  if (!watchOut) {
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration: trade
+        ? `These two days: buy ${day(trade.buy)} at ${prices[trade.buy]}, sell ${day(trade.sell)} at ${prices[trade.sell]}.`
+        : n === 1
+          ? `${day(0)} is the only day, at ${prices[0]}.`
+          : `From ${day(0)} to ${day(n - 1)} the price never goes up.`,
+      panels: {
+        prices: pricesPanel(prices, trade ? answerState : () => 'default', names, { timeArrow: time(false) }),
+      },
+      goal: '',
+    });
+  }
+
   if (watchOut) {
     const back = backwardPair(prices);
     const pair = back ?? (n >= 2 ? { high: 0, low: n - 1, gain: prices[0]! - prices[n - 1]! } : null);

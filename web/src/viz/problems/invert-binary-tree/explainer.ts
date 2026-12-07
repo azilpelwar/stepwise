@@ -6,6 +6,7 @@
  */
 import type { TreePointer } from '../../engine/schemas/tree';
 import type { VisualState } from '../../engine/types';
+import { MAX_NARRATION } from '../../engine/checks';
 import type { ProblemExplainer, ProblemExplainerFrame } from '../types';
 import {
   asInvert,
@@ -27,6 +28,20 @@ const WATCH_OUT = "Every level flips, not just the root's children.";
 /** "[5, 8, 3, 9, 7, 4, 1]" with null for gaps. */
 const show = (values: ReadonlyArray<number | null>): string =>
   `[${values.map((v) => (v === null ? 'null' : String(v))).join(', ')}]`;
+
+/**
+ * `prefix + list + suffix` within the 140-character narration limit (EN-25): a level-order list too long for it keeps
+ * its first values and ends in "…" ("[3, 7, null, 16, …]"). Short lists are shown whole, as before.
+ */
+export function fitList(prefix: string, values: ReadonlyArray<number | null>, suffix: string): string {
+  const full = `${prefix}${show(values)}${suffix}`;
+  if ([...full].length <= MAX_NARRATION) return full;
+  const room = MAX_NARRATION - [...prefix].length - [...suffix].length;
+  const cells = values.map((v) => (v === null ? 'null' : String(v)));
+  let kept = 0;
+  while (kept < cells.length && `[${[...cells.slice(0, kept + 1), '…'].join(', ')}]`.length <= room) kept++;
+  return `${prefix}[${[...cells.slice(0, kept), '…'].join(', ')}]${suffix}`;
+}
 
 export const explainInvert: ProblemExplainer = ({ input, scenario, watchOut }) => {
   const { root: values } = asInvert(input);
@@ -96,7 +111,7 @@ export const explainInvert: ProblemExplainer = ({ input, scenario, watchOut }) =
           ? 'Nothing changes: the mirror of an empty tree is still empty.'
           : n === 1
             ? `One node: ${lbl(tree, tree.root)} is already its own mirror.`
-            : `Every node's children traded places: the tree now reads ${show(output)} level by level.`,
+            : fitList("Every node's children traded places: the tree now reads ", output, ' level by level.'),
       panels: { tree: treePanel(mirror, values, names, all('found'), { pointers: rootTag(mirror), axis: n > 0 }) },
       goal: '',
     },
@@ -104,12 +119,38 @@ export const explainInvert: ProblemExplainer = ({ input, scenario, watchOut }) =
       chapter: 'answer',
       narration:
         scenario?.narration.answer ??
-        (n === 0 ? 'Return null, the empty tree.' : `Return the same root. Level by level it reads ${show(output)}.`),
+        (n === 0 ? 'Return null, the empty tree.' : fitList('Return the same root. Level by level it reads ', output, '.')),
       panels: { tree: treePanel(mirror, values, names, all('found'), { pointers: rootTag(mirror) }) },
       output,
       goal: '',
     },
   ];
+
+  // Without a watchOut the Answer chapter gets one more beat (FR-14's 6-frame minimum): the root's children trade
+  // sides first, then the whole mirrored tree turns `found`, then the output (§9 P07).
+  if (!watchOut) {
+    const after = mirror.root === null ? undefined : mirror.nodes.get(mirror.root);
+    const moved = (after ? [after.left, after.right] : []).filter((k): k is string => k !== null);
+    const r = lbl(tree, tree.root);
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration:
+        n === 0
+          ? 'There is no node to flip.'
+          : n === 1
+            ? `${r} sits on the axis, so it stays where it is.`
+            : moved.length === 2
+              ? `${lbl(mirror, moved[0]!)} and ${lbl(mirror, moved[1]!)} trade sides under ${r}; every node below does the same.`
+              : `${lbl(mirror, moved[0]!)} moves to the other side of ${r}; every node below does the same.`,
+      panels: {
+        tree: treePanel(mirror, values, names, (id) => (moved.includes(id) ? 'compare' : 'default'), {
+          pointers: rootTag(mirror),
+          axis: n > 0,
+        }),
+      },
+      goal: n === 0 ? 'nothing to flip' : 'left ↔ right at every node',
+    });
+  }
 
   if (watchOut) {
     // The common slip: swap only the root's children. Below level 1 every subtree keeps its old order.

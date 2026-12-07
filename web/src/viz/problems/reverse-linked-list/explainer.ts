@@ -95,6 +95,22 @@ export const explainReverse: ProblemExplainer = ({ input, scenario, watchOut }) 
     },
   ];
 
+  // Without a watchOut the Answer chapter gets one more beat (FR-14's 6-frame minimum): the arrows turn first, then
+  // the head moves to the old last node, then the output list rises (§9 P06).
+  if (!watchOut) {
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration:
+        n === 0
+          ? 'There are no arrows to turn.'
+          : n === 1
+            ? `${label(0)} has no arrow to another node, so there is nothing to turn.`
+            : 'Every arrow now points the other way.',
+      panels: { list: listPanel(values, back, all('done'), names, {}, n === 1 ? ['end'] : []) },
+      goal: '',
+    });
+  }
+
   if (watchOut) {
     frames.push({
       chapter: 'watch-out',

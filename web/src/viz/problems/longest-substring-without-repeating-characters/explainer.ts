@@ -132,6 +132,17 @@ export const explainLongestRun: ProblemExplainer = ({ input, scenario, watchOut 
     goal: '',
   });
 
+  // Without a watchOut the empty string would end at 5 frames (FR-14 needs 6): the Answer chapter then opens with
+  // the goal line still showing over the empty string (§9 P04).
+  if (!watchOut && frames.length < 6) {
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration: 's has length 0, so there is nothing to choose from.',
+      panels: panel(() => 'default'),
+      goal: GOAL,
+    });
+  }
+
   if (watchOut) {
     const pick = skippingPick(s);
     const chosen = new Set(pick.picked);

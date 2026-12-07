@@ -114,6 +114,18 @@ export const explainValidParentheses: ProblemExplainer = ({ input, scenario, wat
     goal: '',
   });
 
+  // Without a watchOut a short string would end at 5 frames (FR-14 needs 6): the Answer chapter then opens with the
+  // brackets back in their plain state under the goal line, before the pairs are drawn (§9 P02).
+  if (!watchOut && frames.length < 6) {
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration:
+        n === 0 ? 'With no brackets, there is nothing to pair up.' : 'Pair each closer with the opener it closes.',
+      panels: panel(() => 'default'),
+      goal: GOAL,
+    });
+  }
+
   if (watchOut) {
     const same = s === CROSSING;
     const cross = same ? chars : charsOf(CROSSING).map((c) => ({ ...c, id: `w${c.id}` }));

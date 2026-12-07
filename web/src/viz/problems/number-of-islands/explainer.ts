@@ -96,6 +96,22 @@ export const explainIslands: ProblemExplainer = ({ input, scenario, watchOut }) 
     },
   ];
 
+  // Without a watchOut the Answer chapter gets one more beat (FR-14's 6-frame minimum): touching land joins up into
+  // groups first, then each island gets its number, then the output count (§9 P08).
+  if (!watchOut) {
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration:
+        count === 0
+          ? 'There is no land, so no group can form.'
+          : `The touching land joins up into ${plural(count, 'separate group', 'separate groups')}.`,
+      panels: {
+        grid: gridPanel(grid, landIs('found'), { links: touching.map((l) => ({ ...l, state: 'found' as const })) }),
+      },
+      goal: '',
+    });
+  }
+
   if (watchOut) {
     // A pair of land cells that meet only at a corner; prefer one from two different islands.
     const diagonals: Array<{ from: string; to: string; apart: boolean }> = [];

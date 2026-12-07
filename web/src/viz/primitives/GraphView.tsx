@@ -44,8 +44,9 @@ const MIN_SCALE = 0.35;
 /** Extra room between a pointer tag and the node when nodes carry badges. */
 const BADGE_LIFT = 8;
 
-/** Width available to the drawing, for scaling it down to fit (VS-55). */
-function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number | null {
+/** Width available to the drawing, for scaling it down to fit (VS-55). `mounted` re-attaches the observer once the
+ * box first renders (the empty view has none). */
+function useAvailableWidth(ref: RefObject<HTMLDivElement | null>, mounted: boolean): number | null {
   const [width, setWidth] = useState<number | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -54,7 +55,7 @@ function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number | null
     ro.observe(el);
     setWidth(el.clientWidth || null);
     return () => ro.disconnect();
-  }, [ref]);
+  }, [ref, mounted]);
   return width;
 }
 
@@ -131,7 +132,7 @@ function TrailSegment({ d }: { d: string }) {
 export function GraphView({ state, panelId, enter = false }: GraphViewProps) {
   const compact = useCompact();
   const boxRef = useRef<HTMLDivElement>(null);
-  const available = useAvailableWidth(boxRef);
+  const available = useAvailableWidth(boxRef, state.nodes.length > 0);
 
   if (state.nodes.length === 0) {
     return (

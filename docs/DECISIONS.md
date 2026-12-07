@@ -283,3 +283,19 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
 - ProblemView and About are lazy routes; a failed chunk load shows an in-shell error with "Reload".
 - VS-55: only Array, String, Grid, PairGrid and DPTable views may scroll under 640px (`data-may-scroll`); list,
   queue, bucket and recursion tree zoom to fit (RecursionTree floor 0.55 at all widths).
+
+## D-043 Edge cases and security audit (S25, S26)
+- API paths are not normalised: a trailing or double slash (`/api/problems/two-sum/`) is the FR-57 404.
+- FR-54 lists are plain arrays (13 items), so `limit`/`offset` are ignored: the spec overrides the harness
+  pagination rule.
+- D-026 stands: 429 and 500 carry `Cache-Control: no-store`, a deliberate departure from FR-58's literal text
+  (caching an error would serve it to other visitors). Flagged for the human in the release review.
+- EC-21 (missing watchOut) cannot occur on published content. When watchOut is null, each explainer adds one real
+  frame from its own §9 script so it keeps 6 or more frames; there is no generic padding. Audit row `fixture-only`.
+- EC-9's 2,000-frame guard is unreachable within §9 limits (max input plus 300 random inputs per problem stay
+  under it); row stays `partial`.
+- Security headers: nginx sets CSP, X-Frame-Options DENY, nosniff and Referrer-Policy at server level and in every
+  location (proxied locations hide helmet's copies), so nginx's own 400/413/502 pages carry them. helmet's CSP
+  matches nginx's (no 'unsafe-inline', frame-ancestors 'none'). Verified once per header on the rebuilt compose
+  stack. Query strings stay in request logs (no secret query params). HSTS left on (ignored over plain HTTP).
+- FitToWidth re-measures in a layout effect on every commit, so a growing panel never overflows for one frame.

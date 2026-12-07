@@ -6,11 +6,12 @@ import { FitToWidth } from './FitToWidth';
  * Chrome-like layout: the column is 300px, the panel 600px wide unzoomed; on screen (getBoundingClientRect) the
  * panel is its natural width times the zoom applied to its wrapper.
  */
-const NATURAL = 600;
+let NATURAL = 600;
 const COLUMN = 300;
 let observers: { cb: ResizeObserverCallback; ro: ResizeObserver }[] = [];
 
 beforeEach(() => {
+  NATURAL = 600;
   observers = [];
   vi.stubGlobal(
     'ResizeObserver',
@@ -64,6 +65,25 @@ describe('FitToWidth (VS-55)', () => {
       expect(fit).toHaveAttribute('data-zoom', '0.5');
     }
     expect((fit.firstElementChild as HTMLElement).style.zoom).toBe('0.5');
+  });
+
+  it('re-measures content that grew in the same commit, without waiting for a ResizeObserver callback', () => {
+    // A queue gaining an item: before this, the new width waited for the observer (a task later), and the panel
+    // stuck out of the card for a frame (the max-input e2e flake on invert-binary-tree at 375px).
+    const { container, rerender } = render(
+      <FitToWidth floor={0.2}>
+        <div>3 items</div>
+      </FitToWidth>,
+    );
+    const fit = container.querySelector('.viz-fit')!;
+    expect(fit).toHaveAttribute('data-zoom', '0.5');
+    NATURAL = 1000;
+    rerender(
+      <FitToWidth floor={0.2}>
+        <div>5 items</div>
+      </FitToWidth>,
+    );
+    expect(fit).toHaveAttribute('data-zoom', '0.3');
   });
 
   it('stops at the floor', () => {

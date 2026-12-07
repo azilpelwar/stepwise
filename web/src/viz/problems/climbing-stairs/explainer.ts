@@ -84,6 +84,21 @@ export const explainClimbingStairs: ProblemExplainer = ({ input, scenario, watch
     goal: '',
   });
 
+  // Without a watchOut, n = 1 would end at 5 frames (FR-14 needs 6): the Answer chapter then opens on the top step
+  // alone before its one path draws (§9 P10).
+  if (!watchOut && frames.length < 6) {
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration:
+        n === 1
+          ? 'The top is one step up, so a single 1-step move is the only fit.'
+          : `Each way is a list of moves from the ground to step ${n}.`,
+      panels: stairs(top('found')),
+      badge,
+      goal: '',
+    });
+  }
+
   if (watchOut) {
     // Two orders of the same moves: 1 + 2 and 2 + 1 (or 1 + 1 and 2 on two steps).
     const pair: number[][] =

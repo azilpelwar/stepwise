@@ -135,6 +135,29 @@ export const explainCourses: ProblemExplainer = ({ input, expected, scenario, wa
     goal: '',
   });
 
+  // Without a watchOut the Answer chapter gets one more beat (FR-14's 6-frame minimum): first what can be taken, then
+  // the numbered order or the cycle, then the output (§9 P09).
+  if (!watchOut) {
+    const taken = kahn.order.length;
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration: ok
+        ? n === 1
+          ? `${label(names, 0)} is the only course.`
+          : m === 0
+            ? 'No course waits on another.'
+            : 'No chain of arrows ever leads back to where it started.'
+        : taken === 0
+          ? 'No course can go first: every one of them waits on another.'
+          : `${plural(taken, 'course', 'courses')} can be taken, but ${plural(kahn.left.length, 'course waits', 'courses wait')} on a loop.`,
+      panels: {
+        graph: panel(ok ? all('done') : (k) => (kahn.order.includes(k) ? 'found' : 'default')),
+      },
+      badge,
+      goal: '',
+    });
+  }
+
   if (watchOut) {
     const text = scenario?.narration.watchOut ?? (watchOut || WATCH_OUT);
     if (!ok) {

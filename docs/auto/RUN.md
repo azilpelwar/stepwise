@@ -13,3 +13,4 @@
 07:22 · S17-S21 batch 2 · 🟡 · done (reviewer 0H/1M/6L + integration visual fixes, all fixed; P11 and VS-55 partial) · API 166, web 907, e2e 102, verifier 30/30 · this commit
 08:40 · S22-S23 batch 3 + 🔴 review of S11 · 🟡/🔴 · done (batch-3 reviewer 0H/3M/7L, redteam review 0H/2M/4L, all fixed) · API 176, web 1003, e2e 112, verifier 12/12 · this commit
 12:40 · S24 visual regression + perf · 🟡 · done (reviewer 0H/4M/6L fixed; AC-9/VS-60 partial awaiting sign-off, 390 stage-2 player gap; NFR-1 partial: emulated phone) · API 176, web 1021, e2e 157 · this commit
+13:47 · S25-S26 edge cases + security audit · 🔴 · done (security 1 low fixed; reviewers 1H/2M/9L all fixed; EC-21 fixture-only, EC-9 partial) · full suite at checkpoint · this commit

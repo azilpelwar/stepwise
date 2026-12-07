@@ -38,8 +38,11 @@ const SWAP_MS = 350;
 
 type Point = { cx: number; cy: number };
 
-/** Width available to the tree, for scaling it down to fit (VS-55). */
-function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number | null {
+/**
+ * Width available to the tree, for scaling it down to fit (VS-55). `mounted` is false while the empty view shows (it
+ * has no measured box), so the observer attaches once a tree appears (custom input edited from [] to a full tree).
+ */
+function useAvailableWidth(ref: RefObject<HTMLDivElement | null>, mounted: boolean): number | null {
   const [width, setWidth] = useState<number | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -48,7 +51,7 @@ function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number | null
     ro.observe(el);
     setWidth(el.clientWidth || null);
     return () => ro.disconnect();
-  }, [ref]);
+  }, [ref, mounted]);
   return width;
 }
 
@@ -181,9 +184,10 @@ function GhostTree({ ghost, g, offsetX }: { ghost: TreeGhost; g: TreeGeo; offset
 export function TreeView({ state, panelId, enter = false, levelGutter = false }: TreeViewProps) {
   const compact = useCompact();
   const boxRef = useRef<HTMLDivElement>(null);
-  const available = useAvailableWidth(boxRef);
+  const empty = state.root === null || state.nodes.length === 0;
+  const available = useAvailableWidth(boxRef, !empty);
 
-  if (state.root === null || state.nodes.length === 0) {
+  if (empty || state.root === null) {
     return (
       <div className="viz-tree-box" data-panel-kind="tree" data-size={0}>
         <div className="viz-empty viz-tree-empty" data-empty="true">

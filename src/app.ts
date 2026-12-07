@@ -20,13 +20,17 @@ export interface BuildAppOptions {
   rateLimitMax?: number;
   /** Overrides config.TRUST_PROXY. */
   trustProxy?: string | boolean | number;
+  /** Tests only: where log lines go (default stdout) and at which level (default config.LOG_LEVEL). */
+  logStream?: NodeJS.WritableStream;
+  logLevel?: string;
 }
 
 /** Registers plugins and routes; never listens (tests use app.inject()). */
 export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({
     logger: {
-      level: config.LOG_LEVEL,
+      level: opts.logLevel ?? config.LOG_LEVEL,
+      ...(opts.logStream ? { stream: opts.logStream } : {}),
       redact: {
         paths: [
           'req.headers.authorization',
@@ -62,7 +66,27 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   registerErrorHandler(app);
   registerEtag(app);
 
-  await app.register(helmet);
+  // NFR-5: the same policy as the web container's nginx (web/vite-csp.ts, D-019) minus the theme script's hash, which
+  // only the HTML needs: no 'unsafe-inline' anywhere, no framing. Frame and referrer headers match nginx's too.
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:'],
+        fontSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'none'"],
+        formAction: ["'none'"],
+        objectSrc: ["'none'"],
+      },
+    },
+    frameguard: { action: 'deny' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  });
   // Same origin only: the browser reaches the API through the web container's /api proxy, so no CORS headers.
   await app.register(cors, { origin: false });
   await app.register(rateLimit, {

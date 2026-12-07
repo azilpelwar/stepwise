@@ -1116,8 +1116,14 @@
   }
   /* Phones, fixed player (Stage 2, VS-61): the seven controls (with the wider "Replay") stay on one row down to
      375px so the bar keeps its fixed height. */
-  .sw-player-fixed .sw-pb {
+  .sw-player-fixed .sw-pb:not(.sw-play) {
     width: 32px;
+  }
+  /* The Play button keeps its label width (it was squeezed to 32px and its "Play" text ran under Step forward). */
+  .sw-player-fixed .sw-pb.sw-play {
+    flex: none;
+    padding: 0 10px 0 8px;
+    gap: 4px;
   }
   /* Phones: the three language tabs and "Copy code" fit in one row at 375px (no clipped tab). */
   .sw-tabs {
@@ -1144,6 +1150,11 @@
   .sw-player-fixed .sw-read {
     width: auto;
     margin-left: auto;
+  }
+  /* The fixed bar is 99px on one row and up to 131px when the speed menu and step count wrap to a second row
+     (375–~520px); the page keeps that much room below its content so nothing ends under the bar. */
+  .sw-page {
+    --sw-player-h: 136px;
   }
   .sw-has-player {
     padding-bottom: var(--sw-player-h);

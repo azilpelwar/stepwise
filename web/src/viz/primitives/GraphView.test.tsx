@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import '../engine/schemas/graph';
 import type { GraphEdgeState, GraphNodeState, GraphViewState } from '../engine/schemas/graph';
 import { panelElementIds, validatePanel } from '../engine/schemas/registry';
@@ -297,6 +297,37 @@ describe('GraphView', () => {
   it('an empty graph renders its outline with "empty" (VS-53)', () => {
     const { container } = renderInMotion(<GraphView state={{ kind: 'graph', nodes: [], edges: [], pointers: [] }} />);
     expect(container.querySelector('[data-empty]')).toHaveTextContent('empty');
+  });
+
+  it('scales a graph that replaces the empty view (no nodes → a diamond) to its panel (EC-7, VS-55)', () => {
+    // Same regression as TreeView: an observer attached only on mount never attaches when the first render is the
+    // empty view (no box), so the later graph would stay at 100% and stick out of a narrow panel.
+    const observed: Element[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(el: Element) {
+          observed.push(el);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+      return this.classList.contains('viz-graph-box') ? 60 : 0;
+    });
+    try {
+      const { container, rerenderIn } = renderInMotion(
+        <GraphView state={{ kind: 'graph', nodes: [], edges: [], pointers: [] }} />,
+      );
+      expect(observed).toHaveLength(0);
+      rerenderIn(<GraphView state={diamond()} />);
+      expect(observed).toHaveLength(1);
+      expect(Number(container.querySelector('.viz-graph')!.getAttribute('data-scale'))).toBeLessThan(1);
+    } finally {
+      width.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('stagger-enters nodes layer by layer only on an animated forward step; a queued node appears as its fly lands', () => {

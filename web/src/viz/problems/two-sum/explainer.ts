@@ -52,6 +52,22 @@ export const explainTwoSum: ProblemExplainer = ({ input, scenario, watchOut }) =
       badge: { ...badge, emphasized: true },
       goal: `? + ? = ${target}`,
     },
+    // Without a watchOut the Answer chapter gets one more beat (FR-14's 6-frame minimum): the pair turns `found`
+    // first, then the arc draws, then the output card rises (§9 P01).
+    ...(watchOut
+      ? []
+      : [
+          {
+            chapter: 'answer' as const,
+            narration:
+              na && nb
+                ? `These two: ${na} (${nums[a]}) and ${nb} (${nums[b]}).`
+                : `These two: nums[${a}] = ${nums[a]} and nums[${b}] = ${nums[b]}.`,
+            panels: cells(pairState),
+            badge,
+            goal: '',
+          },
+        ]),
     {
       chapter: 'answer',
       narration:

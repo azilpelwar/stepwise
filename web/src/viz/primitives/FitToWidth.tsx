@@ -7,9 +7,12 @@
  * The wrapper is always the same three elements, so switching across 640px never remounts the panel. The natural
  * width is the inner box's on-screen width divided by the zoom applied at that moment, so a measurement taken
  * while zoomed gives the same number as one taken unzoomed (the zoom is stable once applied). The first size is
- * measured in a layout effect, before paint; later ones come from a ResizeObserver (after layout, NFR-1).
+ * measured in a layout effect after every commit, before paint, so a panel whose content just grew (a queue that
+ * gained an item) is zoomed in the same frame and never sticks out for a frame; a ResizeObserver catches size changes
+ * that come from outside (the viewport, the column, a late web font). The effect only reads two widths and sets state
+ * when one moved by half a pixel or more, so it settles after at most one extra render.
  */
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { fitZoom } from './fitZoom';
 import { useCompact } from './motion';
 
@@ -37,25 +40,28 @@ export function FitToWidth({
   const zoomBox = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size>({ available: 0, natural: 0 });
-  useLayoutEffect(() => {
+  const measure = useCallback(() => {
     const o = outer.current;
     const z = zoomBox.current;
     const i = inner.current;
     if (!fit || !o || !z || !i) return;
-    const measure = () => {
-      const applied = parseFloat(z.style.zoom) || 1;
-      const next = { available: o.clientWidth, natural: i.getBoundingClientRect().width / applied };
-      setSize((s) =>
-        Math.abs(s.available - next.available) < 0.5 && Math.abs(s.natural - next.natural) < 0.5 ? s : next,
-      );
-    };
-    measure();
-    if (typeof ResizeObserver !== 'function') return;
+    const applied = parseFloat(z.style.zoom) || 1;
+    const next = { available: o.clientWidth, natural: i.getBoundingClientRect().width / applied };
+    setSize((s) =>
+      Math.abs(s.available - next.available) < 0.5 && Math.abs(s.natural - next.natural) < 0.5 ? s : next,
+    );
+  }, [fit]);
+  // Every commit: new content (children) is measured before the browser paints it (no one-frame overflow).
+  useLayoutEffect(() => measure());
+  useLayoutEffect(() => {
+    const o = outer.current;
+    const i = inner.current;
+    if (!o || !i || typeof ResizeObserver !== 'function') return;
     const ro = new ResizeObserver(measure);
     ro.observe(o);
     ro.observe(i);
     return () => ro.disconnect();
-  }, [fit]);
+  }, [measure]);
   const zoom = fit ? fitZoom(size.natural, size.available, min) : 1;
   return (
     <div

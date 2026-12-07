@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import '../engine/schemas/tree';
 import { panelElementIds, validatePanel } from '../engine/schemas/registry';
 import type { TreeNodeState, TreeViewState } from '../engine/schemas/tree';
@@ -136,6 +136,37 @@ describe('TreeView', () => {
   it('an empty tree renders its outline with "empty" (VS-53)', () => {
     const { container } = renderInMotion(<TreeView state={{ kind: 'tree', root: null, nodes: [], pointers: [] }} />);
     expect(container.querySelector('[data-empty]')).toHaveTextContent('empty');
+  });
+
+  it('scales a tree that replaces the empty view (custom input [] → 15 nodes) to its panel (EC-7, VS-55)', () => {
+    // The width observer used to attach only on mount; mounted on the empty view (no box) it never attached, so
+    // the later tree stayed at 100% and stuck out of a narrow panel.
+    const observed: Element[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(el: Element) {
+          observed.push(el);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+      return this.classList.contains('viz-tree-box') ? 150 : 0;
+    });
+    try {
+      const { container, rerenderIn } = renderInMotion(
+        <TreeView state={{ kind: 'tree', root: null, nodes: [], pointers: [] }} />,
+      );
+      expect(observed).toHaveLength(0);
+      rerenderIn(<TreeView state={full()} />);
+      expect(observed).toHaveLength(1);
+      expect(Number(container.querySelector('.viz-tree')!.getAttribute('data-scale'))).toBeLessThan(1);
+    } finally {
+      width.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('a swap moves the subtrees to their mirrored places, along arcs, only on animated steps', () => {

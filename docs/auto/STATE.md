@@ -26,8 +26,8 @@
 | S22 | P08 islands | slice | problem:number-of-islands | w9 | done | owns GridView |
 | S23 | P09 course schedule | slice | problem:course-schedule | w9 | done | owns GraphView |
 | S24 | visual regression + perf | ui-slice | visual-regression | | done | EN-27, AC-9, NFR-1 |
-| S25 | edge cases | edge-cases | | harden-1 | todo | |
-| S26 | security audit | security-audit | | harden-1 | todo | |
+| S25 | edge cases | edge-cases | | harden-1 | done | |
+| S26 | security audit | security-audit | | harden-1 | done | |
 | S27 | load test | load-test | | | todo | |
 | S28 | red team | redteam | | | todo | |
 | S29 | spec audit | spec-audit | | | todo | real data; gaps go in REPORT.md |

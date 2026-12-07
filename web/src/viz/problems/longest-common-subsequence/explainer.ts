@@ -66,6 +66,23 @@ export const explainLcs: ProblemExplainer = ({ input, scenario, watchOut }) => {
     },
   ];
 
+  // Without a watchOut the Answer chapter gets one more beat (FR-14's 6-frame minimum): the matched characters turn
+  // `found` in both rows first, then the lines join them, then the output card (§9 P11).
+  if (!watchOut) {
+    const empty = text1.length === 0 ? 'text1' : text2.length === 0 ? 'text2' : null;
+    frames.splice(3, 0, {
+      chapter: 'answer',
+      narration:
+        answer > 0
+          ? `These characters are in both strings: ${pairs.map(([a]) => text1[a]).join(', ')}.`
+          : empty
+            ? `${empty} is empty, so the two strings share nothing.`
+            : `${quoted(text1)} and ${quoted(text2)} have no character in common.`,
+      panels: panel(answer > 0 ? { top: answerView.top, bottom: answerView.bottom } : {}),
+      goal: '',
+    });
+  }
+
   if (watchOut) {
     const cross = crossingPairs(text1, text2, pairs);
     let o: StringsOptions;

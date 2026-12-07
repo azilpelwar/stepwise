@@ -29,6 +29,7 @@ export function hasProblemModule(slug: string): boolean {
 /** Loads the module of `slug`, or null when no module is registered. */
 export async function loadProblemModule(slug: string): Promise<ProblemModule | null> {
   const load = Object.hasOwn(problemLoaders, slug) ? problemLoaders[slug] : undefined;
+  // FR-14 / EC-21: each explainer keeps 6–20 frames with and without a watchOut itself (edge-cases.test.ts).
   return load ? (await load()).default : null;
 }
 
