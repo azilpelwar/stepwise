@@ -95,6 +95,11 @@ export type ProblemModule = {
   reference: Reference;
   /** Panel id shared by the explainer and every approach so the reveal carries it over (EN-9). */
   leadPanel: string;
+  /**
+   * Approach keys that do not show the lead panel (EN-9 exception), e.g. Climbing Stairs' call-tree approaches,
+   * which lead with the tree; the reveal then has no panel to carry over for them.
+   */
+  leadPanelExempt?: readonly string[];
   /** The answer may come in any order (tests.json `anyOrder`, EN-3). */
   orderInsensitive: boolean;
   /** Lines beside a result value in the output / result card, e.g. "index 1 → 8 · Notebook". */

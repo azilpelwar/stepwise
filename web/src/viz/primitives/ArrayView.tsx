@@ -5,12 +5,14 @@
  */
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { ArrayArc, ArrayCell, ArrayFold, ArrayPointer, ArrayRange, ArrayViewState } from '../engine/schemas/array';
-import { POINTER_STEP, arcPath, boundLabel, cellX, centerX, foldOf, foldTransform, geometry, pointerLevels, type Geometry } from './arrayGeometry';
+import { POINTER_STEP, arcPath, boundLabel, cellX, centerX, foldOf, foldTransform, geometry, pointerLevels, runBreaks, type Geometry } from './arrayGeometry';
 import { CellValue } from './CellValue';
 import { ANCHOR_ATTR, elementProps } from './overlay/elements';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
+import { hasRangeLabels, rangeLabel } from './rangeLane';
 import { StateCue } from './StateCue';
 import './viz.css';
+import './ArrayView.css';
 
 export type ArrayViewProps = {
   state: ArrayViewState;
@@ -22,7 +24,49 @@ export type ArrayViewProps = {
   enter?: boolean;
   /** Without pointers, leave out the empty pointer-tag row above the cells (static legends, About page). */
   noPointerRow?: boolean;
+  /**
+   * Draw the values as a faint step shape above the cells: one rising line per ascending run, with each drop marked
+   * as a rotation point (P05 explainer). Numeric cells only; hidden while the panel has arcs, which use that space.
+   */
+  runs?: boolean;
+  /** Reserve the range-label lane even on frames without a labelled band (set from the whole frame sequence). */
+  rangeLabels?: boolean;
 };
+
+function Runs({ values, g }: { values: number[]; g: Geometry }) {
+  const breaks = runBreaks(values);
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  // Room between the "rotation" label (top 16px) and the cells (10px gap).
+  const top = 18;
+  const h = Math.max(10, g.cellTop - 10 - top);
+  const y = (v: number) => (hi === lo ? top + h / 2 : top + (1 - (v - lo) / (hi - lo)) * h);
+  const starts = [0, ...breaks];
+  const runs = starts.map((from, k) => values.slice(from, starts[k + 1] ?? values.length).map((v, j) => [centerX(g, from + j), y(v)] as const));
+  return (
+    <>
+      <svg className="viz-runs" aria-hidden="true" data-testid="array-runs" data-breaks={breaks.join(',')}>
+        {runs.map((pts, k) => (
+          <g key={k} data-run={k}>
+            {pts.length > 1 ? <polyline points={pts.map(([px, py]) => `${px},${py}`).join(' ')} /> : null}
+            {pts.map(([px, py], j) => (
+              <circle key={j} cx={px} cy={py} r={2.5} />
+            ))}
+          </g>
+        ))}
+        {breaks.map((b) => {
+          const x = cellX(g, b) - g.G / 2;
+          return <line key={`b-${b}`} className="viz-runs-cut" x1={x} x2={x} y1={top - 2} y2={g.cellTop + g.C} />;
+        })}
+      </svg>
+      {breaks.map((b) => (
+        <span key={`l-${b}`} className="viz-runs-l" style={{ left: cellX(g, b) - g.G / 2, top: 0 }}>
+          rotation
+        </span>
+      ))}
+    </>
+  );
+}
 
 const ARC_COLOUR: Record<ArrayArc['state'], string> = {
   found: 'var(--ds-success)',
@@ -97,7 +141,7 @@ function Range({ range, g }: { range: ArrayRange; g: Geometry }) {
   const lo = Math.min(range.from, range.to);
   const hi = Math.max(range.from, range.to);
   const left = cellX(g, lo) - 4;
-  const label = range.label ?? (range.state === 'ghost' ? 'best' : undefined);
+  const label = rangeLabel(range);
   return (
     <div
       className="viz-range"
@@ -106,15 +150,19 @@ function Range({ range, g }: { range: ArrayRange; g: Geometry }) {
       data-to={hi}
       style={{ left, top: g.cellTop - 6, width: cellX(g, hi) + g.C + 4 - left, height: g.C + 12 }}
     >
-      {label ? <span className="viz-range-l">{label}</span> : null}
+      {label ? (
+        <span className="viz-range-l" data-place="lane">
+          {label}
+        </span>
+      ) : null}
     </div>
   );
 }
 
-export function ArrayView({ state, panelId, tall = false, enter = false, noPointerRow = false }: ArrayViewProps) {
+export function ArrayView({ state, panelId, tall = false, enter = false, noPointerRow = false, runs = false, rangeLabels = false }: ArrayViewProps) {
   const compact = useCompact();
   const levels = pointerLevels(state.pointers);
-  const g = geometry(state, compact, tall, levels, noPointerRow);
+  const g = geometry(state, compact, tall, levels, noPointerRow, rangeLabels || hasRangeLabels(state));
   const n = state.cells.length;
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeIndex = state.cells.findIndex((c) => c.state === 'active' || c.state === 'compare' || c.state === 'found');
@@ -145,10 +193,13 @@ export function ArrayView({ state, panelId, tall = false, enter = false, noPoint
     .filter((s): s is { p: ArrayPointer; label: string } => s.label !== null);
   const uniqueSlots = [...new Map(slots.map((s) => [s.p.index, s])).values()];
   const inset = tall && state.pointers.length > 0;
+  const values = state.cells.map((c) => c.value);
+  const showRuns = runs && state.arcs.length === 0 && values.every((v): v is number => typeof v === 'number');
 
   return (
     <div className="viz-scroll" ref={scrollRef}>
       <div className={`viz-arr${compact ? ' viz-compact' : ''}`} style={{ width: g.width, height: g.height }} data-panel-kind="array">
+        {showRuns ? <Runs values={values as number[]} g={g} /> : null}
         {state.ranges.map((r, k) => (
           <Range key={`${r.state}-${k}`} range={r} g={g} />
         ))}

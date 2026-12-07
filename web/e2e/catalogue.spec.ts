@@ -95,7 +95,9 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
     await expect(page.getByTestId('progress')).toHaveText(`1 of ${problems.length} viewed`);
     await expect(twoSumRow(page)).toContainText('Viewed');
     await page.getByRole('group', { name: 'Status' }).getByRole('button', { name: 'Not viewed' }).click();
-    await expect(page.getByText('No problems match these filters')).toBeVisible();
+    // Only the viewed problem leaves the list (more problems are available since S12).
+    await expect(twoSumRow(page)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^#20\s*Valid Parentheses/ })).toBeVisible();
   });
 
   test('URL filters: valid values apply, unknown values are ignored', async ({ page }) => {

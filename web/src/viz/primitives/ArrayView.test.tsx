@@ -5,6 +5,7 @@ import { ArrayView } from './ArrayView';
 import { arcPath, boundLabel, pointerLevels } from './arrayGeometry';
 import { renderInMotion } from './testUtils';
 import { testAxe } from './testAxe';
+import { RANGE_LANE } from './rangeLane';
 
 const base = (over: Partial<ArrayViewState> = {}): ArrayViewState => ({
   kind: 'array',
@@ -133,6 +134,32 @@ describe('range bands, arcs and folds', () => {
     expect(bands.map((b) => b.textContent)).toEqual(['sorted', 'best']);
     expect(bands[0]?.style.left).toBe('-4px');
     expect(bands[0]?.style.width).toBe(`${62 + 52 + 8}px`);
+  });
+
+  it('puts a range label in its own lane: below the pointer tags (caret included), above the band (P05 "sorted")', () => {
+    const s = base({
+      pointers: [{ name: 'lo', index: 0 }, { name: 'mid', index: 2, primary: true }],
+      ranges: [{ from: 0, to: 2, state: 'range', label: 'sorted' }],
+    });
+    const { container } = renderInMotion(<ArrayView state={s} />);
+    const band = container.querySelector<HTMLElement>('.viz-range')!;
+    const tag = container.querySelector<HTMLElement>('.viz-ptr')!;
+    expect(band.querySelector('.viz-range-l')).toHaveAttribute('data-place', 'lane');
+    const labelTop = parseFloat(band.style.top) - RANGE_LANE;
+    // A tag is 20px tall plus a 5px caret.
+    expect(labelTop).toBeGreaterThanOrEqual(parseFloat(tag.style.top) + 25);
+  });
+
+  it('reserves the range-label lane from the sequence (`rangeLabels`), so cells do not move when the band appears', () => {
+    const top = (el: HTMLElement) => el.querySelector<HTMLElement>('.viz-cell')!.style.top;
+    const a = renderInMotion(<ArrayView state={base({ pointers: [{ name: 'lo', index: 0 }] })} rangeLabels />);
+    const before = top(a.container);
+    a.unmount();
+    const b = renderInMotion(<ArrayView state={base({ pointers: [{ name: 'lo', index: 0 }], ranges: [{ from: 0, to: 1, state: 'range', label: 'sorted' }] })} />);
+    expect(top(b.container)).toBe(before);
+    b.unmount();
+    const c = renderInMotion(<ArrayView state={base({ pointers: [{ name: 'lo', index: 0 }] })} />);
+    expect(parseFloat(top(c.container))).toBe(parseFloat(before) - RANGE_LANE);
   });
 
   it('draws labelled arcs, including a self-loop for "same position"', () => {

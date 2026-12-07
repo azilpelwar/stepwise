@@ -71,7 +71,7 @@
 }
 .viz-sides {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: var(--viz-cols, minmax(0, 3fr) minmax(0, 2fr));
   border-top: 1px solid var(--ds-border);
   margin: 0 calc(-1 * var(--viz-pad));
 }
@@ -337,6 +337,12 @@
   color: var(--ds-text-muted);
   white-space: nowrap;
 }
+/* In its own lane above the band (ArrayView, LinkedListView: rangeLane.ts), clear of pointer tags and cells. */
+.viz-range-l[data-place='lane'] {
+  top: -18px;
+  left: 0;
+  padding: 0 4px;
+}
 
 /* ---------- target badge, goal line, output / result card ---------- */
 .viz-badge {
@@ -401,12 +407,39 @@
   align-items: center;
   gap: 4px;
 }
+.viz-out > :first-child {
+  min-width: 0;
+  max-width: 100%;
+}
 .viz-out .viz-v {
   font: 500 26px/1.2 var(--viz-mono);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.viz-out .viz-v[data-len='long'] {
+  font-size: 22px;
 }
 .viz-out .viz-x {
+  flex: 1 1 10em;
+  min-width: 0;
   font-size: 12.5px;
   color: var(--ds-text-muted);
+}
+/* Phones: details go under the value, which then has the card's full width. */
+.viz-compact .viz-out {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.viz-compact .viz-out > * {
+  flex: none;
+  max-width: 100%;
+}
+.viz-compact .viz-out .viz-v {
+  font-size: 22px;
+}
+.viz-compact .viz-out .viz-v[data-len='long'] {
+  font-size: 17px;
 }
 
 /* ---------- need row + probe chip ---------- */
@@ -904,6 +937,11 @@ path.viz-m-connect-fade {
   }
   .viz-sides {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* The key-moment chip sits on its own line when the narration does not fit beside it. */
+  .viz-narr {
+    flex-wrap: wrap;
+    row-gap: 6px;
   }
   .viz-sides > div + div {
     border-left: 0;

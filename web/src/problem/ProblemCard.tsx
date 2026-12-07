@@ -19,15 +19,83 @@ export type ExampleView = {
   preview: PanelState | null;
 };
 
-/** The lead panel drawn statically at small scale: array-like cells, answer elements in `found` (FR-11). */
+type MiniCell = { value: unknown; state?: string; exit?: boolean };
+
+const cellText = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+
+/**
+ * The lead panel drawn statically at small scale, answer elements in `found` (FR-11), per kind: array / string
+ * cells, a series as bars, a linked list as nodes with their arrows, a DP table (or staircase) as cells.
+ */
 export function MiniPreview({ state }: { state: PanelState | null }) {
-  const cells = (state?.cells as Array<{ value: unknown; state: string }> | undefined) ?? [];
+  if (!state) return null;
+  if (state.kind === 'series') {
+    const points = (state.points as Array<{ value: number; state: string }> | undefined) ?? [];
+    if (!points.length) return null;
+    const max = Math.max(1, ...points.map((p) => p.value));
+    const min = Math.min(0, ...points.map((p) => p.value));
+    return (
+      <span className="sw-mini sw-mini-series" aria-hidden="true" data-kind="series">
+        {points.map((p, i) => (
+          <i key={i} data-found={p.state === 'found' ? 'true' : undefined} style={{ height: `${4 + Math.round((18 * (p.value - min)) / (max - min || 1))}px` }} />
+        ))}
+      </span>
+    );
+  }
+  if (state.kind === 'list') {
+    const nodes = (state.nodes as Array<{ id: string; value: unknown; state: string; next: string | null }> | undefined) ?? [];
+    return (
+      <span className="sw-mini sw-mini-list" aria-hidden="true" data-kind="list">
+        {nodes.length === 0 ? <b>null</b> : null}
+        {nodes.map((n, i) => {
+          const after = nodes[i + 1];
+          const sep = !after ? null : n.next === after.id ? '→' : after.next === n.id ? '←' : '·';
+          return (
+            <span key={n.id}>
+              <i data-found={n.state === 'found' ? 'true' : undefined}>{cellText(n.value)}</i>
+              {sep ? <b>{sep}</b> : null}
+            </span>
+          );
+        })}
+      </span>
+    );
+  }
+  if (state.kind === 'dp') {
+    const rows = (state.rows as Array<{ cells: MiniCell[] }> | undefined) ?? [];
+    if (!rows.length) return null;
+    if (state.mode === 'stairs') {
+      // One bar per step, each higher than the one before (fixed 22px tall, like the series bars).
+      const cells = rows[0]!.cells;
+      const top = Math.max(1, cells.length - 1);
+      return (
+        <span className="sw-mini sw-mini-series sw-mini-stairs" aria-hidden="true" data-kind="dp">
+          {cells.map((c, k) => (
+            <i key={k} data-found={c.state === 'found' ? 'true' : undefined} style={{ height: `${6 + Math.round((16 * k) / top)}px` }} />
+          ))}
+        </span>
+      );
+    }
+    return (
+      <span className="sw-mini sw-mini-table" aria-hidden="true" data-kind="dp">
+        {rows.map((r, k) => (
+          <span key={k}>
+            {r.cells.map((c, j) => (
+              <i key={j} data-found={c.state === 'found' ? 'true' : undefined}>
+                {cellText(c.value)}
+              </i>
+            ))}
+          </span>
+        ))}
+      </span>
+    );
+  }
+  const cells = ((state.cells as MiniCell[] | undefined) ?? []).filter((c) => !c.exit);
   if (!cells.length) return null;
   return (
-    <span className="sw-mini" aria-hidden="true">
+    <span className="sw-mini" aria-hidden="true" data-kind={state.kind}>
       {cells.map((c, i) => (
         <i key={i} data-found={c.state === 'found' ? 'true' : undefined}>
-          {String(c.value)}
+          {cellText(c.value)}
         </i>
       ))}
     </span>

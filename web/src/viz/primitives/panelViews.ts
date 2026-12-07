@@ -4,9 +4,16 @@
 import type { ComponentType } from 'react';
 import type { PanelState } from '../engine/types';
 import { ArrayView } from './ArrayView';
+import { CallStackView } from './CallStackView';
+import { DPTableView } from './DPTableView';
+import { RecursionTreeView } from './RecursionTreeView';
 import { HashMapView } from './HashMapView';
+import { LinkedListView } from './LinkedListView';
 import { NeedRowView } from './NeedRowView';
 import { PairGridView } from './PairGridView';
+import { SeriesView } from './SeriesView';
+import { StackView } from './StackView';
+import { StringView } from './StringView';
 
 /** Props every panel view receives from `VizStage`; `options` are the slot's per-kind extras (e.g. `tall`). */
 export type PanelViewProps = { state: PanelState; panelId: string } & Record<string, unknown>;
@@ -25,3 +32,10 @@ registerPanelView('array', ArrayView);
 registerPanelView('hashmap', HashMapView);
 registerPanelView('pairgrid', PairGridView);
 registerPanelView('need', NeedRowView);
+registerPanelView('list', LinkedListView);
+registerPanelView('calls', CallStackView);
+registerPanelView('string', StringView);
+registerPanelView('stack', StackView);
+registerPanelView('series', SeriesView);
+registerPanelView('dp', DPTableView);
+registerPanelView('rtree', RecursionTreeView);

@@ -6,7 +6,15 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ContentError, loadContent } from '../src/content/load.js';
 import { seedContent } from '../src/content/seed.js';
 import { pool } from '../src/db/pool.js';
-import { copyContent, CONTENT_DIR, editJson, seedRealContent, type LooseJson } from './helpers/content.js';
+import {
+  copyContent,
+  CONTENT_DIR,
+  editJson,
+  FIXTURE_PROBLEMS,
+  loadFixtureContent,
+  seedFixtureContent,
+  type LooseJson,
+} from './helpers/content.js';
 import { resetDb } from './helpers/db.js';
 import { testDatabaseUrl } from './helpers/test-db-url.js';
 
@@ -18,6 +26,13 @@ afterEach(async () => {
 
 async function tmpContent(): Promise<string> {
   const { dir, cleanup } = await copyContent();
+  cleanups.push(cleanup);
+  return dir;
+}
+
+/** A throwaway copy of the seeder fixture (Two Sum only), so exact row counts hold as problems are added. */
+async function tmpFixture(): Promise<string> {
+  const { dir, cleanup } = await copyContent(FIXTURE_PROBLEMS);
   cleanups.push(cleanup);
   return dir;
 }
@@ -359,7 +374,7 @@ describe('seeder (CT-5)', () => {
 
   it('seeds an empty database, then skips when the content hash is unchanged', async () => {
     await resetDb();
-    const first = await seedRealContent();
+    const first = await seedFixtureContent();
     expect(first.result.status).toBe('seeded');
     expect(await count('problems')).toBe(1);
     expect(await count('approaches')).toBe(2);
@@ -369,7 +384,7 @@ describe('seeder (CT-5)', () => {
     const state = await pool.query('SELECT content_hash, seeded_at FROM content_state');
     expect(state.rows[0].content_hash).toBe(first.bundle.contentHash);
 
-    const second = await seedRealContent();
+    const second = await seedFixtureContent();
     expect(second.result).toEqual({ status: 'skipped', contentHash: first.bundle.contentHash });
     const after = await pool.query('SELECT content_hash, seeded_at FROM content_state');
     expect(after.rows[0].seeded_at).toEqual(state.rows[0].seeded_at);
@@ -377,8 +392,8 @@ describe('seeder (CT-5)', () => {
 
   it('re-seeds a changed problem when the content hash changes', async () => {
     await resetDb();
-    await seedRealContent();
-    const dir = await tmpContent();
+    await seedFixtureContent();
+    const dir = await tmpFixture();
     await editMeta((m) => (m.hint = 'A changed hint.'))(dir);
     const bundle = await loadContent(dir);
     const res = await seedContent(pool, bundle);
@@ -392,7 +407,7 @@ describe('seeder (CT-5)', () => {
 
   it('deletes problems removed from content/ (with their children) and unused patterns', async () => {
     await resetDb();
-    const dir = await tmpContent();
+    const dir = await tmpFixture();
     await cp(path.join(dir, 'problems/two-sum'), path.join(dir, 'problems/two-sum-copy'), { recursive: true });
     await editJson(dir, 'problems/two-sum-copy/meta.json', (m) => {
       m.lcNumber = 9999;
@@ -419,7 +434,7 @@ describe('seeder (CT-5)', () => {
 
   it('two concurrent seeders of the same content: one seeds, one skips, one consistent state', async () => {
     await resetDb();
-    const bundle = await loadContent(CONTENT_DIR);
+    const bundle = await loadFixtureContent();
     const results = await Promise.all([seedContent(pool, bundle), seedContent(pool, bundle)]);
     expect(results.map((r) => r.status).sort()).toEqual(['seeded', 'skipped']);
     expect(await count('problems')).toBe(1);
@@ -431,8 +446,8 @@ describe('seeder (CT-5)', () => {
 
   it('two concurrent seeders of different content end in exactly one of the two states', async () => {
     await resetDb();
-    const a = await loadContent(CONTENT_DIR);
-    const dir = await tmpContent();
+    const a = await loadFixtureContent();
+    const dir = await tmpFixture();
     await editMeta((m) => (m.hint = 'Other hint.'))(dir);
     const b = await loadContent(dir);
     const results = await Promise.all([seedContent(pool, a), seedContent(pool, b)]);
@@ -449,8 +464,8 @@ describe('seeder (CT-5)', () => {
 
   it('rolls back everything when a write fails mid-transaction', async () => {
     await resetDb();
-    await seedRealContent();
-    const bundle = await loadContent(CONTENT_DIR);
+    await seedFixtureContent();
+    const bundle = await loadFixtureContent();
     const broken = structuredClone(bundle);
     broken.contentHash = 'x'.repeat(64);
     broken.problems[0]!.contentHash = 'y'.repeat(64);

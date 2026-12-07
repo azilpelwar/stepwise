@@ -137,9 +137,22 @@
   align-items: center;
   gap: 8px;
 }
+/* Second header row: stage indicator on the left, approach switch and actions on the right. */
+.sw-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
 .sw-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.sw-acts {
+  display: flex;
   gap: 8px;
   margin-left: auto;
 }
@@ -725,11 +738,11 @@
   transition: background-color 0.2s;
 }
 .sw-ln .sw-no {
+  /* Full muted colour (no opacity): two-digit line numbers must pass AA (axe). */
   color: var(--ds-text-muted);
   text-align: right;
   padding-right: 14px;
   user-select: none;
-  opacity: 0.7;
 }
 .sw-ln[data-prev='true'] {
   background: var(--ds-canvas);
@@ -739,8 +752,8 @@
   border-left-color: var(--ds-accent);
 }
 .sw-ln[data-current='true'] .sw-no {
-  color: var(--ds-accent-text);
-  opacity: 1;
+  /* Text colour on the accent-soft row: accent text on accent-soft is 4.2:1 in light (below AA). */
+  color: var(--ds-text);
 }
 .sw-ln b {
   font-weight: 500;
@@ -977,14 +990,63 @@
   .sw-h1 {
     font-size: 26px;
   }
+  /* Phones: the actions row starts under the stages on the left; Bookmark, Copy link and Open on LeetCode show
+     their icons only (text kept for screen readers; "Copied" stays visible as feedback), so the approach switch and
+     the three actions fit one row at 375px. */
+  .sw-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  /* The approach switch fills the row beside the icons, or takes the whole row when three approaches need it. */
+  .sw-actions .sw-seg {
+    flex: 1 1 auto;
+  }
+  .sw-actions .sw-seg button {
+    flex: 1 1 auto;
+  }
+  .sw-actions .sw-btn {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+  .sw-actions .sw-btn-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sw-actions .sw-btn[data-copied='true'] .sw-btn-t {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
   .sw-io li {
     grid-template-columns: 64px 56px 1fr;
   }
+  /* Phones: the seven controls (with the wider "Replay") stay on one row down to 375px. */
+  .sw-player {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .sw-pb {
-    width: 34px;
+    width: 32px;
   }
   .sw-pb.sw-play {
     margin: 0 2px;
+  }
+  /* Phones: the three language tabs and "Copy code" fit in one row at 375px (no clipped tab). */
+  .sw-tabs {
+    padding: 8px 10px;
+  }
+  .sw-tab {
+    padding: 6px 7px;
   }
   .sw-read {
     margin-left: 0;
@@ -1030,4 +1092,43 @@
   .sw-page *::after {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Mini previews per lead-panel kind (FR-11) */
+.sw-mini-series {
+  align-items: flex-end;
+  height: 22px;
+}
+.sw-mini-series i {
+  width: 8px;
+  border-radius: 2px;
+  background: var(--ds-canvas);
+}
+.sw-mini-list {
+  flex-wrap: wrap;
+}
+.sw-mini-list > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.sw-mini-list i {
+  border-radius: 50%;
+}
+.sw-mini-list b {
+  font: 500 10px 'JetBrains Mono', ui-monospace, monospace;
+  color: var(--ds-muted);
+}
+.sw-mini-stairs i {
+  width: 10px;
+  border-radius: 2px 2px 0 0;
+}
+.sw-mini-table {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.sw-mini-table > span {
+  display: flex;
+  gap: 2px;
 }

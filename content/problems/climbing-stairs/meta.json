@@ -1,0 +1,96 @@
+{
+  "lcNumber": 70,
+  "title": "Climbing Stairs",
+  "difficulty": "easy",
+  "pattern": "dynamic-programming",
+  "sortOrder": 1,
+  "hint": "Your last move was either 1 step or 2 steps. How many ways led to each of those spots?",
+  "watchOut": "1 then 2 and 2 then 1 count as two different ways.",
+  "io": {
+    "inputs": [{ "name": "n", "type": "int", "description": "The number of steps above the ground." }],
+    "output": { "type": "int", "description": "How many different sequences of 1-step and 2-step moves reach the top." }
+  },
+  "constraints": ["1 ≤ `n` ≤ 45"],
+  "approaches": [
+    {
+      "key": "recursion",
+      "name": "Recursion",
+      "isDefault": false,
+      "insight": "The ways to reach step k are the ways to reach k − 1 plus the ways to reach k − 2. Calling that rule directly works, but it solves the same smaller staircases again and again.",
+      "time": "O(2ⁿ)",
+      "space": "O(n)",
+      "timeWhy": "Each call spawns two more, so the call tree grows exponentially with n.",
+      "spaceWhy": "Only one path of the tree is on the call stack at a time: at most n calls deep."
+    },
+    {
+      "key": "memo",
+      "name": "Memoization",
+      "isDefault": false,
+      "insight": "Same recursion, but remember each answer the first time it is computed. A repeated call becomes a lookup, so every step count is worked out once.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "timeWhy": "Each k from 1 to n is computed once; every other call is a single memo lookup.",
+      "spaceWhy": "The memo holds n answers and the call stack is up to n calls deep."
+    },
+    {
+      "key": "bottom-up",
+      "name": "Bottom-up",
+      "isDefault": true,
+      "insight": "Start at the ground and walk up: each step's count is the sum of the two steps below it. Only those two numbers are needed, so two variables roll upward.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "timeWhy": "One pass from step 2 to step n, one addition per step.",
+      "spaceWhy": "Keeps only the last two counts, a and b."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "n": 4 },
+      "expected": 5,
+      "scenario": {
+        "icon": "stairs",
+        "title": "Climb to the office",
+        "story": "Four steps to the door, taking one or two at a time.",
+        "mapping": [["n", "steps up to the office door"], ["answer", "different ways to climb them"]],
+        "narration": {
+          "goal": "Count every different way to climb the 4 steps to the door, one or two steps per move.",
+          "answer": "There are 5 different ways to reach the door: return 5.",
+          "watchOut": "Taking 1 step then 2 is a different climb from 2 then 1, so both count."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "n": 5 },
+      "expected": 8,
+      "scenario": {
+        "icon": "coins",
+        "title": "Pay $5 with $1 and $2 coins in order",
+        "story": "A vending machine takes coins one by one; how many coin sequences make $5?",
+        "mapping": [["n", "dollars to pay, one $1 or $2 coin at a time"], ["answer", "coin sequences that make exactly $5"]],
+        "narration": {
+          "goal": "Count the orders of $1 and $2 coins that add up to exactly $5.",
+          "answer": "8 different coin sequences make exactly $5: return 8.",
+          "watchOut": "$1 then $2 and $2 then $1 go into the machine in a different order, so they count as two sequences."
+        }
+      }
+    },
+    {
+      "label": "Edge: one step",
+      "input": { "n": 1 },
+      "expected": 1,
+      "scenario": {
+        "icon": "shoe",
+        "title": "A single step",
+        "story": "Only one way: one step.",
+        "mapping": [["n", "steps to climb"], ["answer", "ways to climb them"]],
+        "narration": {
+          "goal": "Count the ways to climb a single step.",
+          "answer": "A single step can only be climbed one way: return 1.",
+          "watchOut": "With one step there is no order to mix up, and a 2-step move would overshoot."
+        }
+      }
+    }
+  ]
+}

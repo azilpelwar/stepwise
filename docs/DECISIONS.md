@@ -206,3 +206,19 @@ peers, so a direct client can't pick its rate-limit key. Malformed percent-encod
 time (theme-script hash) and included by nginx; adds `object-src 'none'`. Fonts are never inlined as `data:`. zod
 runs `jitless` (no `new Function` under CSP). nginx 414 falls back to the SPA so an oversized `in=` shows the FR-49
 notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clients choose their key, A-3 per-instance limiter.
+
+## D-039 Batch 1 problem decisions (P02, P03, P05, P06, P10)
+- P05: §9 gives linear-scan and binary-search the same panel and counter, which fails VS-41. Binary search adds a
+  `half` row (kind `need`) showing each comparison; the shared "cells read" counter keeps the bars comparable.
+  The code checks the right half first so the examples reach `right-sorted` (EN-14). ArrayView gained `runs`.
+- P03: "No profit: return 0" key moment only when a trace would otherwise have none (EN-25). EN-21 messages follow
+  Two Sum's wording (§9 gives none).
+- P10: base case `k ≤ 2 → k`; memo stores base cases; recursion and memo compare calls vs steps filled with
+  "Same answer, more work" (§9 text wins over D-025's memory rule); recursion/memo are exempt from the `stairs`
+  lead panel (`leadPanelExempt`). n=1 key moment "One step: nothing to fill". Recursion-tree nodes are 28px and
+  scale to fit (VS-55 wins over VS-51's 40px at n=8's 41 calls).
+- P06: recursive vs iterative compares call depth ("Recursive · N calls deep" / "Iterative · 1 call deep").
+- P02: "characters scanned" counts each character once per pass; on "((" both approaches really do equal work,
+  but the label stays "Same answer, more work" (FR-23 allows only that label for time).
+- Range-band labels get their own lane between pointer tags and cells, reserved for the whole frame sequence.
+- Problem header: two rows (title + chips; stage tabs left, approach switch + actions right); icons only on phones.

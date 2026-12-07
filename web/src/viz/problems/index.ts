@@ -8,6 +8,11 @@ type Loader = () => Promise<{ default: ProblemModule }>;
 
 export const problemLoaders: Record<string, Loader> = {
   'two-sum': () => import('./two-sum'),
+  'valid-parentheses': () => import('./valid-parentheses'),
+  'best-time-to-buy-and-sell-stock': () => import('./best-time-to-buy-and-sell-stock'),
+  'search-in-rotated-sorted-array': () => import('./search-in-rotated-sorted-array'),
+  'reverse-linked-list': () => import('./reverse-linked-list'),
+  'climbing-stairs': () => import('./climbing-stairs'),
 };
 
 export function hasProblemModule(slug: string): boolean {

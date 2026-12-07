@@ -187,6 +187,22 @@ describe('Problem screen: reveal and Stage 2', () => {
     await waitFor(() => expect(search(r).get('view')).toBe('solution'));
   });
 
+  it('header has two rows: the title with its chips, then the stages beside the approach switch and actions (FR-7)', async () => {
+    await open();
+    await reveal();
+    const h1 = screen.getByRole('heading', { level: 1, name: /Two Sum/ });
+    const titleRow = h1.parentElement!;
+    // Nothing interactive shares the title row.
+    expect(within(titleRow).queryAllByRole('button')).toEqual([]);
+    expect(within(titleRow).queryAllByRole('link')).toEqual([]);
+    const stages = screen.getByRole('navigation', { name: 'Stages' });
+    const second = stages.parentElement!;
+    expect(second).toBe(titleRow.nextElementSibling);
+    expect(within(second).getByRole('group', { name: 'Approach' })).toBeInTheDocument();
+    for (const name of ['Bookmark', 'Copy link']) expect(within(second).getByRole('button', { name })).toBeInTheDocument();
+    expect(within(second).getByRole('link', { name: /Open on LeetCode/ })).toBeInTheDocument();
+  });
+
   it('code highlight follows the step; language switch keeps the frame and persists (FR-36..FR-38, EC-3)', async () => {
     await open();
     await reveal();

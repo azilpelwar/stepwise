@@ -13,11 +13,11 @@
 | S09 | about + not found | ui-slice | about | w4 | done | |
 | S10 | problem screen | ui-slice | problem | | done | Two Sum must match the prototype |
 | S11 | redteam mid-way | redteam | | | done | after the core slices |
-| S12 | P02 valid parentheses | slice | problem:valid-parentheses | w7 | todo | owns StackView, StringView |
-| S13 | P03 stock | slice | problem:best-time-to-buy-and-sell-stock | w7 | todo | owns SeriesView |
-| S14 | P05 rotated search | slice | problem:search-in-rotated-sorted-array | w7 | todo | |
-| S15 | P06 reverse list | slice | problem:reverse-linked-list | w7 | todo | owns LinkedListView, CallStackView |
-| S16 | P10 climbing stairs | slice | problem:climbing-stairs | w7 | todo | owns RecursionTreeView, DPTableView |
+| S12 | P02 valid parentheses | slice | problem:valid-parentheses | w7 | done | owns StackView, StringView |
+| S13 | P03 stock | slice | problem:best-time-to-buy-and-sell-stock | w7 | done | owns SeriesView |
+| S14 | P05 rotated search | slice | problem:search-in-rotated-sorted-array | w7 | done | |
+| S15 | P06 reverse list | slice | problem:reverse-linked-list | w7 | done | owns LinkedListView, CallStackView |
+| S16 | P10 climbing stairs | slice | problem:climbing-stairs | w7 | done | owns RecursionTreeView, DPTableView |
 | S17 | P04 longest substring | slice | problem:longest-substring-without-repeating-characters | w8 | todo | |
 | S18 | P07 invert tree | slice | problem:invert-binary-tree | w8 | todo | owns TreeView, QueueView |
 | S19 | P11 LCS | slice | problem:longest-common-subsequence | w8 | todo | |

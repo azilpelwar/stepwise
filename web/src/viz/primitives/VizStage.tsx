@@ -93,7 +93,8 @@ export function VizStage({ panels, layout, label, animate, effects, frameKey, be
               <div
                 key={k}
                 className={`viz-sides${last ? ' viz-last' : ''}`}
-                style={row.template ? { gridTemplateColumns: row.template } : undefined}
+                // A CSS variable, not grid-template-columns, so the compact (< 640px) rule can still stack the columns.
+                style={row.template ? ({ '--viz-cols': row.template } as CSSProperties) : undefined}
               >
                 {row.columns.map((slot, c) => (
                   <div key={c}>

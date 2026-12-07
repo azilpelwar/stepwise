@@ -9,6 +9,9 @@ import { formatValue, isEmptyResult } from '../format';
 import { MOTION_CLASS, useMountValue, useVizMotion } from '../motion';
 import '../viz.css';
 
+/** Formatted values longer than this get the smaller font (e.g. `[4, 3, 2, 1, 0]` and longer). */
+export const LONG_VALUE = 14;
+
 export type ResultCardProps = {
   value: Json;
   /** "Returned" in Stage 2, "Output" in the explainer. */
@@ -23,6 +26,10 @@ export function ResultCard({ value, label = 'Returned', details = [], tone }: Re
   const motion = useVizMotion();
   const rising = useMountValue(motion.transitions);
   const state = tone ?? (isEmptyResult(value) ? 'rejected' : 'found');
+  const text = formatValue(value);
+  // The value never wraps (a list split over lines reads as two values): a long one gets a smaller font, and if it
+  // still does not fit it scrolls sideways inside the card, reachable by keyboard.
+  const long = text.length > LONG_VALUE;
   return (
     <div
       className={`viz-out${rising ? ` ${MOTION_CLASS.rise}` : ''}`}
@@ -35,7 +42,9 @@ export function ResultCard({ value, label = 'Returned', details = [], tone }: Re
           <span className="viz-label">{label}</span>
           <span className="sr-only">{state === 'found' ? '(found)' : '(nothing found)'}</span>
         </div>
-        <div className="viz-v">{formatValue(value)}</div>
+        <div className="viz-v" data-len={long ? 'long' : undefined} tabIndex={long ? 0 : undefined}>
+          {text}
+        </div>
       </div>
       {details.length > 0 ? (
         <div className="viz-x">

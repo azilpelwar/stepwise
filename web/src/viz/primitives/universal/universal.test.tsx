@@ -7,7 +7,7 @@ import { ComparisonBars } from './ComparisonBars';
 import { Counter } from './Counter';
 import { NarrationBand } from './NarrationBand';
 import { NeedRow } from './NeedRow';
-import { OutputCard, ResultCard } from './ResultCard';
+import { LONG_VALUE, OutputCard, ResultCard } from './ResultCard';
 import { ScenarioStrip } from './ScenarioStrip';
 import { GoalLine, TargetBadge } from './TargetBadge';
 import { VariablesPanel } from './VariablesPanel';
@@ -79,6 +79,21 @@ describe('Counter (VS-27)', () => {
 });
 
 describe('ResultCard / OutputCard', () => {
+  it('keeps the value on one line: short values as they are, long ones marked for the smaller font and scrollable by keyboard', () => {
+    const short = renderInMotion(<ResultCard value={[4, 3, 2, 1]} />);
+    const v = short.container.querySelector<HTMLElement>('.viz-v')!;
+    expect(v.textContent).toBe('[4, 3, 2, 1]');
+    expect(v).not.toHaveAttribute('data-len');
+    expect(v).not.toHaveAttribute('tabindex');
+    short.unmount();
+    const value = [99, 98, 97, 96, 95, 94, 93, 92];
+    const long = renderInMotion(<ResultCard value={value} />);
+    const lv = long.container.querySelector<HTMLElement>('.viz-v')!;
+    expect(lv.textContent!.length).toBeGreaterThan(LONG_VALUE);
+    expect(lv).toHaveAttribute('data-len', 'long');
+    expect(lv).toHaveAttribute('tabindex', '0');
+  });
+
   it('found: value, details and a check cue', () => {
     renderInMotion(<ResultCard value={[1, 3]} details={['index 1 → 8 · Notebook', 'index 3 → 5 · Socks']} />);
     const card = screen.getByTestId('result-card');

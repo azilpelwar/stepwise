@@ -1,0 +1,1 @@
+You get the first node `head` of a singly linked list: each node holds a value and an arrow, `next`, to the node after it, and the last node points to null. Relink the same nodes so every arrow points the other way, and return the node that now comes first. Do not create new nodes; only the arrows change. An empty list (`head` is null) stays empty.

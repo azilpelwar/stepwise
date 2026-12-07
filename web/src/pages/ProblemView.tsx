@@ -16,6 +16,8 @@ import { parseSpeed, type Speed } from '@/viz/engine/timing';
 import type { Frame, Json, ProblemInput, Scenario as EngineScenario } from '@/viz/engine/types';
 import { VizSettingsContext, describeFrame, type VizSettings } from '@/viz/primitives';
 import { formatValue } from '@/viz/primitives/format';
+import { sequenceRangeLabels } from '@/viz/primitives/rangeLane';
+import { sequenceArcRoom } from '@/viz/primitives/stringGeometry';
 import type { ProblemExplainerFrame, ProblemModule } from '@/viz/problems/types';
 import { copyText } from '@/problem/clipboard';
 import { CodePanel } from '@/problem/CodePanel';
@@ -40,9 +42,14 @@ const TOO_LARGE = 'This input is too large to animate. Try a smaller one.';
 
 const CHAPTER_LABEL: Record<string, string> = { input: 'Input', goal: 'Goal', answer: 'Answer', 'watch-out': 'Watch out' };
 
+/** A value as the problem bar and example cards show it: strings quoted (`s = "(]"`, `s = ""`), else formatValue. */
+function showValue(value: Json): string {
+  return typeof value === 'string' ? JSON.stringify(value) : formatValue(value);
+}
+
 /** "nums = [3, 8, 11, 5], target = 13" in io order. */
 function inputLine(problem: ProblemDetail, input: ProblemInput): string {
-  return problem.io.inputs.map((f) => `${f.name} = ${formatValue(input[f.name] as Json)}`).join(', ');
+  return problem.io.inputs.map((f) => `${f.name} = ${showValue(input[f.name] as Json)}`).join(', ');
 }
 
 const subscribeTheme = (cb: () => void) => {
@@ -161,6 +168,12 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   const [initialSpeed] = useState<Speed>(() => parseSpeed(getString(STORAGE_KEYS.speed)));
 
   const explMarkers = useMemo(() => chapterStartIndices(explFrames), [explFrames]);
+  // Arc room for a string lead panel, from the whole explainer sequence: no empty gutter when it never draws arcs,
+  // and no layout jump when it does (VS-26).
+  const leadArcRoom = useMemo(() => sequenceArcRoom(explFrames.map((f) => f.panels[module.leadPanel])), [explFrames, module.leadPanel]);
+  // Range-label lane for an array / list lead panel, reserved for the whole sequence when any frame has a label.
+  const explRangeLabels = useMemo(() => sequenceRangeLabels(explFrames.map((f) => f.panels[module.leadPanel])), [explFrames, module.leadPanel]);
+  const traceRangeLabels = useMemo(() => sequenceRangeLabels(traceFrames.map((f) => f.panels[module.leadPanel])), [traceFrames, module.leadPanel]);
   const keyMoments = useMemo(() => keyMomentIndices(traceFrames), [traceFrames]);
   const p1 = usePlayer(
     { key: `${selKey}|${explLoad.nonce}`, frameCount: explFrames.length, markers: explMarkers, holds: [], index: explLoad.index, autoplay: explLoad.autoplay },
@@ -417,7 +430,7 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
         badge: ef.badge ? { value: ef.badge.value, emphasized: ef.badge.emphasized, visible: true } : { value: null, visible: false },
         goal: ef.goal ?? '',
         result: ef.output !== undefined ? { value: ef.output, label: 'Output', details: resultLines(ef.output) } : null,
-        leadOptions: { enter: !!ef.enter },
+        leadOptions: { enter: !!ef.enter, arcRoom: leadArcRoom, rangeLabels: explRangeLabels },
       }}
       ioFocus={ioFocus}
       player={
@@ -452,6 +465,7 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
         result: tf.result !== undefined ? { value: tf.result, label: 'Returned', details: resultLines(tf.result) } : null,
         counter: tf.counter,
         compare: tf.compare ? { ...tf.compare, title: tf.keyMoment?.label } : null,
+        leadOptions: { rangeLabels: traceRangeLabels },
       }}
       player={
         <PlayerBar

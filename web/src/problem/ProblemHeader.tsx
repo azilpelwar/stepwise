@@ -1,7 +1,8 @@
 /**
  * Header band (FR-7): "1. Two Sum" (h1), difficulty, pattern chip, approach selector (Stage 2, 2+ approaches),
- * bookmark (FR-50), Copy link (FR-49, EC-15), Open on LeetCode; below it the stage indicator. Same surface and
- * width as `PageShell`'s band; the layout follows the prototype's `.band`.
+ * bookmark (FR-50), Copy link (FR-49, EC-15), Open on LeetCode. Two rows: the title with its chips, then the stage
+ * indicator on the left and the actions on the right (they wrap under the stages on narrow screens; on phones the
+ * three buttons show their icons, with the text kept for screen readers). Same surface and width as `PageShell`'s band.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Difficulty } from '@/api/types';
@@ -55,21 +56,55 @@ export function ProblemHeader(p: ProblemHeaderProps) {
             </span>
             <span className="sw-chip">{p.patternName}</span>
           </div>
+        </div>
+        <div className="sw-subrow">
+          <nav className="sw-stages" aria-label="Stages">
+            <button
+              type="button"
+              className="sw-stg"
+              data-on={p.stage === 1 ? 'true' : undefined}
+              aria-current={p.stage === 1 ? 'step' : undefined}
+              onClick={() => p.onStage(1)}
+            >
+              <span className="sw-n">1</span>Understand the problem
+            </button>
+            <span className="sw-arrow" aria-hidden="true">
+              →
+            </span>
+            <button
+              type="button"
+              className="sw-stg"
+              data-on={p.stage === 2 ? 'true' : undefined}
+              aria-current={p.stage === 2 ? 'step' : undefined}
+              disabled={!p.revealed}
+              onClick={() => p.onStage(2)}
+            >
+              <span className="sw-n">2</span>Solution
+              {!p.revealed ? (
+                <span className="sw-lk">
+                  <Icon name="lock" size={13} />
+                  Hidden
+                </span>
+              ) : null}
+            </button>
+          </nav>
           <div className="sw-actions">
             {p.approachSelector}
-            <button type="button" className="sw-btn" aria-pressed={p.bookmarked} onClick={p.onBookmark}>
-              <Icon name="bookmark" size={18} />
-              Bookmark
-            </button>
-            <button type="button" className="sw-btn" onClick={p.onCopyLink}>
-              <Icon name="link" size={18} />
-              <span>{p.copyState === 'copied' ? 'Copied' : 'Copy link'}</span>
-            </button>
-            <a className="sw-btn sw-ghost" href={p.leetcodeUrl} target="_blank" rel="noopener noreferrer">
-              Open on LeetCode
-              <Icon name="external" size={18} />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
+            <div className="sw-acts">
+              <button type="button" className="sw-btn" aria-pressed={p.bookmarked} onClick={p.onBookmark}>
+                <Icon name="bookmark" size={18} />
+                <span className="sw-btn-t">Bookmark</span>
+              </button>
+              <button type="button" className="sw-btn" onClick={p.onCopyLink} data-copied={p.copyState === 'copied' ? 'true' : undefined}>
+                <Icon name="link" size={18} />
+                <span className="sw-btn-t">{p.copyState === 'copied' ? 'Copied' : 'Copy link'}</span>
+              </button>
+              <a className="sw-btn sw-ghost" href={p.leetcodeUrl} target="_blank" rel="noopener noreferrer">
+                <span className="sw-btn-t">Open on LeetCode</span>
+                <Icon name="external" size={18} />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </div>
           </div>
         </div>
         {p.copyState === 'fallback' && p.fallbackUrl ? (
@@ -80,36 +115,6 @@ export function ProblemHeader(p: ProblemHeaderProps) {
             <input id="sw-copy-url" ref={fallbackRef} readOnly value={p.fallbackUrl} className="sw-copyfb-i" />
           </div>
         ) : null}
-        <nav className="sw-stages" aria-label="Stages">
-          <button
-            type="button"
-            className="sw-stg"
-            data-on={p.stage === 1 ? 'true' : undefined}
-            aria-current={p.stage === 1 ? 'step' : undefined}
-            onClick={() => p.onStage(1)}
-          >
-            <span className="sw-n">1</span>Understand the problem
-          </button>
-          <span className="sw-arrow" aria-hidden="true">
-            →
-          </span>
-          <button
-            type="button"
-            className="sw-stg"
-            data-on={p.stage === 2 ? 'true' : undefined}
-            aria-current={p.stage === 2 ? 'step' : undefined}
-            disabled={!p.revealed}
-            onClick={() => p.onStage(2)}
-          >
-            <span className="sw-n">2</span>Solution
-            {!p.revealed ? (
-              <span className="sw-lk">
-                <Icon name="lock" size={13} />
-                Hidden
-              </span>
-            ) : null}
-          </button>
-        </nav>
       </div>
     </div>
   );

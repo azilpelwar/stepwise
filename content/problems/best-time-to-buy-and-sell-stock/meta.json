@@ -1,0 +1,89 @@
+{
+  "lcNumber": 121,
+  "title": "Best Time to Buy and Sell Stock",
+  "difficulty": "easy",
+  "pattern": "two-pointers-window",
+  "sortOrder": 1,
+  "hint": "If you sell today, which earlier day is the only one worth having bought on?",
+  "watchOut": "You must buy before you sell. If no profit is possible, the answer is 0.",
+  "io": {
+    "inputs": [{ "name": "prices", "type": "int[]", "description": "The price on each day, in time order." }],
+    "output": { "type": "int", "description": "The largest profit from one buy and one later sell, or 0." }
+  },
+  "constraints": ["1 ≤ length of `prices` ≤ 10⁵", "0 ≤ each price ≤ 10⁴"],
+  "approaches": [
+    {
+      "key": "brute-force",
+      "name": "Brute force",
+      "isDefault": false,
+      "insight": "Try every buy day with every later sell day and keep the largest difference. It always works, but the pairs grow with the square of the number of days.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "timeWhy": "Checks n(n − 1)/2 buy and sell pairs.",
+      "spaceWhy": "Keeps only the best profit and two indices."
+    },
+    {
+      "key": "one-pass",
+      "name": "One pass",
+      "isDefault": true,
+      "insight": "If you sell today, the best day to have bought is the lowest price so far. Keep that low as you read the days, and today's profit is just price − low.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "timeWhy": "Reads each price once.",
+      "spaceWhy": "Keeps only the lowest price and the best profit."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "prices": [5, 2, 9, 4, 8] },
+      "expected": 7,
+      "scenario": {
+        "icon": "shoe",
+        "title": "Resell a pair of sneakers",
+        "story": "You track resale prices for five days and may buy once and sell once.",
+        "names": { "prices": ["Mon", "Tue", "Wed", "Thu", "Fri"] },
+        "mapping": [["prices", "resale price each day"], ["answer", "most profit from one buy and one later sell"]],
+        "narration": {
+          "goal": "Pick a day to buy the sneakers and a later day to sell them for the biggest profit.",
+          "answer": "Buy on Tue at 2 and sell on Wed at 9: a profit of 7.",
+          "watchOut": "Buying Thu at 4 to sell Wed at 9 looks like +5, but Wed comes first: you must buy before you sell."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "prices": [3, 6, 1, 4, 7, 2] },
+      "expected": 6,
+      "scenario": {
+        "icon": "ticket",
+        "title": "Flip a concert ticket",
+        "story": "Ticket prices over six days; the cheapest day is not the first one.",
+        "names": { "prices": ["D1", "D2", "D3", "D4", "D5", "D6"] },
+        "mapping": [["prices", "ticket price each day"], ["answer", "most profit from one resale"]],
+        "narration": {
+          "goal": "Buy the ticket on one day and resell it on a later day for the most profit.",
+          "answer": "Buy on D3 at 1 and resell on D5 at 7: a profit of 6.",
+          "watchOut": "Buying D3 at 1 to sell D2 at 6 looks like +5, but D2 is already over by then."
+        }
+      }
+    },
+    {
+      "label": "Edge: only falling",
+      "input": { "prices": [9, 7, 4, 1] },
+      "expected": 0,
+      "scenario": {
+        "icon": "chip",
+        "title": "A graphics card after a new launch",
+        "story": "Prices only fall. The best move is not to trade.",
+        "names": { "prices": ["W1", "W2", "W3", "W4"] },
+        "mapping": [["prices", "card price each week"], ["answer", "best profit, or 0 for no trade"]],
+        "narration": {
+          "goal": "Buy the card in one week and sell it in a later week for the most profit.",
+          "answer": "Every later week is cheaper, so any trade loses money. Don't trade: the answer is 0.",
+          "watchOut": "Buying W4 at 1 to sell W1 at 9 looks like +8, but time only runs forward."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+/* ArrayView extras outside viz.css (problem-slice rule): the faint step shape of ascending runs (`runs` prop, P05). */
+.viz-runs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.viz-runs polyline {
+  fill: none;
+  stroke: var(--ds-text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.viz-runs circle {
+  fill: var(--ds-text-muted);
+}
+.viz-runs-cut {
+  stroke: var(--ds-text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 3 4;
+}
+.viz-runs-l {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  font: 500 11px/1.4 var(--viz-mono);
+  color: var(--ds-text-muted);
+  background: var(--ds-card);
+  white-space: nowrap;
+  pointer-events: none;
+}

@@ -4,6 +4,7 @@
  */
 import type { ArrayArc, ArrayFold, ArrayPointer, ArrayViewState } from '../engine/schemas/array';
 import { cellGeometry } from './motion';
+import { RANGE_LANE } from './rangeLane';
 
 export const POINTER_STEP = 22;
 const FOLD_SCALE = 0.5;
@@ -44,7 +45,7 @@ export const POINTER_ROW = { regular: 50, compact: 44 } as const;
  * `noPointerRow`: when the state has no pointers, drop the row reserved for pointer tags so the cells sit 12px
  * from the top (static legends and thumbnails). Ignored when there are pointers.
  */
-export function geometry(state: ArrayViewState, compact: boolean, tall: boolean, levels: number[], noPointerRow = false): Geometry {
+export function geometry(state: ArrayViewState, compact: boolean, tall: boolean, levels: number[], noPointerRow = false, rangeLane = false): Geometry {
   const { C, G } = cellGeometry(compact);
   const slot = C + G;
   const n = state.cells.length;
@@ -53,7 +54,8 @@ export function geometry(state: ArrayViewState, compact: boolean, tall: boolean,
   const extra = Math.max(0, ...levels) * POINTER_STEP;
   const lift = tall ? 30 : 0;
   const drop = noPointerRow && state.pointers.length === 0 ? (compact ? POINTER_ROW.compact : POINTER_ROW.regular) : 0;
-  const cellTop = (compact ? 56 : 62) + lift + extra - drop;
+  // `rangeLane`: room for a range label between the pointer tags and the cells (see rangeLane.ts).
+  const cellTop = (compact ? 56 : 62) + lift + extra - drop + (rangeLane ? RANGE_LANE : 0);
   const ptrTop = (compact ? 20 : 24) + lift + extra - drop;
   const named = tall || state.cells.some((c) => c.name);
   const slots = n + (before ? 1 : 0) + (after ? 1 : 0);
@@ -112,3 +114,10 @@ export function foldTransform(g: Pick<Geometry, 'slot'>, index: number, fold: Ar
   return `translateX(${dx}px) scale(0.8)`;
 }
 
+
+/** Ascending runs of numeric values: start indices of every run after the first (where a value drops). */
+export function runBreaks(values: readonly number[]): number[] {
+  const breaks: number[] = [];
+  for (let k = 1; k < values.length; k++) if (values[k]! < values[k - 1]!) breaks.push(k);
+  return breaks;
+}

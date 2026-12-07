@@ -4,14 +4,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { lineText } from '../src/content/tokenize.js';
 import { pool } from '../src/db/pool.js';
 import { createTestApp } from './helpers/app.js';
-import { seedRealContent } from './helpers/content.js';
+import { seedFixtureContent } from './helpers/content.js';
 import { resetDb } from './helpers/db.js';
 
 let app: FastifyInstance;
 
 beforeAll(async () => {
   await resetDb();
-  await seedRealContent();
+  await seedFixtureContent();
   app = await createTestApp();
 });
 
@@ -358,7 +358,7 @@ describe('caching (FR-58, D-026)', () => {
       expect((await get('/api/problems/two-sum', { 'if-none-match': before[1] as string })).statusCode).toBe(200);
     } finally {
       await resetDb();
-      await seedRealContent();
+      await seedFixtureContent();
     }
   });
 
@@ -469,7 +469,7 @@ describe('before seeding (D-010)', () => {
         expect(res.json()).toEqual({ error: 'starting', message: 'Content is still loading' });
       }
     } finally {
-      await seedRealContent();
+      await seedFixtureContent();
     }
   });
 });

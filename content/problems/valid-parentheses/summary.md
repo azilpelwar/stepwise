@@ -1,0 +1,1 @@
+You get a string `s` made only of the brackets ( ) [ ] { }. Decide whether it is balanced: every opening bracket is closed by a bracket of the same kind, closers come in the reverse order of their openers, and no closer appears without an opener before it. Return true when the string is balanced and false otherwise. An empty string is balanced.

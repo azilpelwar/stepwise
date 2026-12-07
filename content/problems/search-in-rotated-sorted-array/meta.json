@@ -1,0 +1,94 @@
+{
+  "lcNumber": 33,
+  "title": "Search in Rotated Sorted Array",
+  "difficulty": "medium",
+  "pattern": "binary-search",
+  "sortOrder": 1,
+  "hint": "Cut the list in half. Is at least one half still in order? Can you tell if the target could be in it?",
+  "watchOut": "Exactly one rotation point. Return −1 when the target isn't there.",
+  "io": {
+    "inputs": [
+      { "name": "nums", "type": "int[]", "description": "Distinct values, sorted ascending and then rotated." },
+      { "name": "target", "type": "int", "description": "The value to find." }
+    ],
+    "output": { "type": "int", "description": "The position of target in nums, or −1 if it is not there." }
+  },
+  "constraints": [
+    "1 ≤ length of `nums` ≤ 5000",
+    "−10⁴ ≤ each value, `target` ≤ 10⁴",
+    "All values of `nums` are distinct.",
+    "`nums` is an ascending list that may have been rotated."
+  ],
+  "approaches": [
+    {
+      "key": "linear-scan",
+      "name": "Linear scan",
+      "isDefault": false,
+      "insight": "Read the cells left to right until one equals the target. It ignores the order, so it may read every cell.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "timeWhy": "Reads each cell at most once, and may need all n of them.",
+      "spaceWhy": "Keeps only one index."
+    },
+    {
+      "key": "binary-search",
+      "name": "Binary search",
+      "isDefault": true,
+      "insight": "Cut the range at mid. One side is always in order, and its two ends tell you at once whether the target can be there, so half the range goes each step.",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "timeWhy": "Each step reads one cell and discards about half of the remaining range.",
+      "spaceWhy": "Keeps three indices: lo, mid and hi."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "nums": [21, 22, 23, 1, 3, 5], "target": 3 },
+      "expected": 4,
+      "scenario": {
+        "icon": "log",
+        "title": "Find the 03:00 entry in a night log",
+        "story": "A night shift's hourly log starts at 21:00 and wraps past midnight.",
+        "mapping": [["nums", "logged hours, in log order"], ["target", "the hour to find"], ["answer", "the row of that hour"]],
+        "narration": {
+          "goal": "Find the row of the 03:00 entry in a log that runs from 21:00 to 05:00, or −1 if it's missing.",
+          "answer": "The 03:00 entry is row 4 of the log: return 4.",
+          "watchOut": "The hours climb to 23, wrap to 1 after midnight, then climb again: one wrap, and each hour is logged once."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "nums": [40, 50, 60, 70, 10, 20, 30], "target": 60 },
+      "expected": 2,
+      "scenario": {
+        "icon": "seat",
+        "title": "Find a seat in a rotated row",
+        "story": "Seat numbers in a circular theatre row start where the usher began counting.",
+        "mapping": [["nums", "seat numbers in counting order"], ["target", "the seat you're looking for"], ["answer", "its place in the count"]],
+        "narration": {
+          "goal": "Find where seat 60 comes in the usher's count, or −1 if the row has no seat 60.",
+          "answer": "Seat 60 is third in the count, at position 2: return 2.",
+          "watchOut": "The count wraps from 70 back to 10 exactly once, and no seat number appears twice."
+        }
+      }
+    },
+    {
+      "label": "Edge: one element",
+      "input": { "nums": [8], "target": 8 },
+      "expected": 0,
+      "scenario": {
+        "icon": "lock",
+        "title": "A single locker",
+        "story": "Only one locker, and it's the one you want.",
+        "mapping": [["nums", "locker numbers in the row"], ["target", "your locker number"], ["answer", "its position in the row"]],
+        "narration": {
+          "goal": "Find the position of locker 8 in a row of one locker, or −1 if it isn't there.",
+          "answer": "Locker 8 is the only one, at position 0: return 0.",
+          "watchOut": "A row of one locker is still sorted and rotated zero times; here it holds the locker you want."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+A staircase has `n` steps above the ground. Each move climbs either 1 step or 2 steps. Count how many different sequences of moves take you from the ground to the top step exactly. Two sequences count as different when their moves come in a different order, so climbing 1 then 2 is not the same as 2 then 1. Return that count as an integer.
