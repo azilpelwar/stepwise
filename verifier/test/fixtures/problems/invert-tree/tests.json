@@ -1,0 +1,9 @@
+{
+  "function": "invertTree",
+  "cases": [
+    { "input": { "root": [5, 3, 8, 1, 4, 7, 9] }, "expected": [5, 8, 3, 9, 7, 4, 1] },
+    { "input": { "root": [] }, "expected": [] },
+    { "input": { "root": [1, 2] }, "expected": [1, null, 2] },
+    { "input": { "root": [1, null, 2, 3] }, "expected": [1, 2, null, null, 3] }
+  ]
+}

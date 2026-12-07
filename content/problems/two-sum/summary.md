@@ -1,0 +1,1 @@
+You get a list of integers `nums` and an integer `target`. Pick two different positions in the list whose values add up to `target` and return those two positions. Every input has exactly one such pair, and the positions may be returned in either order.

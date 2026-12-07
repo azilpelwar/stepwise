@@ -1,0 +1,10 @@
+{
+  "io": {
+    "inputs": [
+      { "name": "a", "type": "int" },
+      { "name": "b", "type": "int" }
+    ],
+    "output": { "type": "int" }
+  },
+  "approaches": [{ "key": "correct", "isDefault": true }]
+}

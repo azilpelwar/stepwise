@@ -4,8 +4,10 @@ import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 import { config } from './config.js';
+import { catalogRoutes } from './modules/catalog/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
 import { registerErrorHandler } from './plugins/error-handler.js';
+import { registerEtag } from './plugins/etag.js';
 import { genReqId, registerRequestId } from './plugins/request-id.js';
 
 export interface BuildAppOptions {
@@ -42,6 +44,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
 
   registerRequestId(app);
   registerErrorHandler(app);
+  registerEtag(app);
 
   await app.register(helmet);
   // Same origin only: the browser reaches the API through the web container's /api proxy, so no CORS headers.
@@ -52,8 +55,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   });
 
   await app.register(healthRoutes);
-  // Content routes are registered under the /api prefix by later slices (D-012):
-  // await app.register(contentRoutes, { prefix: '/api' });
+  // The spec puts the read API under /api; nginx keeps the prefix (D-012).
+  await app.register(catalogRoutes, { prefix: '/api' });
 
   return app;
 }

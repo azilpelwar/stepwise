@@ -3,3 +3,18 @@
 # The API's routes live under /api and nginx keeps that prefix (D-012), so /api/health does not exist.
 # nginx exposes the root /health instead; `make fresh-clone` checks the UI's proxy there.
 export WEB_HEALTH_PATH ?= /health
+
+# Verifier (EN-23, D-015): every content/problems/*/tests.json case against every snippet in Python 3.12, Node 22
+# and TypeScript 5 (tsc --strict). Uses the verifier Docker image when it builds; otherwise (or with VERIFY_LOCAL=1)
+# runs the same runners on the host via verifier/run-local.sh.
+VERIFY_IMAGE ?= stepwise-verifier
+.PHONY: verify
+verify:        ## run every tests.json against every snippet in py/js/ts (VERIFY_LOCAL=1: no Docker)
+	@if [ "$(VERIFY_LOCAL)" = "1" ] || ! command -v docker >/dev/null 2>&1; then \
+	  ./verifier/run-local.sh content; \
+	elif docker build -q -t $(VERIFY_IMAGE) verifier >/dev/null; then \
+	  docker run --rm -v "$(CURDIR)/content:/work/content:ro" $(VERIFY_IMAGE) /work/content; \
+	else \
+	  echo "verify: the verifier image did not build (see above); running locally instead"; \
+	  ./verifier/run-local.sh content; \
+	fi

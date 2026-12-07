@@ -1,0 +1,7 @@
+{
+  "function": "add",
+  "cases": [
+    { "input": { "n": 1000000000, "x": 0 }, "expected": 1000000000 },
+    { "input": { "n": 0.1, "x": 0.2 }, "expected": 0.3 }
+  ]
+}

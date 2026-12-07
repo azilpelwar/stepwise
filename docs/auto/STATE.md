@@ -4,9 +4,9 @@
 |----|------|---------|------|-------|--------|-------|
 | S01 | plan | spec-to-plan | | | done | |
 | S02 | scaffold | scaffold | | | done | |
-| S03 | content API | slice | content-api | w2 | todo | |
-| S04 | engine | slice | engine | w2 | todo | |
-| S05 | verifier | slice | verifier | w2 | todo | |
+| S03 | content API | slice | content-api | w2 | done | |
+| S04 | engine | slice | engine | w2 | done | |
+| S05 | verifier | slice | verifier | w2 | done | |
 | S06 | primitives core | ui-slice | primitives-core | w3 | todo | |
 | S07 | catalogue screen | ui-slice | catalogue | w3 | todo | |
 | S08 | Two Sum tracers | slice | problem:two-sum | w4 | todo | |

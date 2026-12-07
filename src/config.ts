@@ -12,6 +12,8 @@ const schema = z.object({
   DB_POOL_MAX: z.coerce.number().int().min(1).max(200).default(20),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(300),
+  /** content/ tree seeded at startup (CT-5); relative paths resolve against the working directory. */
+  CONTENT_DIR: z.string().min(1).default('./content'),
 });
 
 export type Config = z.infer<typeof schema>;

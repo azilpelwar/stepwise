@@ -1,0 +1,387 @@
+{
+  "_comment": "Shared table for the step-marker parsers: src/content/tokenize.ts (test/snippet-parity.test.ts) and web/src/viz/engine/snippets.ts (snippets.test.ts) must give the same result for every case. main/helpers/definitions are [text, steps] per line.",
+  "cases": [
+    {
+      "name": "Python markers, several keys, stripped from the code",
+      "language": "python",
+      "source": "def f(self):\n    seen = {}  #@ init\n    if x:  #@ lookup, found\n    return seen  #@ return",
+      "expect": {
+        "main": [
+          [
+            "def f(self):",
+            []
+          ],
+          [
+            "    seen = {}",
+            [
+              "init"
+            ]
+          ],
+          [
+            "    if x:",
+            [
+              "lookup",
+              "found"
+            ]
+          ],
+          [
+            "    return seen",
+            [
+              "return"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [],
+        "stepKeys": [
+          "init",
+          "lookup",
+          "found",
+          "return"
+        ],
+        "regionStepKeys": []
+      }
+    },
+    {
+      "name": "JS //@ marker; #@ is not a JS marker",
+      "language": "javascript",
+      "source": "const a = 1;  //@ init\nconst s = 1; #@ nope\nreturn a;  //@ return",
+      "expect": {
+        "main": [
+          [
+            "const a = 1;",
+            [
+              "init"
+            ]
+          ],
+          [
+            "const s = 1; #@ nope",
+            []
+          ],
+          [
+            "return a;",
+            [
+              "return"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [],
+        "stepKeys": [
+          "init",
+          "return"
+        ],
+        "regionStepKeys": []
+      }
+    },
+    {
+      "name": "a marker inside a Python string is ignored",
+      "language": "python",
+      "source": "s = \"a #@ b\"  #@ init\nreturn s  #@ return",
+      "expect": {
+        "main": [
+          [
+            "s = \"a #@ b\"",
+            [
+              "init"
+            ]
+          ],
+          [
+            "return s",
+            [
+              "return"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [],
+        "stepKeys": [
+          "init",
+          "return"
+        ],
+        "regionStepKeys": []
+      }
+    },
+    {
+      "name": "a marker inside a JS string is ignored",
+      "language": "typescript",
+      "source": "const s = 'x //@ y';  //@ init\nreturn s;  //@ return",
+      "expect": {
+        "main": [
+          [
+            "const s = 'x //@ y';",
+            [
+              "init"
+            ]
+          ],
+          [
+            "return s;",
+            [
+              "return"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [],
+        "stepKeys": [
+          "init",
+          "return"
+        ],
+        "regionStepKeys": []
+      }
+    },
+    {
+      "name": "a marker inside a multi-line template literal is ignored",
+      "language": "javascript",
+      "source": "const s = `one\n  //@ not-a-marker\ntwo`;  //@ init\nreturn s;  //@ return",
+      "expect": {
+        "main": [
+          [
+            "const s = `one",
+            []
+          ],
+          [
+            "  //@ not-a-marker",
+            []
+          ],
+          [
+            "two`;",
+            [
+              "init"
+            ]
+          ],
+          [
+            "return s;",
+            [
+              "return"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [],
+        "stepKeys": [
+          "init",
+          "return"
+        ],
+        "regionStepKeys": []
+      }
+    },
+    {
+      "name": "a marker inside a Python triple-quoted string is ignored",
+      "language": "python",
+      "source": "doc = \"\"\"\n    #@ nope\n\"\"\"  #@ init\nreturn doc  #@ return",
+      "expect": {
+        "main": [
+          [
+            "doc = \"\"\"",
+            []
+          ],
+          [
+            "    #@ nope",
+            []
+          ],
+          [
+            "\"\"\"",
+            [
+              "init"
+            ]
+          ],
+          [
+            "return doc",
+            [
+              "return"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [],
+        "stepKeys": [
+          "init",
+          "return"
+        ],
+        "regionStepKeys": []
+      }
+    },
+    {
+      "name": "a bare marker opener with no keys is left as code",
+      "language": "python",
+      "source": "x = 1  #@\nreturn x  #@ return",
+      "expect": {
+        "main": [
+          [
+            "x = 1  #@",
+            []
+          ],
+          [
+            "return x",
+            [
+              "return"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [],
+        "stepKeys": [
+          "return"
+        ],
+        "regionStepKeys": []
+      }
+    },
+    {
+      "name": "duplicate keys on a line count once; keys may contain any [a-z0-9-]",
+      "language": "python",
+      "source": "x = 1  #@ a--b, a--b, -lead",
+      "expect": {
+        "main": [
+          [
+            "x = 1",
+            [
+              "a--b",
+              "-lead"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [],
+        "stepKeys": [
+          "a--b",
+          "-lead"
+        ],
+        "regionStepKeys": []
+      }
+    },
+    {
+      "name": "region keys are kept out of stepKeys",
+      "language": "typescript",
+      "source": "//#region helpers\nclass MinHeap {\n  push(x: number): void {  //@ sift, init\n  }\n}\n//#endregion\nlet x = 0;  //@ init\nreturn x;  //@ return",
+      "expect": {
+        "main": [
+          [
+            "let x = 0;",
+            [
+              "init"
+            ]
+          ],
+          [
+            "return x;",
+            [
+              "return"
+            ]
+          ]
+        ],
+        "helpers": [
+          [
+            "class MinHeap {",
+            []
+          ],
+          [
+            "  push(x: number): void {",
+            [
+              "sift",
+              "init"
+            ]
+          ],
+          [
+            "  }",
+            []
+          ],
+          [
+            "}",
+            []
+          ]
+        ],
+        "definitions": [],
+        "stepKeys": [
+          "init",
+          "return"
+        ],
+        "regionStepKeys": [
+          "sift",
+          "init"
+        ]
+      }
+    },
+    {
+      "name": "Python definitions region",
+      "language": "python",
+      "source": "#region definitions\nclass TreeNode:  #@ return\n    pass\n#endregion\nx = 1  #@ init",
+      "expect": {
+        "main": [
+          [
+            "x = 1",
+            [
+              "init"
+            ]
+          ]
+        ],
+        "helpers": [],
+        "definitions": [
+          [
+            "class TreeNode:",
+            [
+              "return"
+            ]
+          ],
+          [
+            "    pass",
+            []
+          ]
+        ],
+        "stepKeys": [
+          "init"
+        ],
+        "regionStepKeys": [
+          "return"
+        ]
+      }
+    },
+    {
+      "name": "rejects a JS marker with no code before it (indented)",
+      "language": "javascript",
+      "source": "x = 1;\n    //@ init",
+      "expect": {
+        "error": true
+      }
+    },
+    {
+      "name": "rejects a Python marker at column 0",
+      "language": "python",
+      "source": "#@ init",
+      "expect": {
+        "error": true
+      }
+    },
+    {
+      "name": "rejects a malformed key",
+      "language": "python",
+      "source": "x = 1  #@ Bad_Key",
+      "expect": {
+        "error": true
+      }
+    },
+    {
+      "name": "rejects an empty key",
+      "language": "javascript",
+      "source": "x = 1;  //@ a,,b",
+      "expect": {
+        "error": true
+      }
+    },
+    {
+      "name": "rejects an unclosed region",
+      "language": "python",
+      "source": "#region helpers\nx = 1",
+      "expect": {
+        "error": true
+      }
+    },
+    {
+      "name": "rejects an endregion without a region",
+      "language": "python",
+      "source": "x = 1\n#endregion",
+      "expect": {
+        "error": true
+      }
+    }
+  ]
+}

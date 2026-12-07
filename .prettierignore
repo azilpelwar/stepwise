@@ -12,3 +12,5 @@ scripts/
 load/
 test/human/
 *.md
+# LeetCode-style snippet fixtures: step markers must stay on their code lines
+verifier/test/fixtures/

@@ -14,6 +14,8 @@ COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node package.json ./
 COPY --chown=node:node migrations ./migrations
+# Content source of truth, validated and seeded at startup (CT-5, D-005).
+COPY --chown=node:node content ./content
 USER node
 EXPOSE 3000
 CMD ["node", "dist/server.js"]

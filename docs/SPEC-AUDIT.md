@@ -46,21 +46,21 @@
 | FR-42 | 156 | One sentence per frame (≤ 140 chars) in a band under the visualization, announced via aria-live="polite". K... | planned | |
 | FR-43 | 160 | Sections: what Stepwise is; how a problem works (two stages, scenarios, approaches); player shortcuts table... | planned | |
 | FR-44 | 161 | "How Stepwise was built": 3–5 sentences on the agent-harness workflow, then links to these files in the pub... | planned | |
-| FR-45 | 165 | Problems are listed in pattern order (§8.1), then sortOrder. | planned | |
-| FR-46 | 166 | Each problem has 1–3 approaches in fixed order; exactly one is the default (optimal). | planned | |
-| FR-47 | 167 | Each approach has code in exactly three languages: python, javascript, typescript. | planned | |
-| FR-48 | 168 | Each problem has exactly 3 examples; each example has a scenario (§8.3). | planned | |
+| FR-45 | 165 | Problems are listed in pattern order (§8.1), then sortOrder. | partial | API orders by pattern sortOrder, problem sortOrder, lcNumber (test/catalog.test.ts with 5 rows); real data has 1 problem; catalogue UI not built |
+| FR-46 | 166 | Each problem has 1–3 approaches in fixed order; exactly one is the default (optimal). | partial | validator enforces 1-3 approaches, one default (test/content-seed.test.ts); served for P01 only, 12 problems pending |
+| FR-47 | 167 | Each approach has code in exactly three languages: python, javascript, typescript. | partial | validator requires .py/.js/.ts per approach; P01 served with 3 languages; 12 problems pending |
+| FR-48 | 168 | Each problem has exactly 3 examples; each example has a scenario (§8.3). | partial | validator requires exactly 3 examples with scenarios; P01 served; 12 problems pending |
 | FR-49 | 169 | Deep link: /p/:slug?view=<problem/solution>&approach=<key>&lang=<language>&ex=<1/2/3>&frame=<n> or &in=<bas... | planned | |
 | FR-50 | 173 | Bookmarks toggle the slug in stepwise.bookmarks. | planned | |
 | FR-51 | 174 | Without localStorage the app works fully, without persistence and without an error. | planned | |
 | FR-52 | 175 | Theme follows the OS until chosen; the choice persists (theme). | planned | |
-| FR-53 | 183 | GET /api/patterns / [{ slug, name, description, sortOrder, problemCount }], only patterns with problems / | planned | |
-| FR-54 | 184 | GET /api/problems / [{ slug, lcNumber, title, difficulty, pattern, sortOrder, approachCount, scenarioTitle ... | planned | |
-| FR-55 | 185 | GET /api/problems/:slug / Full problem (below) / | planned | |
-| FR-56 | 186 | GET /health / 200 {"status":"ok"} once seeding is done / | planned | |
-| FR-57 | 220 | Unknown slug → 404 {"error":"not_found","message":"Problem not found"}. | planned | |
-| FR-58 | 221 | Responses carry Cache-Control: public, max-age=300 and an ETag from the content hash; If-None-Match returns... | planned | |
-| FR-59 | 222 | Code lines arrive with step markers removed and tokens pre-classified (kw, num, str, com, id, punct, ws). | planned | |
+| FR-53 | 183 | GET /api/patterns / [{ slug, name, description, sortOrder, problemCount }], only patterns with problems / | delivered | GET /api/patterns returns only arrays-hashing with problemCount 1, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); test/catalog.test.ts |
+| FR-54 | 184 | GET /api/problems / [{ slug, lcNumber, title, difficulty, pattern, sortOrder, approachCount, scenarioTitle ... | delivered | GET /api/problems exact shape incl. scenarioTitle "Spend a gift card exactly", seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); test/catalog.test.ts |
+| FR-55 | 185 | GET /api/problems/:slug / Full problem (below) / | delivered | GET /api/problems/two-sum full shape (3 examples, 2 approaches x 3 languages), seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); test/catalog.test.ts |
+| FR-56 | 186 | GET /health / 200 {"status":"ok"} once seeding is done / | delivered | server listens only after migrate + seed (src/server.ts); /health 200 {"status":"ok"}, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07). Not yet re-run via docker compose |
+| FR-57 | 220 | Unknown slug → 404 {"error":"not_found","message":"Problem not found"}. | delivered | curl /api/problems/nope and --path-as-is /api/problems/../x → 404 exact body, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); malformed slugs in test/catalog.test.ts |
+| FR-58 | 221 | Responses carry Cache-Control: public, max-age=300 and an ETag from the content hash; If-None-Match returns... | delivered | Cache-Control public, max-age=300 + strong ETag; If-None-Match → 304 size 0, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); weak/list/* forms in test/catalog.test.ts |
+| FR-59 | 222 | Code lines arrive with step markers removed and tokens pre-classified (kw, num, str, com, id, punct, ws). | delivered | markers stripped, tokens kw/num/str/com/id/punct/ws in /api/problems/two-sum, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); test/content-tokenize.test.ts |
 | VS-1 | 226 | Built only from the project's design system (its design-system rules and tokens.css): one accent, accent-so... | planned | |
 | VS-2 | 227 | Fonts: Inter 400/500 for UI; JetBrains Mono 400/500 for code and data values only, tabular numerals, ligatu... | planned | |
 | VS-3 | 243 | Pointer tags: pill chips with a caret, text = the variable name exactly as in code; primary pointer in acce... | planned | |
@@ -112,18 +112,18 @@
 | EN-9 | 357 | The solution's lead panel uses the explainer's lead panel id (e.g. nums) so the reveal carries it over. | planned | |
 | EN-10 | 358 | Trace narration may use scenario names when the example has them, and must read correctly without them (cus... | planned | |
 | EN-11 | 374 | Pointer indices within [-1, cells.length]; −1 and length render as "before start" / "past end". | planned | |
-| EN-12 | 382 | The API strips the marker and trailing whitespace before tokenizing and records keys in the line's steps. | planned | |
+| EN-12 | 382 | The API strips the marker and trailing whitespace before tokenizing and records keys in the line's steps. | delivered | marker + trailing whitespace removed, keys in steps (two-sum python line 5 steps ["compute-need"]), seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07) |
 | EN-13 | 383 | Every key a tracer emits (on the examples and 200 seeded random valid inputs) exists in all three languages... | planned | |
 | EN-14 | 384 | Every key in code is emitted on at least one example. init and return exist in every language. | planned | |
 | EN-15 | 385 | Variable names in pointer tags and Variables exist with identical spelling in all three code files. | planned | |
-| EN-16 | 389 | LeetCode-style signatures: Python class Solution with type hints; JavaScript var fnName = function(...); Ty... | planned | |
+| EN-16 | 389 | LeetCode-style signatures: Python class Solution with type hints; JavaScript var fnName = function(...); Ty... | partial | verifier built; P01 6/6 runs via run-local (host Python 3.13, TS 5.9.3); verifier image not built in sandbox (B-1); 12 problems pending |
 | EN-17 | 390 | Same algorithm, variable names and structure in all three, so highlighted lines correspond. JavaScript and ... | planned | |
 | EN-18 | 391 | Idiomatic otherwise (Python dict/deque/heapq; JS/TS Map/Set/arrays; a tiny shared MinHeap class shown in a ... | planned | |
 | EN-19 | 392 | ≤ 40 lines per approach per language where possible; at most one short comment per 10 lines. | planned | |
 | EN-20 | 393 | ListNode/TreeNode use LeetCode's definitions, shown in a collapsed "Definitions" block. | planned | |
 | EN-21 | 407 | Inputs that break a problem guarantee are rejected with the specific message in §9. | planned | |
 | EN-22 | 411 | Tracer vs reference: an independent TypeScript reference per problem is run on the examples and 200 seeded ... | planned | |
-| EN-23 | 412 | Snippets vs tests: each problem's tests.json (the 3 examples + ≥ 5 original edge cases) is run against ever... | planned | |
+| EN-23 | 412 | Snippets vs tests: each problem's tests.json (the 3 examples + ≥ 5 original edge cases) is run against ever... | partial | verifier built; P01 6/6 runs via run-local (host Python 3.13, TS 5.9.3); verifier image not built in sandbox (B-1); 12 problems pending |
 | EN-24 | 413 | Explainer checks per example: EN-8. | planned | |
 | EN-25 | 414 | Frame invariants: schema-valid panels, pointers in bounds, narration ≤ 140, starts init, ends return, ≥ 1 k... | planned | |
 | EN-26 | 415 | Signature check: for problems with 2+ approaches, a test asserts VS-41 from the declared panel kinds, effec... | planned | |
@@ -131,11 +131,11 @@
 | CT-1 | 454 | Every example has a scenario. The three scenarios of a problem come from three different domains (e.g. shop... | planned | |
 | CT-2 | 455 | The scenario must be one where this exact problem, with these exact inputs, is a reasonable way to model th... | planned | |
 | CT-3 | 456 | Edge-case examples use their scenario to explain the edge (e.g. "Ana's 4 hours + Ana's 4 hours = 8, but one... | planned | |
-| CT-4 | 457 | Names are original, plain, ≤ 12 characters, and contain no brands or real people. | planned | |
-| CT-5 | 478 | Seeding at startup: validate, upsert in one transaction, re-seed only when the content hash changes, delete... | planned | |
-| CT-6 | 479 | Summaries, examples, scenarios and tests are original; never LeetCode's text or example values. | planned | |
-| CT-7 | 480 | Hints point at the idea without naming the algorithm or data structure. | planned | |
-| CT-8 | 481 | Titles and numbers match leetcode.com; leetcodeUrl = https://leetcode.com/problems/<lc-slug>/. | planned | |
+| CT-4 | 457 | Names are original, plain, ≤ 12 characters, and contain no brands or real people. | partial | validator enforces names ≤ 12 chars and count = element count; P01 names per D-028; originality/no-brands is a human check; 12 problems pending |
+| CT-5 | 478 | Seeding at startup: validate, upsert in one transaction, re-seed only when the content hash changes, delete... | delivered | "content seeded" on first start, "content skipped" on restart, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07); invalid content exits 1 naming file+field, removed-problem delete, concurrent seeders: test/content-seed.test.ts |
+| CT-6 | 479 | Summaries, examples, scenarios and tests are original; never LeetCode's text or example values. | partial | P01 summary/scenarios/tests original (summary from the approved prototype; scenarios from SPEC §9); 12 problems pending |
+| CT-7 | 480 | Hints point at the idea without naming the algorithm or data structure. | partial | P01 hint verbatim from SPEC §9; 12 problems pending |
+| CT-8 | 481 | Titles and numbers match leetcode.com; leetcodeUrl = https://leetcode.com/problems/<lc-slug>/. | partial | leetcodeUrl derived from the slug; P01 title/number match; 12 problems pending |
 | CT-9 | 718 | docs/design/prototype-two-sum.html (provided) and docs/design/README.md: what the prototype decided and why... | planned | |
 | CT-10 | 719 | README.md opens with a one-paragraph product summary, a screenshot of Two Sum's key moment, the live URL, a... | planned | |
 | P01 | 487 | · Two Sum (#1) · Easy · Arrays & Hashing | planned | |
@@ -200,9 +200,9 @@
 | S-6 | 319 | Frame / Effect / ExplainerFrame types | planned | |
 | S-7 | 365 | Typed, schema-validated state per primitive | planned | |
 | S-8 | 397 | Custom input editors per type | planned | |
-| S-9 | 422 | Pattern list with sortOrder, slug, name | planned | |
-| S-10 | 435 | Data model tables and constraints | planned | |
-| S-11 | 443 | Scenario type and field limits | planned | |
-| S-12 | 462 | Content file layout content/ and web/src/viz/problems/ | planned | |
-| S-13 | 179 | API read-only, no auth, application/json; charset=utf-8 | planned | |
+| S-9 | 422 | Pattern list with sortOrder, slug, name | delivered | content/patterns.json holds all 8 §8.1 patterns with sortOrder/slug/name; seeded (8 rows); /api/patterns lists those with problems |
+| S-10 | 435 | Data model tables and constraints | delivered | migrations/002_content.sql: tables, CHECKs, unique/partial unique indexes, FKs; applied on the dev DB at startup |
+| S-11 | 443 | Scenario type and field limits | delivered | src/content/schema.ts limits (title 40, story 140, names 12, mapping 2-4, narration 140, icon registry); rejection tests in test/content-seed.test.ts |
+| S-12 | 462 | Content file layout content/ and web/src/viz/problems/ | partial | content/ layout validated and seeded; web/src/viz/problems/ is built by later slices |
+| S-13 | 179 | API read-only, no auth, application/json; charset=utf-8 | delivered | GET/HEAD only (405 otherwise), no auth, application/json; charset=utf-8, seen on `tsx src/server.ts` against the dev Postgres + curl (2026-12-07) |
 | S-14 | 672 | Served at stepwise.zilpelwar.com behind the host reverse proxy (live domain part of NFR-7) | planned | human deploy, PREFLIGHT P-2, D-018 |

@@ -1,0 +1,13 @@
+{
+  "io": {
+    "inputs": [
+      { "name": "n", "type": "int" },
+      { "name": "x", "type": "int" }
+    ],
+    "output": { "type": "int" }
+  },
+  "approaches": [
+    { "key": "exact", "isDefault": true },
+    { "key": "off-by-one", "isDefault": false }
+  ]
+}

@@ -154,3 +154,17 @@ performance marks `catalogue:interactive`, `problem:api-response`, `problem:firs
 (< 2000 ms, < 1500 ms); rAF sampling at max input (median ≤ 17.5 ms, p95 ≤ 25 ms, ≤ 5% over 25 ms, after an idle
 calibration); a Vite manifest check that each problem is its own lazy chunk. The timing parts stay `partial`
 (emulated, not a real phone); the code-split part can be `delivered`.
+
+## D-030 Content API details (S03)
+- Hashes cover normalized content plus pattern name plus `CONTENT_FORMAT_VERSION`, so a tokenizer change re-seeds and changes ETags.
+- Problem `constraints` are LeetCode-style problem constraints (from the prototype); §9 "Limits" are custom-input limits enforced in the web app.
+- Python snippets use `List[int]` without an import (LeetCode style); runners prepend `from typing import *`.
+- The validator also requires: identical step-key sets across languages, all 3 examples present in tests.json, the tests.json function declared in every file, no unexpected files, `io` types from a fixed enum, object-form names keyed by input values.
+- Catalog reads run in one REPEATABLE READ read-only transaction so ETag and body come from one snapshot.
+- `/api/problems/*` with extra segments → the same 404 body.
+
+## D-031 Verifier wiring (amends D-015)
+TypeScript is pinned (5.9.3) in `verifier/package.json`. `verifier/run-local.sh` runs the same runners on the host; `make verify` uses the image when it builds, else run-local (`VERIFY_LOCAL=1` forces it). `scripts/check.sh` cannot be edited in auto mode, so `test/verifier.test.ts` runs run-local on the real `content/` inside `npm test`: `make check` therefore covers EN-23. Snippets using `any` fail (EN-16). Integers compare exactly; `anyOrder` ignores order at every level.
+
+## D-032 Engine contracts (S04)
+`panelKinds` maps panel id → kind; tracer signature `trace(input, { names? })`; manual navigation pauses autoplay (as in the prototype); key-moment/scrub/jump/Replay render without animation; `reached-end` fires on arriving at the last frame and the UI marks viewed only for the default approach; Stage 1 speed fixed at 1×; `fly` 400 ms, `link` 700 ms including a 400 ms delay. Every trace, including random inputs, must have ≥ 1 key moment (EN-25).

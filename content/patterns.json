@@ -1,0 +1,52 @@
+{
+  "patterns": [
+    {
+      "slug": "arrays-hashing",
+      "name": "Arrays & Hashing",
+      "description": "Count, look up and group values in one pass by remembering what you have already seen.",
+      "sortOrder": 1
+    },
+    {
+      "slug": "two-pointers-window",
+      "name": "Two Pointers & Sliding Window",
+      "description": "Move two positions through a sequence so each element is handled a constant number of times.",
+      "sortOrder": 2
+    },
+    {
+      "slug": "binary-search",
+      "name": "Binary Search",
+      "description": "Halve the search space at every step by asking which side can still hold the answer.",
+      "sortOrder": 3
+    },
+    {
+      "slug": "stack-linked-list",
+      "name": "Stacks & Linked Lists",
+      "description": "Keep track of what is still open with a stack, and rewire nodes one pointer at a time.",
+      "sortOrder": 4
+    },
+    {
+      "slug": "trees",
+      "name": "Trees",
+      "description": "Solve the problem at each node by combining the answers from its subtrees.",
+      "sortOrder": 5
+    },
+    {
+      "slug": "graphs",
+      "name": "Graphs",
+      "description": "Explore connected things by following edges, breadth first or depth first.",
+      "sortOrder": 6
+    },
+    {
+      "slug": "intervals",
+      "name": "Intervals",
+      "description": "Sort ranges by where they start, then merge or compare each one with its neighbour.",
+      "sortOrder": 7
+    },
+    {
+      "slug": "dynamic-programming",
+      "name": "Dynamic Programming",
+      "description": "Build the answer from stored answers to smaller versions of the same question.",
+      "sortOrder": 8
+    }
+  ]
+}
