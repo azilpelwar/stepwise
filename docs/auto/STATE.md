@@ -32,4 +32,4 @@
 | S28 | red team | redteam | | | done | |
 | S29 | spec audit | spec-audit | | | done | real data; gaps go in REPORT.md |
 | S30 | docs | docs | | | done | + CT-9 docs/design/README.md, CT-10 README |
-| S31 | release check | release | | | doing | local only, never push |
+| S31 | release check | release | | | done | local only, never push |

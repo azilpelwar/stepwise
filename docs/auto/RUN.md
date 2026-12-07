@@ -18,3 +18,4 @@
 14:59 · S28 final red team · 🔴 · done (3 FAIL→1 code fix RT-9 + probe fix; reviewers 2H/3M/9L fixed; 763/763 probes) · checkpoint includes S27 · this commit
 16:09 · S29 spec audit · 🔴 · done (116→182 delivered of 204; VS-30 easing, FR-4/FR-51 e2e added; 22 gaps listed) · not checkpointed per human: one final checkpoint at the end
 16:33 · S30 docs + final fixes · 🟡 · done (reviewer 2H/4M/4L fixed; README, CHANGELOG, design notes; 18 gaps) · final checkpoint (this commit)
+17:04 · S31 release check · 🔴 · done locally (make check green in d5238b5: 214 e2e; secrets scan clean; fresh-clone not runnable here, B-1; spec audit 16 gaps) · not pushed
