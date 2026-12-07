@@ -26,7 +26,8 @@ trap cleanup EXIT
 rm -rf "$WORK" && mkdir -p "$WORK" "$RESULTS"
 echo "== 1/4 fresh isolated stack ($PROJECT, http://127.0.0.1:$BENCH_PORT)"
 "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
-"${COMPOSE[@]}" up -d --build --wait
+# NO_BUILD=1 reuses images already built for this project (e.g. where `docker build` cannot reach npm).
+"${COMPOSE[@]}" up -d "$([[ "${NO_BUILD:-0}" == 1 ]] && echo --no-build || echo --build)" --wait
 
 echo "== 2/4 seed"
 if [[ -f load/seed.mjs ]]; then
@@ -37,14 +38,17 @@ fi
 
 echo "== 3/4 k6 ($K6_IMAGE)"
 k6_status=0
-docker run --rm --network "${PROJECT}_default" -v "$PWD/load:/bench" \
+docker run --rm --network "${PROJECT}_default" -u "$(id -u):$(id -g)" -v "$PWD/load:/bench" \
   -e BASE_URL="http://app:$APP_PORT" -e FIXTURE=/bench/.bench/fixture.json -e SUMMARY=/bench/.bench/summary.json \
-  -e VUS="${VUS:-50}" -e DURATION_S="${DURATION_S:-30}" \
+  -e VUS="${VUS:-50}" -e DURATION_S="${DURATION_S:-30}" -e RATE="${RATE:-300}" \
   "$K6_IMAGE" run --quiet /bench/smoke.js || k6_status=$?
 
 echo "== 4/4 invariants (load/verify.sql)"
 violations=0
 if [[ -f load/verify.sql ]]; then
+  # Stop the app (and nginx) first: closing the pool's backends flushes their pending pg_stat counters, which an idle
+  # backend otherwise holds for up to ~10 s, so verify.sql's write counters see everything the load did.
+  "${COMPOSE[@]}" stop web app >/dev/null
   "${COMPOSE[@]}" exec -T db psql -U app -d app -v ON_ERROR_STOP=1 -At -F ' | ' < load/verify.sql > "$WORK/verify.txt"
   cat "$WORK/verify.txt"
   violations=$(awk '!/^==/ && NF { n++ } END { print n + 0 }' "$WORK/verify.txt")

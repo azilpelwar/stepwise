@@ -9,3 +9,25 @@ services:
       - '127.0.0.1:${BENCH_PORT:-18080}:${APP_PORT:-3000}'
     environment:
       LOG_LEVEL: warn
+      # Bench only (docs/ARCHITECTURE.md "Performance"): k6 is ONE client address, so the production limit of
+      # 300 requests/min per client would turn the run into 429s within a second. The limiter stays registered (its
+      # per-request cost is measured); only its ceiling is raised here. docker-compose.yml and src/config.ts keep 300.
+      RATE_LIMIT_MAX: '100000000'
+      # Same trust rule as production, moved to this project's own nginx address (below).
+      TRUST_PROXY: 172.30.241.10
+  web:
+    # The browser path (nginx → /api) is benchmarked too. Loopback port that doesn't clash with the dev stack.
+    # BENCH_WEB_PORT (default 18081, not in harness.env) moves it if 18081 is taken: BENCH_WEB_PORT=28081 make load.
+    ports: !override
+      - '127.0.0.1:${BENCH_WEB_PORT:-18081}:80'
+    networks: !override
+      default:
+        ipv4_address: 172.30.241.10
+
+# The base file pins 172.30.240.0/24 for the dev/prod stack; a second project on the same subnet fails to start
+# ("Pool overlaps"), so the bench project gets its own.
+networks:
+  default:
+    ipam: !override
+      config:
+        - subnet: 172.30.241.0/24

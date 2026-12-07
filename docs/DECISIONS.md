@@ -299,3 +299,26 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
   matches nginx's (no 'unsafe-inline', frame-ancestors 'none'). Verified once per header on the rebuilt compose
   stack. Query strings stay in request logs (no secret query params). HSTS left on (ignored over plain HTTP).
 - FitToWidth re-measures in a layout effect on every commit, so a growing panel never overflows for one frame.
+
+## D-044 Load test (S27)
+- SPEC.md sets no API latency target, so the harness default applies: p95 < 500 ms, errors < 1%. Final run:
+  289 req/s, p95 383 ms, p99 430 ms, 0% errors, 13,826 integrity checks all passing (threshold rate==1).
+- k6 is one client address, so only the bench overlay (`load/docker-compose.bench.yml`) raises `RATE_LIMIT_MAX`;
+  production keeps 300/min. The limiter stays on during the bench.
+- A per-version serialized-body cache (p95 191 → 2.5 ms at 500 req/s) was measured and not applied: current numbers
+  meet the target with ~2.5x headroom, it would add in-memory state (correctness.md) and change a tested read path.
+- No `src/` change in this step; it is checkpointed together with S28 to avoid a redundant full-suite run.
+
+## D-045 Final red team (S28)
+- RT-9: `/health` has its own per-client rate-limit bucket (`groupId: 'health'`, same size), so a client that used
+  up its `/api` budget, or every visitor behind one proxy, cannot take health checks down. Still limited.
+- Host reverse proxy (NFR-7): nginx trusts X-Forwarded-For only from `HOST_PROXY_CIDR` (envsubst template,
+  default `172.30.240.1/32`, the compose gateway where a proxy on the Docker host appears) and still sends the API
+  one trusted `$remote_addr`. Deployment requirement: port 8080 must be reachable only through the host proxy
+  (firewall or loopback publish); otherwise host processes, or every client under rootless/userland-proxy Docker,
+  could forge the header. `127.0.0.1/32` trusts no one and brings back one shared bucket. Flagged for the human.
+- `large_client_header_buffers 4 12k`: over-long slugs up to ~12 KB reach the app and get the FR-57 JSON 404;
+  only longer URLs get nginx's 414 HTML (A-5).
+- The boot probe runs on a separate compose project (`stepwise-rt`) so `down -v` never wipes the dev/test database.
+- Accepted risks for the human: A-1 traversal deep links get nginx's 400; A-3 in-memory limiter (per instance);
+  A-4 B-1 docker build in this sandbox; A-5 >12 KB URLs; A-6 405 responses are cacheable like 404.

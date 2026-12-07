@@ -14,3 +14,5 @@
 08:40 · S22-S23 batch 3 + 🔴 review of S11 · 🟡/🔴 · done (batch-3 reviewer 0H/3M/7L, redteam review 0H/2M/4L, all fixed) · API 176, web 1003, e2e 112, verifier 12/12 · this commit
 12:40 · S24 visual regression + perf · 🟡 · done (reviewer 0H/4M/6L fixed; AC-9/VS-60 partial awaiting sign-off, 390 stage-2 player gap; NFR-1 partial: emulated phone) · API 176, web 1021, e2e 157 · this commit
 13:47 · S25-S26 edge cases + security audit · 🔴 · done (security 1 low fixed; reviewers 1H/2M/9L all fixed; EC-21 fixture-only, EC-9 partial) · full suite at checkpoint · this commit
+14:23 · S27 load test · 🟡 · done (reviewer 0H/1M/5L fixed; 289 req/s p95 383 ms 0% errors, integrity 13,826/13,826) · load/ + docs only, checkpointed with S28
+14:59 · S28 final red team · 🔴 · done (3 FAIL→1 code fix RT-9 + probe fix; reviewers 2H/3M/9L fixed; 763/763 probes) · checkpoint includes S27 · this commit

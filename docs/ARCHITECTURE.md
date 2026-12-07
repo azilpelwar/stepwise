@@ -106,6 +106,70 @@ nginx → Fastify (request id, rate limit, route schema validation of `:slug`) �
 The API is read-only. The only write is seeding; two app instances starting together serialize on a Postgres
 advisory lock, and the second sees the stored content hash and skips the re-seed.
 
+## Performance
+
+SPEC.md sets no API throughput or latency target (NFR-1 is about the browser), so the bench uses the harness default:
+p95 < 500 ms, p99 < 1 s, errors < 1 %, checks > 99 %, and integrity checks (tagged `integrity:yes`) at 100 %: a single
+changed body or ETag fails the run. `make load` (`load/bench.sh`, `NO_BUILD=1` where images cannot
+be built, B-1) runs an isolated stack (its own Compose project, volume and subnet 172.30.241.0/24) and k6 2.4.0.
+
+**Scenarios** (`load/smoke.js`; `VUS`, `DURATION_S`, `RATE` override the defaults 50 / 30 / 300):
+
+| Scenario | Path | Load | What it checks |
+|---|---|---|---|
+| `browse` | through nginx (`web:80/api`) | ramps to 50 VUs, 0.5–1.5 s think time | catalogue + patterns + one problem per page view; 30 % conditional (`If-None-Match` → 304); 5 % unknown slug (404 shape) |
+| `throughput` | straight at the app | 50 → 300 req/s arrival rate, no think time | 60 % problem detail, 20 % list, 17 % patterns, 3 % 404 |
+| `contention` | straight at the app | 30 VUs, no think time | everyone reads the SAME, largest problem (`number-of-islands`, 55 kB) |
+
+Every 200 body is hash-compared (sha256 taken in `setup()` before the load), and every detail ETag (200 and 304) is
+compared with the seeded one, so a torn read, a re-seed or any write under load fails an integrity check;
+`teardown()` compares all 13 problems and both lists again. Integrity checks have their own threshold
+(`checks{integrity:yes}` rate == 1), so they cannot hide under the 1 % allowance of the global `checks` threshold:
+with the hot problem's baseline hash deliberately wrong, a 9 s run failed (470 of 4 175 integrity checks, k6 exit 99,
+`pass: false`). Shape checks parse JSON only for a 200 (404 for the error path) with a JSON content type, so an error
+page fails the check instead of throwing. `load/bench.sh` stops the app and nginx before `load/verify.sql`, so their
+Postgres backends flush pending `pg_stat` counters first. The bench web port is `BENCH_WEB_PORT` (default 18081).
+`load/verify.sql` then checks the database: one `content_state` row, no row updated or deleted, inserts equal live
+rows (exactly one seed wrote), no problem rewritten after the seed, one default approach and examples 1–3 per
+problem, three snippets per approach, no duplicate LeetCode numbers or pattern orders, no pattern without problems.
+
+**Rate limiter during the bench.** k6 is one client address, so the production limit (300 requests/min per client)
+would turn the run into 429s within a second. `load/docker-compose.bench.yml` raises `RATE_LIMIT_MAX` to 100 000 000
+for the bench project only; the limiter stays registered, so its per-request cost is in the numbers.
+`docker-compose.yml` and `src/config.ts` keep 300, and the 429 path stays covered by `test/security.test.ts`.
+
+**Results** (2026-12-07, 4-core sandbox shared by k6, nginx, the app and Postgres). The final row, the body/ETag
+evidence (`integrity_checks`) and the verify.sql result are in `load/results/latest.json` and
+`load/results/latest-verify.txt`; the first-run row is a manual measurement whose output is not saved in `results/`:
+
+| Run | Requests (req/s) | p95 | p99 | max | Errors | Checks | verify.sql |
+|---|---|---|---|---|---|---|---|
+| first run, throughput target 800 req/s (manual, not in `results/`) | 21 188 (406/s) | 772 ms | 940 ms | 1 577 ms | 0 % | 1 326 failed (k6 script bug on 304 bodies, fixed) | 0 rows |
+| final, throughput target 300 req/s | 15 150 (289/s) | 383 ms | 430 ms | 498 ms | 0 % | 39 578 passed, 0 failed (13 826 integrity) | 0 rows |
+
+Per scenario in the final run: browse p95 374 ms, throughput p95 378 ms, contention p95 404 ms. Memory (manual
+`docker stats` during an earlier run of the same scenarios, not saved in `results/`): peak app container 157 MiB
+(85 MiB idle), Postgres 83 MiB, nginx 6 MiB; no growth trend over the run.
+
+**Capacity of one app instance** (manual probe, output not saved in `results/`; the app alone on the host, k6 on the host network, mixed detail/list/patterns):
+500 req/s → median 5 ms, p95 191 ms; 900 req/s offered → it serves ~760 req/s with p95 459 ms and drops the rest.
+The app is CPU-bound on its single Node.js event loop: per request it opens a REPEATABLE READ snapshot (3–5 queries),
+parses large `jsonb` rows, validates the body with the zod response schema and stringifies it. Postgres is not the
+limit (≤ 1 core). Browsers and proxies revalidate with `If-None-Match` (304, no body) and cache for 300 s, which
+takes most repeat traffic off the API.
+
+**Measured, not applied:** a per-version body cache was measured (500 req/s: p95 191 → 2.5 ms) and not applied.
+Caching each serialized body per content version (list ETag, or problem hash + patterns
+hash; one single-statement stamp read per request) gave 500 req/s → p95 2.5 ms and 1 300 req/s → p95 21 ms on the
+same probe. It conflicts with `test/catalog.test.ts` "reads the ETag and the body in one REPEATABLE READ read-only
+transaction", which requires every request to read the body from the database, so it is left as an open decision
+(patch kept locally in `.harness/perf/body-cache.patch`).
+
+**Concurrent restarts** (manual, bench project): four app containers started at once on an empty database, then all
+four restarted at once. Both times `load/verify.sql` returned 0 rows: pg_stat shows 13 problems / 27 approaches /
+81 snippets / 39 examples / 8 patterns inserted exactly once and 0 updates or deletes (the advisory lock lets one
+instance seed; the others, and the whole second round, skip), and all four served the same list ETag.
+
 ## Security
 
 The API is public and read-only (no accounts, no user data), so there is no auth, ownership or mass-assignment
@@ -114,7 +178,7 @@ surface; the protections below cover what an attacker can still reach. Tests: `t
 
 | Route | Auth | Ownership | Input | Rate limited |
 |---|---|---|---|---|
-| `GET /health` | none (public) | n/a | none | yes (global, `RATE_LIMIT_MAX`/min per client IP) |
+| `GET /health` | none (public) | n/a | none | yes (`RATE_LIMIT_MAX`/min per client IP, in its own bucket so `/api` traffic cannot exhaust it, RT-9) |
 | `GET /api/patterns`, `GET /api/problems` | none (public) | n/a | query string ignored | yes |
 | `GET /api/problems/:slug` | none (public) | n/a | slug checked against `^[a-z0-9-]+$` in the service; anything else → FR-57 404 | yes |
 | any other method on those paths | n/a | n/a | rejected in `onRequest` (405, body never parsed) | yes |
@@ -125,6 +189,22 @@ surface; the protections below cover what an attacker can still reach. Tests: `t
   detail goes to the log only. Bodies over 100 kB → 413, malformed JSON → 400, never 500.
 - **Rate limit:** `@fastify/rate-limit`, keyed on the client IP; only nginx's fixed address may set
   `X-Forwarded-For`, and nginx overwrites it (RT-1, `TRUST_PROXY`). Limits are per instance, not distributed.
+- **Client address and rate limiting (NFR-7, host reverse proxy):** the chain is visitor → host reverse proxy →
+  nginx (`web`, 172.30.240.10) → API. nginx trusts `X-Forwarded-For` only from `HOST_PROXY_CIDR`
+  (`set_real_ip_from`, `real_ip_header X-Forwarded-For`, `real_ip_recursive on`; `web/nginx.conf` is an envsubst
+  template rendered at container start) and takes the right-most address that proxy did not add itself, so entries a
+  visitor forged on the left are skipped. It then sends the API exactly one value (`X-Forwarded-For $remote_addr`),
+  and the API trusts only nginx. Result: one bucket per visitor, and a peer outside `HOST_PROXY_CIDR` (a direct
+  client, another container) is keyed on its own address whatever it sends.
+
+  | `HOST_PROXY_CIDR` | When | Trade-off |
+  |---|---|---|
+  | `172.30.240.1/32` (default) | proxy on the Docker host, connecting to `localhost:8080` or the host IP | any process on the host can set the header; remote clients that reach 8080 directly keep their own address under Docker's default publishing. Keep 8080 reachable only through the proxy (firewall or `127.0.0.1:8080:80`) |
+  | the proxy's address | proxy on another machine or container | only that address is trusted |
+  | `127.0.0.1/32` | trust no one (nginx never sees a loopback peer) | every visitor behind a proxy shares one 300/min bucket again (former A-2) |
+
+  With rootless Docker or a userland-proxy-only daemon every client appears as the gateway, so the default would let
+  direct clients pick their key: use one of the other two rows there. Probe: `redteam/probes/ratelimit.mjs` "host proxy".
 - **Headers:** helmet on every API response (200, 304, 404, 405, 413, 429, 500), with nginx's CSP minus the script
   hash (no `'unsafe-inline'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY` and the same `Referrer-Policy`. nginx sets
   `Content-Security-Policy` (same-origin scripts and styles plus the theme script's build-time hash, D-019),

@@ -9,7 +9,7 @@ import { frameworkErrorHandler } from '../src/plugins/error-handler.js';
 import { createTestApp } from './helpers/app.js';
 import { resetDb } from './helpers/db.js';
 
-/** Regression tests for the S11 red-team findings (docs/REDTEAM.md). */
+/** Regression tests for the red-team findings (S11 and S28, docs/REDTEAM.md). */
 
 const NOT_FOUND = { error: 'not_found', message: 'Problem not found' };
 
@@ -105,11 +105,79 @@ describe('deployment config (RT-1)', () => {
     expect(conf).not.toContain('$proxy_add_x_forwarded_for');
   });
 
+  it('nginx trusts X-Forwarded-For only from HOST_PROXY_CIDR, right-most untrusted entry (A-2, NFR-7)', () => {
+    const conf = read('web/nginx.conf').replace(/#.*$/gm, '');
+    expect(conf).toMatch(/^\s*set_real_ip_from \$\{HOST_PROXY_CIDR\};$/m);
+    expect(conf).toMatch(/^\s*real_ip_header X-Forwarded-For;$/m);
+    expect(conf).toMatch(/^\s*real_ip_recursive on;$/m);
+    expect(conf.match(/set_real_ip_from/g)).toHaveLength(1);
+    // The only envsubst placeholders are HOST_PROXY_*; nginx's own variables are written without braces.
+    expect([...conf.matchAll(/\$\{(\w+)\}/g)].map((m) => m[1])).toEqual(['HOST_PROXY_CIDR']);
+  });
+
+  it('web/Dockerfile renders nginx.conf as an envsubst template limited to HOST_PROXY_* with a non-empty default', () => {
+    const dockerfile = read('web/Dockerfile').replace(/#.*$/gm, '');
+    expect(dockerfile).toContain('COPY nginx.conf /etc/nginx/templates/default.conf.template');
+    expect(dockerfile).not.toContain('/etc/nginx/conf.d/default.conf');
+    expect(dockerfile).toMatch(/^ENV NGINX_ENVSUBST_FILTER=\^HOST_PROXY_$/m);
+    expect(dockerfile).toMatch(/^ENV HOST_PROXY_CIDR=\d+\.\d+\.\d+\.\d+\/32$/m);
+  });
+
+  it('docker-compose.yml defaults HOST_PROXY_CIDR to its network gateway, never empty', () => {
+    const compose = read('docker-compose.yml');
+    const subnet = /subnet: (\d+\.\d+\.\d+)\.0\/24/.exec(compose)?.[1];
+    expect(subnet).toBeDefined();
+    expect(compose).toContain(`HOST_PROXY_CIDR: \${HOST_PROXY_CIDR:-${subnet}.1/32}`);
+    expect(read('web/Dockerfile')).toContain(`ENV HOST_PROXY_CIDR=${subnet}.1/32`);
+  });
+
+  it('nginx request-line buffer lets realistic long /api URLs reach the app but stays under Node’s 16 KB header cap (A-5)', () => {
+    const conf = read('web/nginx.conf').replace(/#.*$/gm, '');
+    const m = /^\s*large_client_header_buffers (\d+) (\d+)k;$/m.exec(conf);
+    expect(m).not.toBeNull();
+    const kb = Number(m![2]);
+    expect(kb * 1024).toBeGreaterThan(9000 + 100); // the hardening probe's 9 KB slug reaches the app
+    expect(kb * 1024 + 1024).toBeLessThanOrEqual(16 * 1024); // URL + nginx's proxy headers < Node's maxHeaderSize
+  });
+
   it('docker-compose.yml trusts exactly the web service’s fixed address', () => {
     const compose = read('docker-compose.yml');
     const ip = /ipv4_address: (\S+)/.exec(compose)?.[1];
     expect(ip).toMatch(/^\d+\.\d+\.\d+\.\d+$/);
     expect(compose).toContain(`TRUST_PROXY: ${ip}`);
+  });
+});
+
+describe('/health keeps its own rate-limit bucket (RT-9, S28)', () => {
+  let app: FastifyInstance;
+  beforeAll(async () => {
+    app = await createTestApp({ rateLimitMax: 3 });
+  });
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('answers 200 {"status":"ok"} (FR-56) after the same client used up its /api limit', async () => {
+    const remoteAddress = '198.51.100.80';
+    const codes: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      codes.push((await app.inject({ method: 'GET', url: '/api/nope', remoteAddress })).statusCode);
+    }
+    // The unknown-route 404 is rate limited like every /api route and needs no database.
+    expect(codes).toEqual([404, 404, 404, 429]);
+    const health = await app.inject({ method: 'GET', url: '/health', remoteAddress });
+    expect(health.statusCode).toBe(200);
+    expect(health.body).toBe('{"status":"ok"}');
+  });
+
+  it('is still rate limited on its own (same limit, per client)', async () => {
+    const remoteAddress = '198.51.100.81';
+    const codes: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      codes.push((await app.inject({ method: 'GET', url: '/health', remoteAddress })).statusCode);
+    }
+    expect(codes).toEqual([200, 200, 200, 429]);
+    expect((await app.inject({ method: 'GET', url: '/api/nope', remoteAddress })).statusCode).toBe(404);
   });
 });
 

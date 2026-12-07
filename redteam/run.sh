@@ -3,15 +3,24 @@
 #
 # Two passes, because RATE_LIMIT_MAX (300/min per client) would turn the load burst into 429s:
 #   1. everything but the rate limit, with the limit raised on the app container:
-#        RATE_LIMIT_MAX=100000 docker compose up -d app    (any way of setting it on the app works)
-#        ./redteam/run.sh conformance security headers concurrency load ui
+#        printf "services:\n  app:\n    environment:\n      RATE_LIMIT_MAX: '100000'\n" > /tmp/raised.yml
+#        COMPOSE="docker compose -f docker-compose.yml -f /tmp/raised.yml"; $COMPOSE up -d --no-build app
+#        COMPOSE="$COMPOSE" ./redteam/run.sh conformance content hardening security headers concurrency load ui zz-logs
+#      (docker-compose.yml pins RATE_LIMIT_MAX to 300, so a shell variable alone does not raise it.)
 #   2. the rate-limit probes against the default limit (docker-compose.yml, 300/min):
 #        docker compose up -d app && ./redteam/run.sh ratelimit
+#   3. (destructive, opt-in) fresh boot, restart and concurrent seeding: wipes the volume of its own compose project
+#      (BOOT_COMPOSE, default `docker compose -p stepwise-rt -f docker-compose.yml`), never the default project's
+#      dev/test database. The stack shares the fixed 172.30.240.0/24 subnet and ports, so run the other passes on
+#      the same project (COMPOSE=$BOOT_COMPOSE) and stop the dev db first (`docker compose stop db`, volume kept).
+#        REDTEAM_BOOT=1 ./redteam/run.sh boot
 # `make redteam` runs every area in one go (ratelimit SKIPs when the limit is raised; load is short enough for 300/min
 # only when run alone, so prefer the two passes above).
 #
 # Env: BASE_URL (API, default http://localhost:$APP_PORT), WEB_URL (nginx, default http://localhost:$WEB_PORT),
-#      COMPOSE (compose command for the re-seed / restart / log probes, default `docker compose`).
+#      COMPOSE (compose command for the re-seed / restart / log / boot probes, default `docker compose`),
+#      RT_NET (compose network for the rate-limit probes' extra clients; found from the app container if unset),
+#      REDTEAM_BOOT=1 to let the boot area run `down -v`, BOOT_COMPOSE (its compose command, see pass 3).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/harness-env.sh
@@ -28,4 +37,10 @@ if [ -z "${RESEED_CMD+x}" ]; then
 fi
 export RESTART_CMD="${RESTART_CMD-$COMPOSE restart app}"
 export LOG_CMD="${LOG_CMD-$COMPOSE logs --no-color app}"
+# The compose network, for the rate-limit probes' second clients (containers with their own addresses).
+if [ -z "${RT_NET+x}" ]; then
+  RT_NET="$($COMPOSE ps -q app 2>/dev/null | head -n1 | xargs -r docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' 2>/dev/null | awk '{print $1}')" || true
+  export RT_NET
+fi
+export COMPOSE
 exec node redteam/run.mjs "$@"
