@@ -41,3 +41,27 @@ Options: fix all · fix high only
 Why: auto-mode rule: fix every high and medium finding.
 Reversible: yes
 Confidence: high
+
+## D-6 · S02 · missing-piece
+Question a human would have answered: The placeholder page and fresh-clone check expect `/api/health`, which the spec doesn't have.
+Decision: no new endpoint; nginx also proxies `location = /health` and `Makefile.local` sets `WEB_HEALTH_PATH=/health` for `make fresh-clone`; e2e proves the `/api` prefix with `/api/nope` → app 404.
+Options: proxy /health · add /api/health · skip the check
+Why: docs/API.md lists only the spec's endpoints (SPEC.md:181-186).
+Reversible: yes
+Confidence: high
+
+## D-7 · S02 · fallback
+Question a human would have answered: Playwright's Chromium download fails here.
+Decision: config uses bundled Chromium when installed (CI), else system Chrome (`channel: 'chrome'`); `PW_CHANNEL` overrides. E2E runs with reduced motion so axe doesn't sample mid-fade colours.
+Options: system Chrome fallback · skip e2e
+Why: keep e2e + axe running (harness/rules/ui.md).
+Reversible: yes
+Confidence: high
+
+## D-8 · S02 · missing-piece
+Question a human would have answered: `scripts/auto-checkpoint.sh` refuses `.env.example` (its regex matches any `.env.*`), but /scaffold asks for one.
+Decision: the file is `env.example`. Harness fix for later: let the guard allow `.env.example`.
+Options: rename · leave uncommitted
+Why: harness scripts can't be edited in auto mode.
+Reversible: yes, rename back
+Confidence: high

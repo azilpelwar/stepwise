@@ -3,7 +3,7 @@
 | id | step | command | args | group | status | notes |
 |----|------|---------|------|-------|--------|-------|
 | S01 | plan | spec-to-plan | | | done | |
-| S02 | scaffold | scaffold | | | todo | |
+| S02 | scaffold | scaffold | | | done | |
 | S03 | content API | slice | content-api | w2 | todo | |
 | S04 | engine | slice | engine | w2 | todo | |
 | S05 | verifier | slice | verifier | w2 | todo | |

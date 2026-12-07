@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+web/
+harness/
+.harness/
+docs/
+SPEC.md
+package-lock.json
+.claude/
+scripts/
+load/
+test/human/
+*.md
