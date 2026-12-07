@@ -1,0 +1,72 @@
+# Changelog
+
+All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions follow [Semantic Versioning](https://semver.org/). No change requests (CR-n) were raised during this build.
+
+## [Unreleased]
+
+Nothing yet beyond 0.1.0.
+
+## [0.1.0] - 2026-12-07
+
+First release candidate, built in auto mode from `SPEC.md` v2.0 (steps S01-S30 in `docs/auto/RUN.md`). Not yet
+deployed to stepwise.zilpelwar.com (S-14). Migrations: `001_init.sql`, `002_content.sql`. No breaking changes (first
+release).
+
+### Added
+
+- **13 problems** across 8 patterns, each with every approach from SPEC §9, three examples with real-world scenarios
+  (title, story, names, mapping, narration), hints, constraints and code in Python, JavaScript and TypeScript:
+  Two Sum, Valid Parentheses, Best Time to Buy and Sell Stock, Longest Substring Without Repeating Characters,
+  Search in Rotated Sorted Array, Reverse Linked List, Invert Binary Tree, Number of Islands, Course Schedule,
+  Climbing Stairs, Longest Common Subsequence, Merge Intervals, Top K Frequent Elements. Content lives in `content/`
+  (`docs/CONTENT-FORMAT.md`).
+- **Read-only API** (Fastify 5, Postgres 16): `GET /api/patterns`, `GET /api/problems`, `GET /api/problems/:slug`,
+  `GET /health`. Content is validated, tokenized and seeded into Postgres at startup in one transaction under an
+  advisory lock (re-seeds only on a content hash change). Strong ETags with 304, `Cache-Control: public,
+  max-age=300`, the spec's flat `{ error, message }` error shape, 405 for other methods (`docs/API.md`).
+- **Visualization engine** (`web/src/viz/`): pure frame model with zod schemas per panel, trace and explainer
+  invariant checks (step-key consistency across languages, signatures differ between approaches, comparison key
+  moments), player reducer with speeds, and one React primitive per panel kind (array, string, hash map, pair grid,
+  stack, series, linked list, call stack, recursion tree, DP table, tree, queue, grid, graph, timeline, heap, bucket)
+  plus the `fly`, `link`, `fold` effect overlay. Every problem is checked on its examples and 200 seeded random
+  inputs.
+- **Web UI** (React 19, Vite, Tailwind, harness design system): Catalogue with search and filters mirrored to the URL,
+  progress and bookmarks in localStorage; Problem screen with Stage 1 (summary, IO, examples, explainer, locked
+  solution, hint) and Stage 2 (visualization, code with step highlighting, Variables, custom input, complexity,
+  comparison bars) and the reveal transition; About with "How Stepwise was built"; Not found; deep links;
+  light and dark themes; keyboard shortcuts; works at 375px; axe clean.
+- **Verifier image** (`verifier/`, `make verify`): runs every `tests.json` case against every approach in all three
+  languages, with `tsc --strict` on the TypeScript.
+- **Quality gates**: Vitest API tests on real Postgres, component tests, Playwright e2e with axe, EN-27 visual
+  regression baselines and the AC-9 prototype comparison (`make visual`), NFR-1 timings (`make perf`), k6 load test
+  with integrity checks (`make load`), black-box red team (`make redteam`), spec audit (`make spec-audit`).
+- **Hardening**: helmet with a strict CSP (no `'unsafe-inline'`) on the API and nginx, rate limiting (300/min per
+  client), request ids, pino redaction, 100 kB body limit, bad URL rewriting to the API's 404 shape, pre-tokenized
+  code rendered as text, defensive parsing of deep links and localStorage.
+- **Docs**: README, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/SCREENS.md`, `docs/design/README.md` (CT-9),
+  `docs/DECISIONS.md` (D-001 to D-045), `docs/SPEC-AUDIT.md`, `docs/REDTEAM.md`.
+
+### Changed (S28 final red team)
+
+- `/health` now has its own per-client rate-limit bucket (same size), so using up the `/api` budget never turns
+  health checks into 429 (RT-9).
+- nginx trusts `X-Forwarded-For` only from the host reverse proxy (`HOST_PROXY_CIDR`, default `172.30.240.1/32`;
+  `web/nginx.conf` is now an envsubst template), so each visitor behind the proxy gets their own rate-limit bucket.
+  **Deployment requirement:** keep port 8080 reachable only through that proxy (D-045).
+- nginx request-line buffers raised to 12 KB, so over-long slugs reach the app and get the JSON 404; only longer URLs
+  get nginx's 414.
+- Red team: FR-46 approach-order probe added; the boot probe runs on its own compose project (`stepwise-rt`) so it
+  never wipes the dev database.
+
+### Fixed (S29 spec audit)
+
+- VS-30: 41 of 66 visualization CSS transition parts and 2 overlay animations (link dot, fly-target appear) fell back
+  to the default `ease`/`linear`; all now use `cubic-bezier(0.2, 0, 0, 1)`, guarded by `easing-css.test.ts` and
+  `EffectOverlay.test.tsx`.
+- Added e2e coverage for FR-4 (pattern, difficulty and search filters on all 13 real problems) and FR-51 (the app
+  works fully without localStorage).
+
+### Known gaps
+
+See README "Known limitations" and `./scripts/spec-audit.sh --gaps`.

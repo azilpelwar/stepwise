@@ -1,0 +1,196 @@
+/*
+ * TimelineView (VS-21). Bars, output bars and event markers reuse .viz-cell for the §6.1 state looks. Lanes `move`
+ * by transform; bars, output bars, their labels, markers and the sweep line `move` by a FLIP transform (flip.ts,
+ * VS-34: never a left/width transition). Durations × --viz-k; jumps
+ * (.viz-noanim) and reduced motion are instant. Tokens only (D-034).
+ */
+.viz-tl {
+  /* room for the sweep label above the lanes and for end labels at both sides */
+  padding: 30px 22px 0;
+  /* Positions are percentages of the track: take the panel's full width (panels centre their content). */
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.viz-tl-track {
+  position: relative;
+}
+.viz-tl-lanes {
+  position: relative;
+}
+.viz-tl-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transition: transform calc(250ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-tl .viz-cell.viz-tl-bar,
+.viz-tl .viz-cell.viz-tl-obar {
+  /* the FLIP scale (flip.ts) grows from the left edge */
+  transform-origin: 0 0;
+  top: 4px;
+  bottom: 4px;
+  min-width: 10px;
+  border-radius: 6px;
+  font: 500 12px/1 var(--viz-mono);
+  transition:
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-tl .viz-cell.viz-tl-obar {
+  top: 0;
+  bottom: auto;
+  height: 22px;
+}
+.viz-tl-blab {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 500 12.5px/1 var(--viz-mono);
+  color: var(--ds-text);
+  white-space: nowrap;
+}
+.viz-tl-blab[data-place='inside'] {
+  position: static;
+  transform: none;
+  color: inherit;
+}
+.viz-tl-blab small {
+  font: 500 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+}
+.viz-tl-blab[data-place='inside'] small {
+  color: inherit;
+}
+.viz-tl-empty {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
+/* number line */
+.viz-tl-axis {
+  position: relative;
+  height: 28px;
+  margin-top: 6px;
+  border-top: 1.5px solid var(--ds-border-strong);
+}
+.viz-tl-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding-top: 7px;
+  font: 400 11px/1 var(--viz-mono);
+  color: var(--ds-text-muted);
+}
+.viz-tl-tick::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 5px;
+  border-left: 1px solid var(--ds-border-strong);
+}
+
+/* event markers: +1 at a start, −1 at an end; same-point markers stack */
+.viz-tl-events {
+  position: relative;
+  margin-top: 2px;
+}
+.viz-tl-evw {
+  position: absolute;
+  top: 0;
+  width: 34px;
+  margin-left: -17px;
+  display: grid;
+  justify-items: center;
+  transition: transform calc(250ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-tl .viz-cell.viz-tl-ev {
+  position: relative;
+  height: 20px;
+  width: 34px;
+  border-radius: 6px;
+  font: 500 12px/1 var(--viz-mono);
+}
+.viz-tl .viz-tl-ev .viz-check {
+  top: -6px;
+  right: -6px;
+  width: 13px;
+  height: 13px;
+  font-size: 9px;
+  line-height: 13px;
+}
+.viz-tl-evo {
+  font: 400 10px/14px var(--viz-sans);
+  color: var(--ds-text-muted);
+}
+
+/* output lane */
+.viz-tl-out {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ds-border);
+}
+.viz-tl-outl {
+  font: 500 11px/1.6 var(--viz-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-text-muted);
+  margin-bottom: 6px;
+}
+.viz-tl-olane {
+  position: relative;
+  height: 42px;
+}
+.viz-tl-olab {
+  position: absolute;
+  top: 24px;
+  transform: translateX(-50%);
+  font: 500 12px/16px var(--viz-mono);
+  color: var(--ds-text);
+  white-space: nowrap;
+  /* A card-coloured chip above the sweep line, so the line never runs through the numbers. */
+  z-index: 1;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--ds-card);
+}
+.viz-tl-olab[data-state='done'] {
+  color: var(--ds-text-muted);
+}
+.viz-tl-oempty {
+  height: 22px;
+}
+
+/* sweep line: slides along the track (`move`) */
+.viz-tl-sweep {
+  position: absolute;
+  top: -6px;
+  bottom: 0;
+  width: 0;
+  margin-left: -0.75px;
+  border-left: 1.5px solid var(--ds-accent);
+  pointer-events: none;
+}
+.viz-tl .viz-ptr.viz-tl-sweepl {
+  top: -24px;
+  transform: translateX(-50%);
+}
+
+@keyframes viz-tl-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+.viz-tl-drop {
+  animation: viz-tl-drop calc(250ms * var(--viz-k)) var(--viz-ease) var(--viz-delay, 0ms) backwards;
+}

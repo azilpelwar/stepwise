@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+.git
+.github
+.harness
+.claude
+web
+test
+load
+docs
+harness
+scripts
+*.log
+.env
+.env.*

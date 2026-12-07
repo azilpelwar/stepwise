@@ -1,0 +1,1 @@
+You are given two strings, `text1` and `text2`. A subsequence of a string keeps some of its characters in their original order and drops the rest; the characters it keeps do not have to sit next to each other. A common subsequence is one that both strings contain. Return the length of the longest common subsequence, or 0 when the two strings share no character at all.

@@ -1,0 +1,4 @@
+{
+  "description": "Semantic scenario icon names (SPEC §8.3 `icon`). The content validator accepts only these; web/src/components/ui/Icon.tsx maps each to a Line Awesome icon (D-014).",
+  "icons": ["gift", "wallet", "bank", "clock", "calendar", "users", "code", "box", "terminal", "music", "eye", "list", "map", "ticket", "shoe", "chip", "chart", "log", "seat", "lock", "history", "route", "inbox", "sitemap", "trophy", "compass", "fire", "water", "graduation", "build", "tasks", "stairs", "coins", "keyboard", "dna", "hash", "hotel", "pizza", "bug", "vote", "ocean"]
+}

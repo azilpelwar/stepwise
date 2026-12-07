@@ -1,0 +1,8 @@
+{
+  "function": "subtract",
+  "cases": [
+    { "input": { "a": 10, "b": 2 }, "expected": 8 },
+    { "input": { "b": 2, "a": 10 }, "expected": 8 },
+    { "input": { "b": 7, "a": 1 }, "expected": -6 }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "lcNumber": 9999,
+  "title": "Sum All",
+  "difficulty": "easy",
+  "pattern": "arrays-hashing",
+  "sortOrder": 1,
+  "hint": "Keep a running total.",
+  "watchOut": null,
+  "approaches": [
+    { "key": "loop", "name": "Loop", "isDefault": true },
+    { "key": "pairs", "name": "Pairs", "isDefault": false }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "nums": [1, 2, 3] },
+      "expected": 6,
+      "scenario": {
+        "icon": "cart",
+        "title": "Add up a receipt",
+        "story": "Three items on a receipt.",
+        "names": { "nums": ["Tea", "Bread", "Jam"] },
+        "mapping": [["nums", "prices"], ["answer", "the total"]],
+        "narration": { "goal": "What do the three items cost together?", "answer": "Tea, Bread and Jam cost 6." }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "nums": [5, -2] },
+      "expected": 3,
+      "scenario": {
+        "icon": "bank",
+        "title": "A deposit and a fee",
+        "story": "A deposit of 5 and a fee of 2.",
+        "mapping": [["nums", "changes"], ["answer", "net change"]],
+        "narration": { "goal": "What is the net change?", "answer": "The balance went up by 3." }
+      }
+    },
+    {
+      "label": "Edge: one number",
+      "input": { "nums": [7] },
+      "expected": 7,
+      "scenario": {
+        "icon": "clock",
+        "title": "One shift",
+        "story": "A single 7-hour shift.",
+        "mapping": [["nums", "hours"], ["answer", "total hours"]],
+        "narration": { "goal": "How many hours in total?", "answer": "Just 7 hours." }
+      }
+    }
+  ]
+}

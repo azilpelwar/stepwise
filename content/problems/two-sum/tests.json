@@ -1,0 +1,15 @@
+{
+  "function": "twoSum",
+  "cases": [
+    { "input": { "nums": [3, 8, 11, 5], "target": 13 }, "expected": [1, 3], "anyOrder": true },
+    { "input": { "nums": [-3, 6, 1, 9], "target": 7 }, "expected": [1, 2], "anyOrder": true },
+    { "input": { "nums": [4, 4], "target": 8 }, "expected": [0, 1], "anyOrder": true },
+    { "input": { "nums": [1, 2], "target": 3 }, "expected": [0, 1], "anyOrder": true },
+    { "input": { "nums": [0, 7, 0], "target": 0 }, "expected": [0, 2], "anyOrder": true },
+    { "input": { "nums": [-5, -9, 2, -1], "target": -14 }, "expected": [0, 1], "anyOrder": true },
+    { "input": { "nums": [6, 1, 9, 2, 7, 3], "target": 16 }, "expected": [2, 4], "anyOrder": true },
+    { "input": { "nums": [1000000000, -999999999, 5], "target": 1 }, "expected": [0, 1], "anyOrder": true },
+    { "input": { "nums": [10, 20, 30, 40, 50, 60, -1], "target": 9 }, "expected": [0, 6], "anyOrder": true },
+    { "input": { "nums": [5, 5, 3], "target": 10 }, "expected": [0, 1], "anyOrder": true }
+  ]
+}

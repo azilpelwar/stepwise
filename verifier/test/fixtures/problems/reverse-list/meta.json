@@ -1,0 +1,7 @@
+{
+  "io": { "inputs": [{ "name": "head", "type": "list" }], "output": { "type": "list" } },
+  "approaches": [
+    { "key": "iterative", "isDefault": true },
+    { "key": "with-defs", "isDefault": false }
+  ]
+}

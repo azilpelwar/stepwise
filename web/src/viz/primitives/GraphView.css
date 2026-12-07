@@ -1,0 +1,150 @@
+/*
+ * GraphView (VS-16). Nodes reuse `.viz-cell` (the §6.1 state looks and cues, 17px / 15px values) as 40px circles;
+ * this file adds directed edges with arrowheads, edge states with non-colour cues, the trail band, names, badges and
+ * edge labels. Design tokens only (D-034).
+ */
+.viz-graph-box {
+  width: 100%;
+  max-width: 100%;
+  display: grid;
+  justify-items: center;
+}
+.viz-graph-fit {
+  position: relative;
+}
+.viz-graph {
+  position: relative;
+  transform-origin: 0 0;
+}
+.viz-graph-empty {
+  width: 156px;
+}
+.viz-cell.viz-graph-node {
+  border-radius: 50%;
+  z-index: 1;
+}
+.viz-graph-node .viz-check {
+  top: -6px;
+  right: -6px;
+}
+.viz-graph-badge {
+  position: absolute;
+  top: -8px;
+  left: -12px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text-muted);
+  font: 500 10px/14px var(--viz-sans);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.viz-graph-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* edges: 1.5px round-capped curves with an arrowhead in the same colour (VS-52) */
+.viz-graph-edge {
+  --viz-edge-c: var(--ds-border-strong);
+  transition: opacity calc(250ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-graph-edge path {
+  fill: none;
+  stroke: var(--viz-edge-c);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition:
+    stroke calc(200ms * var(--viz-k)) var(--viz-ease),
+    stroke-width calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-graph-edge polygon {
+  fill: var(--viz-edge-c);
+  stroke: var(--viz-edge-c);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transition:
+    fill calc(200ms * var(--viz-k)) var(--viz-ease),
+    stroke calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-graph-edge[data-state='default'] {
+  --viz-edge-c: var(--ds-text-muted);
+}
+.viz-graph-edge[data-state='active'] {
+  --viz-edge-c: var(--ds-accent);
+}
+.viz-graph-edge[data-state='active'] path {
+  stroke-width: 2.5;
+}
+.viz-graph-edge[data-state='compare'] {
+  --viz-edge-c: var(--ds-accent);
+}
+.viz-graph-edge[data-state='compare'] path {
+  stroke-width: 2;
+}
+/* a used edge fades (lighter, thinner) */
+.viz-graph-edge[data-state='done'] {
+  --viz-edge-c: var(--ds-border-strong);
+  opacity: 0.45;
+}
+.viz-graph-edge[data-state='found'] {
+  --viz-edge-c: var(--ds-success);
+}
+.viz-graph-edge[data-state='found'] path {
+  stroke-width: 2;
+}
+/* a cycle edge is dashed */
+.viz-graph-edge[data-state='rejected'] {
+  --viz-edge-c: var(--ds-danger);
+}
+.viz-graph-edge[data-state='rejected'] path {
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.viz-graph-edge[data-state='ghost'] path {
+  stroke-dasharray: 2 4;
+}
+/* the current path: a soft band under its edges */
+.viz-graph-trail path {
+  fill: none;
+  stroke: var(--ds-accent-soft);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.viz-graph-edge-l {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-card);
+  color: var(--ds-text-muted);
+  font: 500 10.5px/16px var(--viz-sans);
+  z-index: 2;
+}
+.viz-graph-edge-l[data-state='rejected'] {
+  border: 1px dashed var(--ds-danger);
+  color: var(--ds-text);
+}
+.viz-graph-name {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 500 11.5px/16px var(--viz-sans);
+  color: var(--ds-text);
+  z-index: 1;
+  /* A card-coloured chip, so an edge passing under the node never runs through the name. */
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--ds-card);
+}
+.viz-graph-ptr {
+  z-index: 2;
+}

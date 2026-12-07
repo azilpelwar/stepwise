@@ -1,0 +1,85 @@
+/*
+ * QueueView (VS-13). Items reuse .viz-cell for the §6.1 state looks; the row is an open-ended tube (top and bottom
+ * hairlines) with "front" / "back" labels under its ends. Enqueue slides in from the right, dequeue leaves to the
+ * left (`exit`). Durations x --viz-k; jumps (.viz-noanim) and reduced motion are instant. Design tokens only (D-034).
+ */
+.viz-queue {
+  display: grid;
+  justify-content: start;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 10px 2px 2px;
+}
+.viz-queue-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border-top: 1.5px solid var(--ds-border-strong);
+  border-bottom: 1.5px solid var(--ds-border-strong);
+  min-height: 58px;
+  min-width: 120px;
+}
+.viz-queue-slot {
+  position: relative;
+  display: grid;
+  transition:
+    transform calc(250ms * var(--viz-k)) var(--viz-ease),
+    opacity calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-queue .viz-cell.viz-queue-item {
+  position: relative;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.viz-compact .viz-cell.viz-queue-item {
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+}
+.viz-queue-item small {
+  font: 400 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+}
+.viz-queue-empty {
+  min-width: 96px;
+  height: 40px;
+}
+.viz-queue-more {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px dashed var(--ds-border-strong);
+  border-radius: 8px;
+  font: 400 12px var(--viz-sans);
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+.viz-queue-ends {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.viz-queue-end {
+  font: 500 11px/1.5 var(--viz-sans);
+  letter-spacing: 0.04em;
+  color: var(--ds-text-muted);
+}
+@keyframes viz-queue-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+.viz-queue-in {
+  animation: viz-queue-in calc(250ms * var(--viz-k)) var(--viz-ease) backwards;
+}

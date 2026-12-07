@@ -1,0 +1,6 @@
+# Local tests only (make db / make check): publishes Postgres on loopback at DB_DEV_PORT (harness.env).
+# A fresh clone uses docker-compose.yml alone.
+services:
+  db:
+    ports:
+      - '127.0.0.1:55432:5432'

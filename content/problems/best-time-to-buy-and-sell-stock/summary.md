@@ -1,0 +1,1 @@
+You get a list `prices` where `prices[i]` is the price of one item on day `i`. Choose one day to buy it and a later day to sell it, and return the largest profit you can make. You may trade only once. If no sale after a purchase would make money, return 0.

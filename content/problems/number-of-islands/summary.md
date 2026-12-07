@@ -1,0 +1,1 @@
+You get `grid`, a map made of rows of `1` (land) and `0` (water). Land cells that touch up, down, left or right belong to the same island; cells that meet only at a corner do not. Everything outside the map counts as water. Return how many separate islands the map holds. A map with no land has 0 islands.

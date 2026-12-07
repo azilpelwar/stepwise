@@ -1,0 +1,14 @@
+{
+  "io": {
+    "inputs": [
+      { "name": "nums", "type": "int[]" },
+      { "name": "k", "type": "int" }
+    ],
+    "output": { "type": "int[]" }
+  },
+  "approaches": [
+    { "key": "correct", "isDefault": true },
+    { "key": "wrong", "isDefault": false },
+    { "key": "strict-error", "isDefault": false }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "function": "longestCommonSubsequence",
+  "cases": [
+    { "input": { "text1": "flower", "text2": "follow" }, "expected": 4 },
+    { "input": { "text1": "gattaca", "text2": "tacgta" }, "expected": 4 },
+    { "input": { "text1": "abc", "text2": "xyz" }, "expected": 0 },
+    { "input": { "text1": "", "text2": "" }, "expected": 0 },
+    { "input": { "text1": "map", "text2": "" }, "expected": 0 },
+    { "input": { "text1": "q", "text2": "q" }, "expected": 1 },
+    { "input": { "text1": "abcdefgh", "text2": "hgfedcba" }, "expected": 1 },
+    { "input": { "text1": "aaaa", "text2": "aa" }, "expected": 2 },
+    { "input": { "text1": "zzzzzzzz", "text2": "zzzzzzzz" }, "expected": 8 },
+    { "input": { "text1": "listen", "text2": "silent" }, "expected": 3 },
+    { "input": { "text1": "pepper", "text2": "paper" }, "expected": 4 }
+  ]
+}

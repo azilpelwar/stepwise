@@ -1,0 +1,9 @@
+{
+  "name": "stepwise-verifier",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs content/problems/*/tests.json against every snippet (EN-23). TypeScript 5 for tsc --strict.",
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}

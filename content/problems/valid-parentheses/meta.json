@@ -1,0 +1,91 @@
+{
+  "lcNumber": 20,
+  "title": "Valid Parentheses",
+  "difficulty": "easy",
+  "pattern": "stack-linked-list",
+  "sortOrder": 1,
+  "hint": "When you meet a closing bracket, which opening bracket is the only one it's allowed to match?",
+  "watchOut": "Brackets must close in the reverse order they opened. Crossing pairs like ([)] are invalid.",
+  "io": {
+    "inputs": [
+      { "name": "s", "type": "string", "description": "The brackets to check, using only ( ) [ ] { }." }
+    ],
+    "output": { "type": "bool", "description": "true when every bracket is closed by the same kind, in the right order." }
+  },
+  "constraints": [
+    "0 ≤ length of `s` ≤ 10⁴",
+    "`s` contains only the characters ( ) [ ] { }."
+  ],
+  "approaches": [
+    {
+      "key": "remove-pairs",
+      "name": "Remove pairs",
+      "isDefault": false,
+      "insight": "A valid string always has a matching pair side by side, like () or []. Delete those pairs again and again: a valid string shrinks to nothing.",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "timeWhy": "Up to n/2 passes, and each pass scans up to n characters.",
+      "spaceWhy": "Each removal builds a shorter copy of the string."
+    },
+    {
+      "key": "stack",
+      "name": "Stack",
+      "isDefault": true,
+      "insight": "Push every opener. A closer must match the most recent opener that is still open, which is always on top of the stack. Anything left at the end was never closed.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "timeWhy": "One pass; each character is pushed or popped at most once.",
+      "spaceWhy": "The stack can hold up to n openers."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "s": "([]{})" },
+      "expected": true,
+      "scenario": {
+        "icon": "code",
+        "title": "Check brackets after formatting",
+        "story": "A code formatter keeps only the brackets from f(a[0], {k: v}). Do they balance?",
+        "mapping": [["s", "the brackets the formatter kept"], ["answer", "whether the code's brackets balance"]],
+        "narration": {
+          "goal": "Each bracket the formatter kept must be closed by its own kind, innermost first.",
+          "answer": "The [ ] and the { } both close inside the ( ): the brackets balance, so return true.",
+          "watchOut": "Had the formatter kept ([)], the ) would close ( while [ is still open: crossing pairs fail."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "s": "([)]" },
+      "expected": false,
+      "scenario": {
+        "icon": "box",
+        "title": "Close the boxes in order",
+        "story": "Packing boxes: you opened a large box, then a small one inside. You must close the small one first.",
+        "mapping": [["s", "( opens the large box, [ the small one"], ["answer", "whether every box closes in order"]],
+        "narration": {
+          "goal": "Close each box with its own lid, and the inner box before the outer one.",
+          "answer": "The large box is closed while the small one inside is still open: return false.",
+          "watchOut": "Closing the large box first traps the small one: the pairs cross, so the order is wrong."
+        }
+      }
+    },
+    {
+      "label": "Edge: unclosed",
+      "input": { "s": "((" },
+      "expected": false,
+      "scenario": {
+        "icon": "terminal",
+        "title": "An unfinished line of code",
+        "story": "Someone opened two function calls and never closed them.",
+        "mapping": [["s", "the brackets typed so far"], ["answer", "whether every call is closed"]],
+        "narration": {
+          "goal": "Every call that was opened needs its own ) before the line ends.",
+          "answer": "Two calls are still open when the line ends: return false.",
+          "watchOut": "Even with a ) for every (, a line like ([)] fails: the pairs cross."
+        }
+      }
+    }
+  ]
+}

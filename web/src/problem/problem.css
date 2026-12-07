@@ -1,0 +1,1252 @@
+/*
+ * Problem screen (FR-7..FR-42). Reproduces docs/design/prototype-two-sum.html (VS-60) with the design tokens only
+ * (var(--ds-*)); where SPEC and the prototype differ, SPEC wins (VS-61): two columns from 900px, the compact
+ * breakpoint is 640px, the Stage 2 player bar is fixed to the bottom on phones. Same approach as viz.css (D-034).
+ */
+.sw-page {
+  /* The shell's mobile bottom nav height, measured by AppShell (0 from md, where the nav is hidden). */
+  --sw-nav-h: var(--app-nav-h, 0px);
+  --sw-player-h: 108px;
+  --sw-lockbar-h: 60px;
+}
+.sw-wrap {
+  max-width: var(--ds-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.sw-mono,
+.sw-code {
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+}
+.sw-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ds-text-muted);
+}
+.sw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-canvas);
+  color: var(--ds-text-muted);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sw-chip-in {
+  margin-left: 8px;
+}
+.sw-h2 {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.sw-muted14 {
+  font-size: 14px;
+  color: var(--ds-text-muted);
+}
+
+/* ---------- buttons (prototype .btn) ---------- */
+.sw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border-radius: var(--ds-radius);
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--ds-border);
+  background: transparent;
+  text-decoration: none;
+  color: var(--ds-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.sw-btn:hover:not(:disabled) {
+  background: var(--ds-canvas);
+  border-color: var(--ds-border-strong);
+}
+.sw-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.sw-btn.sw-pri {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--viz-on-accent);
+}
+.sw-btn.sw-pri:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.sw-btn.sw-ghost {
+  border-color: transparent;
+}
+.sw-btn[aria-pressed='true'] {
+  color: var(--ds-accent-text);
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+}
+.sw-btn.sw-sm {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* ---------- header band (FR-7) ---------- */
+.sw-band {
+  padding-top: 24px;
+  padding-bottom: 20px;
+  display: grid;
+  gap: 14px;
+}
+.sw-h1row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.sw-h1 {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.15;
+  color: var(--ds-text);
+}
+.sw-h1 small {
+  font-size: inherit;
+  color: var(--ds-text-muted);
+  font-weight: 400;
+  margin-right: 6px;
+}
+.sw-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* Second header row: stage indicator on the left, approach switch and actions on the right. */
+.sw-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.sw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.sw-acts {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.sw-stages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.sw-stg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--ds-text-muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+.sw-stg .sw-n {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  border: 1px solid var(--ds-border-strong);
+}
+.sw-stg[data-on='true'] {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-text);
+}
+.sw-stg[data-on='true'] .sw-n {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--viz-on-accent);
+}
+.sw-stg:disabled {
+  cursor: default;
+}
+.sw-stg .sw-lk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.sw-arrow {
+  color: var(--ds-border-strong);
+}
+.sw-seg {
+  display: inline-flex;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  padding: 3px;
+  background: var(--ds-canvas);
+}
+.sw-seg button {
+  border: 0;
+  background: none;
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-text-muted);
+  cursor: pointer;
+}
+.sw-seg button[aria-pressed='true'] {
+  background: var(--ds-card);
+  color: var(--ds-text);
+  box-shadow: 0 0 0 1px var(--ds-border);
+}
+.sw-copyfb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+.sw-copyfb-l {
+  font-weight: 500;
+  color: var(--ds-text);
+}
+.sw-copyfb-i {
+  flex: 1 1 260px;
+  border: 1px solid var(--ds-accent);
+  background: var(--ds-canvas);
+  border-radius: var(--ds-radius);
+  padding: 6px 10px;
+  font:
+    13px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  color: var(--ds-text);
+}
+
+/* ---------- page grid (spec: two columns from 900px) ---------- */
+.sw-main {
+  padding-top: 24px;
+  padding-bottom: 56px;
+}
+.sw-notice {
+  margin-bottom: 24px;
+}
+/* The prototype's empty full-width first row adds one grid gap above Stage 1. */
+.sw-grid[data-stage='1'] {
+  padding-top: 24px;
+}
+.sw-cons .sw-code {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.sw-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sw-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.sw-dot[data-tone='easy'] {
+  color: var(--ds-success);
+}
+.sw-dot[data-tone='medium'] {
+  color: var(--ds-accent-text);
+}
+.sw-dot[data-tone='hard'] {
+  color: var(--ds-danger);
+}
+.sw-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+}
+.sw-grid[data-stage='2'] {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.sw-col {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+.sw-full {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.sw-card {
+  background: var(--ds-card);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  padding: 24px;
+  min-width: 0;
+}
+.sw-card.sw-flush {
+  padding: 0;
+  overflow: hidden;
+}
+.sw-viz {
+  /* The prototype's body line height (15px/1.6): header, chips, labels and player text (AC-9). */
+  line-height: 1.6;
+}
+.sw-ch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--ds-border);
+}
+.sw-ch h2 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0;
+}
+.sw-ch-between {
+  justify-content: space-between;
+}
+.sw-sub {
+  font-size: 13px;
+  color: var(--ds-text-muted);
+}
+
+/* ---------- problem card (FR-8..FR-11) ---------- */
+.sw-sum {
+  margin: 8px 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.sw-code {
+  font-size: 13.5px;
+  background: var(--ds-canvas);
+  border: 1px solid var(--ds-border);
+  border-radius: 5px;
+  padding: 0 5px;
+}
+.sw-io {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  overflow: hidden;
+}
+.sw-io li {
+  display: grid;
+  grid-template-columns: 76px 64px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  font-size: 14px;
+  border-top: 1px solid var(--ds-border);
+  transition: background-color 0.2s;
+}
+.sw-io li:first-child {
+  border-top: 0;
+}
+.sw-io li:hover,
+.sw-io li:focus-visible {
+  background: var(--ds-accent-soft);
+}
+.sw-io .sw-t {
+  font-size: 12px;
+  color: var(--ds-text-muted);
+}
+.sw-cons {
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+.sw-cons summary {
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--ds-text-muted);
+  padding: 4px 0;
+}
+.sw-cons ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+.sw-exl {
+  margin: 0 0 8px;
+}
+.sw-exs {
+  display: grid;
+  gap: 10px;
+}
+.sw-ex {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  text-align: left;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-card);
+  border-radius: var(--ds-radius);
+  padding: 12px 14px;
+  cursor: pointer;
+  color: var(--ds-text);
+  transition: border-color 0.2s;
+}
+.sw-ex:hover {
+  border-color: var(--ds-border-strong);
+}
+.sw-ex[aria-pressed='true'] {
+  border-color: var(--ds-accent);
+  box-shadow: inset 0 0 0 1px var(--ds-accent);
+}
+.sw-ex-l {
+  font-size: 13px;
+  font-weight: 500;
+}
+.sw-ex-o {
+  font-size: 12.5px;
+  color: var(--ds-text-muted);
+  grid-column: 1 / -1;
+}
+.sw-rwl {
+  grid-column: 1 / -1;
+  font-size: 12.5px;
+  color: var(--ds-text);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.sw-rwl svg {
+  color: var(--ds-text-muted);
+}
+.sw-mini {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.sw-mini i {
+  font-style: normal;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font:
+    500 10px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+}
+.sw-mini i[data-found='true'] {
+  background: var(--ds-success-soft);
+  border-color: var(--ds-success);
+}
+
+/* IO row → explainer highlight (FR-9) */
+.sw-stage-wrap[data-io='badge'] .viz-lead .viz-scroll,
+.sw-stage-wrap[data-io='badge'] .viz-lead .viz-ll-fit {
+  opacity: 0.35;
+}
+.sw-stage-wrap .sw-io-hl .viz-arr,
+.sw-stage-wrap .sw-io-hl > .viz-label {
+  border-radius: 10px;
+}
+.sw-stage-wrap .sw-io-hl .viz-scroll,
+.sw-stage-wrap .sw-io-hl .viz-ll-fit {
+  border-radius: 10px;
+  background: var(--ds-accent-soft);
+  box-shadow: 0 0 0 1px var(--ds-accent-border);
+}
+.sw-stage-wrap[data-io='panel'] .viz-badge {
+  opacity: 0.35 !important;
+}
+.sw-stage-wrap[data-io='output'] .viz-out {
+  box-shadow: 0 0 0 2px var(--ds-accent);
+}
+
+/* ---------- locked card (FR-17, FR-18) ---------- */
+.sw-lock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+}
+.sw-lockt {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.sw-well {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-text);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.sw-skel {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sw-skel span {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--ds-border);
+  opacity: 0.7;
+}
+.sw-lockside {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+}
+.sw-lockbtns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.sw-hint {
+  border: 1px dashed var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  border-radius: var(--ds-radius);
+  padding: 10px 14px;
+  font-size: 14px;
+  max-width: 420px;
+}
+
+/* ---------- visualization card ---------- */
+.sw-viz .sw-stage-wrap {
+  position: relative;
+}
+/* The need row's dashed rule spans the stage, as the prototype's .needrow. */
+.sw-stage-wrap .viz-panel[data-slot] > .viz-needrow {
+  justify-self: stretch;
+}
+
+/* ---------- player bar (FR-24..FR-30) ---------- */
+.sw-player {
+  display: grid;
+  gap: 10px;
+  padding: 14px 20px 16px;
+  border-top: 1px solid var(--ds-border);
+  background: var(--ds-card);
+}
+.sw-pbtns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.sw-pb {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--ds-radius);
+  background: none;
+  display: grid;
+  place-items: center;
+  color: var(--ds-text);
+  cursor: pointer;
+}
+.sw-pb:hover:not(:disabled) {
+  background: var(--ds-canvas);
+}
+.sw-pb:disabled {
+  color: var(--ds-border-strong);
+  cursor: default;
+}
+.sw-pb.sw-play {
+  width: auto;
+  padding: 0 14px 0 10px;
+  gap: 6px;
+  display: flex;
+  background: var(--ds-accent);
+  color: var(--viz-on-accent);
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 6px;
+}
+.sw-pb.sw-play:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.sw-read {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+.sw-speed {
+  appearance: auto;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-canvas);
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 13px;
+  margin-left: 8px;
+  color: var(--ds-text);
+}
+.sw-track {
+  position: relative;
+  height: 42px;
+}
+.sw-track input {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  margin: 0;
+  top: 4px;
+  accent-color: var(--ds-accent);
+  height: 20px;
+}
+.sw-mk {
+  position: absolute;
+  top: 22px;
+  /* --mk-shift (set by PlayerBar) pulls an edge label back inside the track; the tick stays on its frame. */
+  transform: translateX(calc(-50% + var(--mk-shift, 0px)));
+  font-size: 11px;
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  cursor: pointer;
+  min-height: 18px;
+}
+.sw-mk::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  width: 2px;
+  height: 8px;
+  margin-left: calc(-1px - var(--mk-shift, 0px));
+  background: var(--ds-accent);
+  border-radius: 1px;
+}
+.sw-mk.sw-mk-d {
+  width: 14px;
+}
+.sw-mk.sw-mk-d::before {
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  top: -12px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.sw-mk:hover {
+  color: var(--ds-accent-text);
+}
+
+/* ---------- Stage 2 pieces ---------- */
+.sw-pbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 20px;
+}
+.sw-pbtxt {
+  font-size: 13.5px;
+}
+.sw-pbar-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.sw-insight {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  font-size: 15px;
+}
+.sw-tabs {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ds-border);
+}
+.sw-tablist {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+}
+.sw-tab {
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sw-tab[aria-selected='true'] {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-text);
+}
+.sw-copyc {
+  margin-left: auto;
+}
+.sw-pre {
+  position: relative;
+  margin: 0;
+  padding: 12px 0;
+  font:
+    13px/1.75 'JetBrains Mono',
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  font-variant-ligatures: none;
+  overflow: auto;
+  max-height: 420px;
+  white-space: pre;
+}
+.sw-ln {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  padding-right: 16px;
+  border-left: 3px solid transparent;
+  transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+.sw-ln .sw-no {
+  /* Full muted colour (no opacity): two-digit line numbers must pass AA (axe). */
+  color: var(--ds-text-muted);
+  text-align: right;
+  padding-right: 14px;
+  user-select: none;
+}
+.sw-ln[data-prev='true'] {
+  background: var(--ds-canvas);
+}
+.sw-ln[data-current='true'] {
+  background: var(--ds-accent-soft-strong);
+  border-left-color: var(--ds-accent);
+}
+.sw-ln[data-current='true'] .sw-no {
+  /* Text colour on the accent-soft row: accent text on accent-soft is 4.2:1 in light (below AA). */
+  color: var(--ds-text);
+}
+.sw-ln b {
+  font-weight: 500;
+}
+.sw-ln i {
+  font-style: normal;
+  color: var(--ds-accent-text);
+}
+.sw-ln s {
+  text-decoration: none;
+  color: var(--ds-text-muted);
+}
+.sw-codeblock {
+  border-bottom: 1px solid var(--ds-border);
+  font:
+    13px/1.75 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  white-space: pre;
+}
+.sw-codeblock summary {
+  font:
+    500 13px Inter,
+    sans-serif;
+  color: var(--ds-text-muted);
+  padding: 8px 20px;
+  cursor: pointer;
+}
+.sw-codemore {
+  border-top: 1px solid var(--ds-border);
+  padding: 10px 20px;
+}
+.sw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 16px 20px;
+}
+.sw-pill {
+  border: 1px solid var(--ds-border);
+  background: var(--ds-card);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-text-muted);
+  cursor: pointer;
+}
+.sw-pill[aria-pressed='true'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent-border);
+  color: var(--ds-accent-text);
+}
+.sw-disclose {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.sw-disclose .sw-rot {
+  transform: rotate(180deg);
+}
+
+/* custom input form (§7.5) */
+.sw-cin {
+  display: grid;
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+.sw-field {
+  display: grid;
+  gap: 6px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.sw-field-l {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-text-muted);
+  padding: 0;
+}
+.sw-field-h {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ds-text-muted);
+}
+.sw-input {
+  width: 100%;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-canvas);
+  border-radius: var(--ds-radius);
+  padding: 10px 12px;
+  font:
+    16px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  color: var(--ds-text);
+}
+.sw-input:focus {
+  border-color: var(--ds-accent);
+  outline: none;
+}
+.sw-input[aria-invalid='true'] {
+  border-color: var(--ds-danger);
+}
+.sw-err {
+  margin: 0;
+  color: var(--ds-danger);
+  font-size: 13px;
+}
+.sw-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+  font:
+    500 11px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  color: var(--ds-text-muted);
+}
+.sw-preview i {
+  font-style: normal;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--ds-text);
+}
+.sw-preview-tree {
+  display: grid;
+  justify-items: center;
+}
+.sw-preview-tree > span {
+  display: flex;
+  gap: 3px;
+}
+.sw-preview-tree i[data-null='true'] {
+  border-style: dashed;
+  color: var(--ds-text-muted);
+}
+.sw-pairrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.sw-steppers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ds-text-muted);
+}
+.sw-gridedit {
+  display: grid;
+  gap: 3px;
+}
+.sw-gridedit button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 6px;
+  background: var(--ds-card);
+  color: var(--ds-text-muted);
+  font:
+    500 12px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  cursor: pointer;
+}
+.sw-gridedit button[data-land='true'] {
+  background: var(--ds-accent-soft-strong);
+  border-color: var(--ds-accent);
+  color: var(--ds-text);
+}
+
+/* complexity card (FR-22) */
+.sw-cx-scroll {
+  overflow-x: auto;
+}
+.sw-cx table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.sw-cx th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ds-text-muted);
+  background: var(--ds-canvas);
+  padding: 10px 20px;
+}
+.sw-cx td {
+  padding: 12px 20px;
+  border-top: 1px solid var(--ds-border);
+  vertical-align: top;
+}
+.sw-nowrap {
+  white-space: nowrap;
+}
+.sw-muted-c {
+  color: var(--ds-text-muted);
+}
+.sw-cx tr[data-on='true'] td:first-child {
+  box-shadow: inset 3px 0 0 var(--ds-accent);
+}
+
+/* ---------- below 900px: one column (spec) ---------- */
+@media (max-width: 899.98px) {
+  .sw-grid,
+  .sw-grid[data-stage='2'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sw-lock {
+    grid-template-columns: 1fr;
+  }
+  .sw-lockside,
+  .sw-lockbtns {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- below 640px: compact (spec; prototype 600px) ---------- */
+@media (max-width: 639.98px) {
+  /* The complexity table stacks each approach: its name, then time and space side by side, then the why text on a
+     row below, so nothing scrolls sideways and no row is a tall empty column. The header row stays for screen
+     readers; each time / space cell shows its own small label. */
+  .sw-cx table,
+  .sw-cx tbody {
+    display: block;
+  }
+  .sw-cx thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .sw-cx tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 6px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--ds-border);
+  }
+  .sw-cx td {
+    padding: 0;
+    border-top: 0;
+  }
+  .sw-cx td:first-child,
+  .sw-cx td.sw-cx-why {
+    grid-column: 1 / -1;
+  }
+  .sw-cx td[data-label]::before {
+    content: attr(data-label) ' ';
+    font:
+      500 11px/1 'Inter',
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ds-text-muted);
+    margin-right: 6px;
+  }
+  .sw-cx tr[data-on='true'] {
+    box-shadow: inset 3px 0 0 var(--ds-accent);
+  }
+  .sw-cx tr[data-on='true'] td:first-child {
+    box-shadow: none;
+  }
+  .sw-wrap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .sw-h1 {
+    font-size: 26px;
+  }
+  /* Phones: the actions row starts under the stages on the left; Bookmark, Copy link and Open on LeetCode show
+     their icons only (text kept for screen readers; "Copied" stays visible as feedback), so the approach switch and
+     the three actions fit one row at 375px. */
+  .sw-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  /* The approach switch fills the row beside the icons, or takes the whole row when three approaches need it. */
+  .sw-actions .sw-seg {
+    flex: 1 1 auto;
+  }
+  .sw-actions .sw-seg button {
+    flex: 1 1 auto;
+  }
+  .sw-actions .sw-btn {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+  .sw-actions .sw-btn-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sw-actions .sw-btn[data-copied='true'] .sw-btn-t {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+  .sw-io li {
+    grid-template-columns: 64px 56px 1fr;
+  }
+  /* Phones, player in the card (Stage 1): the prototype's phone player (20px sides, 34px buttons, AC-9); the controls
+     wrap to a second row where they do not fit, as there. */
+  .sw-pb {
+    width: 34px;
+  }
+  .sw-pb.sw-play {
+    margin: 0 2px;
+  }
+  /* Phones, fixed player (Stage 2, VS-61): the seven controls (with the wider "Replay") stay on one row down to
+     375px so the bar keeps its fixed height. */
+  .sw-player-fixed .sw-pb:not(.sw-play) {
+    width: 32px;
+  }
+  /* The Play button keeps its label width (it was squeezed to 32px and its "Play" text ran under Step forward). */
+  .sw-player-fixed .sw-pb.sw-play {
+    flex: none;
+    padding: 0 10px 0 8px;
+    gap: 4px;
+  }
+  /* Phones: the three language tabs and "Copy code" fit in one row at 375px (no clipped tab). */
+  .sw-tabs {
+    padding: 8px 10px;
+  }
+  .sw-tab {
+    padding: 6px 7px;
+  }
+  .sw-read {
+    margin-left: 0;
+    width: 100%;
+  }
+  /* Stage 2: the player bar is fixed to the bottom, above the mobile nav (VS-61). */
+  .sw-player-fixed {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--sw-nav-h);
+    z-index: 30;
+    border-top: 1px solid var(--ds-border);
+    padding: 8px 16px 6px;
+    gap: 4px;
+  }
+  .sw-player-fixed .sw-read {
+    width: auto;
+    margin-left: auto;
+  }
+  /* The fixed bar is 99px on one row and up to 131px when the speed menu and step count wrap to a second row
+     (375–~520px); the page keeps that much room below its content so nothing ends under the bar. */
+  .sw-page {
+    --sw-player-h: 136px;
+  }
+  .sw-has-player {
+    padding-bottom: var(--sw-player-h);
+  }
+  /* Stage 1: the solution card's buttons stick to the bottom as a compact bar (spec §3.2). */
+  .sw-lockbtns {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--sw-nav-h);
+    z-index: 30;
+    justify-content: flex-end;
+    padding: 10px 16px;
+    background: var(--ds-card);
+    border-top: 1px solid var(--ds-border);
+  }
+  .sw-has-lockbar {
+    padding-bottom: var(--sw-lockbar-h);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-page *,
+  .sw-page *::before,
+  .sw-page *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mini previews per lead-panel kind (FR-11) */
+.sw-mini-series {
+  align-items: flex-end;
+  height: 22px;
+}
+.sw-mini-series i {
+  width: 8px;
+  border-radius: 2px;
+  background: var(--ds-canvas);
+}
+.sw-mini-list {
+  flex-wrap: wrap;
+}
+.sw-mini-list > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.sw-mini-list i {
+  border-radius: 50%;
+}
+.sw-mini-list b,
+.sw-mini-table b {
+  font:
+    500 10px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  color: var(--ds-text-muted);
+}
+.sw-mini-tree line {
+  stroke: var(--ds-border-strong);
+  stroke-width: 1;
+}
+.sw-mini-tree circle {
+  fill: var(--ds-card);
+  stroke: var(--ds-border-strong);
+}
+.sw-mini-tree g[data-found='true'] circle {
+  fill: var(--ds-success-soft);
+  stroke: var(--ds-success);
+}
+.sw-mini-tree text {
+  font:
+    500 8px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
+  fill: var(--ds-text);
+}
+.sw-mini-timeline rect {
+  fill: var(--ds-border-strong);
+}
+.sw-mini-timeline rect[data-found='true'] {
+  fill: var(--ds-success);
+}
+.sw-mini-stairs i {
+  width: 10px;
+  border-radius: 2px 2px 0 0;
+}
+.sw-mini-table {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.sw-mini-table > span {
+  display: flex;
+  gap: 2px;
+}

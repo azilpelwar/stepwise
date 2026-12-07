@@ -1,0 +1,158 @@
+/*
+ * DPTableView (VS-18, VS-52): tokens only (var(--ds-*), --viz-*). Cell states follow §6.1 like ArrayView cells.
+ */
+.viz-dp {
+  position: relative;
+  margin: 0 auto;
+}
+.viz-dp-cell {
+  position: absolute;
+  z-index: 1;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text);
+  display: grid;
+  place-items: center;
+  font: 500 17px/1 var(--viz-mono);
+  /* rows that roll `move` by a FLIP transform (flip.ts, VS-34), never by a top/left transition */
+  transition:
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-dp.viz-compact .viz-dp-cell {
+  font-size: 15px;
+}
+/* not filled yet: a quiet dashed slot */
+.viz-dp-cell[data-filled='false'][data-state='default'] {
+  border-style: dashed;
+  border-color: var(--ds-border-strong);
+}
+.viz-dp-cell[data-state='active'] {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--viz-on-accent);
+  box-shadow: 0 0 0 1px var(--ds-accent);
+}
+.viz-dp-cell[data-state='compare'] {
+  box-shadow: inset 0 0 0 2px var(--ds-accent);
+  border-color: var(--ds-accent);
+}
+.viz-dp-cell[data-state='range'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent-border);
+}
+.viz-dp-cell[data-state='done'] {
+  background: var(--viz-slate15);
+  color: var(--ds-text-muted);
+  border-color: var(--ds-border);
+}
+.viz-dp-cell[data-state='found'] {
+  background: var(--ds-success-soft);
+  border-color: var(--ds-success);
+  box-shadow: 0 0 0 1px var(--ds-success);
+}
+.viz-dp-cell[data-state='rejected'] {
+  border: 2px dashed var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+.viz-dp-cell[data-state='ghost'] {
+  border: 1.5px dashed var(--ds-text-muted);
+  background: transparent;
+  color: var(--ds-text-muted);
+}
+.viz-dp-cell[data-state='new'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent);
+}
+/* staircase: the riser under each step, so the treads read as stairs */
+.viz-dp-riser {
+  position: absolute;
+  background: var(--viz-slate15);
+  border-radius: 0 0 4px 4px;
+}
+.viz-dp-h {
+  position: absolute;
+  font: 400 11px/22px var(--viz-sans);
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+.viz-dp-rl {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  padding-right: 4px;
+  font: 500 13px var(--viz-mono);
+  color: var(--ds-text-muted);
+}
+.viz-dp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.viz-dp-svg[data-layer='under'] {
+  z-index: 0;
+}
+.viz-dp-svg path {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.viz-dp-svg path[data-dashed='true'] {
+  stroke-dasharray: 4 3;
+}
+.viz-dp-svg path.viz-dp-head {
+  stroke: none;
+}
+.viz-dp-svg path.viz-m-connect + path.viz-dp-head {
+  animation: viz-fade calc(300ms * var(--viz-k)) var(--viz-ease) backwards;
+}
+.viz-dp-tag {
+  z-index: 3;
+}
+/* tags inside the risers point up at their step */
+.viz-dp-tag[data-below='true']::after {
+  bottom: auto;
+  top: -5px;
+  border-top: 0;
+  border-bottom: 4px solid var(--ds-border-strong);
+}
+.viz-dp-tag[data-below='true'][data-primary='true']::after {
+  border-bottom-color: var(--ds-accent-border);
+}
+.viz-dp-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  font: 500 13px var(--viz-mono);
+  color: var(--ds-text);
+}
+.viz-dp-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.viz-dp-legend i {
+  display: inline-block;
+  width: 18px;
+  border-top: 2px solid;
+}
+.viz-dp-legend li[data-state='rejected'] i {
+  border-top-style: dashed;
+}
+
+/* a dropped row (P11 two-row) leaves with `exit` and takes no clicks or hover */
+.viz-dp [data-exit='true'] {
+  pointer-events: none;
+}

@@ -1,0 +1,91 @@
+/*
+ * StackView (VS-12). Items reuse .viz-cell for the §6.1 state looks; the column is an open-top container. Push drops
+ * in from above, pop rises up and out (`exit`). Durations × --viz-k; jumps (.viz-noanim) and reduced motion are instant.
+ */
+.viz-stack {
+  display: grid;
+  justify-content: center;
+  padding: 8px 60px 0;
+}
+.viz-stack-col {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1.5px solid var(--ds-border-strong);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  min-width: 96px;
+}
+.viz-stack-row {
+  position: relative;
+  display: grid;
+  transition:
+    transform calc(250ms * var(--viz-k)) var(--viz-ease),
+    opacity calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-stack .viz-cell.viz-stack-item {
+  position: relative;
+  height: 40px;
+  min-width: 64px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.viz-compact .viz-cell.viz-stack-item {
+  height: 34px;
+  min-width: 52px;
+}
+.viz-stack-item small {
+  font: 400 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+}
+/* the "top" tag sits outside the container, right of the top item */
+.viz-stack-top {
+  position: absolute;
+  left: calc(100% + 18px);
+  top: 50%;
+  transform: translateY(-50%);
+  font: 500 11px/1.5 var(--viz-sans);
+  letter-spacing: 0.04em;
+  color: var(--ds-text-muted);
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  border-radius: 999px;
+  padding: 0 8px 0 10px;
+}
+/* caret pointing at the top item */
+.viz-stack-top::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  margin-top: -4px;
+  border: 4px solid transparent;
+  border-right-color: var(--ds-border-strong);
+  border-left: 0;
+}
+.viz-stack-empty {
+  min-width: 64px;
+  height: 40px;
+}
+.viz-stack-more {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  min-width: 64px;
+  border: 1px dashed var(--ds-border-strong);
+  border-radius: 8px;
+  font: 400 12px var(--viz-sans);
+  color: var(--ds-text-muted);
+}
+@keyframes viz-stack-push {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+.viz-stack-push {
+  animation: viz-stack-push calc(250ms * var(--viz-k)) var(--viz-ease) backwards;
+}

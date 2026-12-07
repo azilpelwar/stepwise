@@ -1,0 +1,140 @@
+/*
+ * TreeView (VS-15). Nodes reuse `.viz-cell` (the §6.1 state looks and cues, 17px / 15px values) as 40px circles;
+ * this file adds edges, names, badges, level bands, the mirror axis and the ghost tree. Design tokens only (D-034).
+ */
+.viz-tree-box {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  display: grid;
+  justify-items: center;
+}
+.viz-tree-fit {
+  position: relative;
+}
+.viz-tree {
+  position: relative;
+  transform-origin: 0 0;
+}
+.viz-tree-empty {
+  width: 156px;
+}
+.viz-cell.viz-tree-node {
+  border-radius: 50%;
+  z-index: 1;
+}
+.viz-tree-node .viz-check {
+  top: -6px;
+  right: -6px;
+}
+.viz-tree-badge {
+  position: absolute;
+  top: -8px;
+  left: -10px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text-muted);
+  font: 500 10px/14px var(--viz-sans);
+  text-align: center;
+}
+.viz-tree-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.viz-tree-svg path {
+  fill: none;
+  stroke: var(--ds-border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.viz-tree-svg path[data-hot='true'] {
+  stroke: var(--ds-accent);
+}
+.viz-tree-svg path[data-ghost='true'] {
+  stroke: var(--ds-text-muted);
+  stroke-dasharray: 4 4;
+}
+/* edges whose ends moved fade back in after the swap arcs */
+.viz-tree-edge-in {
+  animation: viz-fade calc(350ms * var(--viz-k)) var(--viz-ease) calc(150ms * var(--viz-k)) backwards;
+}
+.viz-tree-name {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 500 11.5px/16px var(--viz-sans);
+  color: var(--ds-text);
+  z-index: 1;
+  /* A card-coloured chip, so an edge leaving the node never runs through the name. */
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--ds-card);
+}
+.viz-tree-ptr {
+  z-index: 2;
+}
+/* ghost tree: dashed muted circles, a preview only (not addressable, no state cues) */
+.viz-tree-ghost {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px dashed var(--ds-text-muted);
+  color: var(--ds-text-muted);
+  background: transparent;
+  font: 500 17px/1 var(--viz-mono);
+}
+.viz-compact .viz-tree-ghost {
+  font-size: 15px;
+}
+.viz-tree-ghost-l {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 500 10px/16px var(--viz-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ds-text-muted);
+}
+/* vertical mirror axis: a dashed hairline with a small label at the bottom */
+.viz-tree-axis {
+  position: absolute;
+  width: 0;
+  border-left: 1.5px dashed var(--ds-accent-border);
+  z-index: 0;
+}
+.viz-tree-axis span {
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--ds-card);
+  color: var(--ds-accent-text);
+  font: 500 10px/16px var(--viz-sans);
+}
+/* level band (BFS progress): reuses the range band look; label in the left gutter */
+.viz-tree-level {
+  z-index: 0;
+}
+.viz-tree-level[data-state='done'] {
+  --viz-range-c: var(--ds-border-strong);
+  background: var(--viz-slate15);
+}
+.viz-tree-level-l {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 500 10px/16px var(--viz-sans);
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}

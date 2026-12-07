@@ -1,0 +1,89 @@
+# `docker compose up --build` from a fresh clone starts everything: Postgres, the API on :3000, the UI on :8080.
+# Every value here is a committed, non-secret local default (see env.example).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/db-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d app']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    # No host port: a reviewer's machine may already run Postgres on 5432. Tests use docker-compose.dev.yml.
+
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      DATABASE_URL: postgres://app:app@db:5432/app
+      DB_POOL_MAX: '20'
+      LOG_LEVEL: info
+      RATE_LIMIT_MAX: '300'
+      # Only nginx (the web service's fixed address below) may set X-Forwarded-For; nginx overwrites it with its own
+      # peer address. Any other caller, including one on the Docker network or the host, is keyed on its own address.
+      TRUST_PROXY: 172.30.240.10
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 5s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      # FR-44: the About page links docs/auto/REPORT.md only when it exists at build time.
+      additional_contexts:
+        autodocs: ./docs/auto
+      args:
+        # FR-44 repository links. Set VITE_REPO_URL= (empty) to show file names without links.
+        VITE_REPO_URL: ${VITE_REPO_URL-https://github.com/azilpelwar/stepwise}
+    environment:
+      # NFR-7: address (or CIDR) of the host's reverse proxy. nginx trusts X-Forwarded-For only from it, so each visitor
+      # behind that proxy gets their own rate-limit bucket instead of sharing the proxy's (docs/REDTEAM.md A-2).
+      # Default: this network's gateway (172.30.240.1), the address a proxy running on the Docker host appears from
+      # (it connects to localhost:8080 or the host's own IP). Under Docker's default port publishing, remote clients
+      # that reach port 8080 directly keep their real address, so they cannot forge the header; but anything that
+      # connects from the host itself can. So in production keep port 8080 reachable only through the host proxy
+      # (firewall it, or publish it as '127.0.0.1:8080:80'). With rootless Docker or userland-proxy-only setups every
+      # client appears as the gateway: set this to the proxy's real address there, or to 127.0.0.1/32 to trust no one
+      # (nginx never sees loopback peers), which brings back one shared bucket. docs/ARCHITECTURE.md.
+      HOST_PROXY_CIDR: ${HOST_PROXY_CIDR:-172.30.240.1/32}
+    ports:
+      - '8080:80'
+    networks:
+      default:
+        # Fixed so the API can trust exactly this address (TRUST_PROXY above).
+        ipv4_address: 172.30.240.10
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.240.0/24
+
+volumes:
+  db-data:

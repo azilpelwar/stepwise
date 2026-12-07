@@ -1,0 +1,96 @@
+{
+  "lcNumber": 1,
+  "title": "Two Sum",
+  "difficulty": "easy",
+  "pattern": "arrays-hashing",
+  "sortOrder": 1,
+  "hint": "For each number, what single value would complete the target? How quickly can you tell whether you've already seen it?",
+  "watchOut": "You may not use the same element twice.",
+  "io": {
+    "inputs": [
+      { "name": "nums", "type": "int[]", "description": "The numbers to search." },
+      { "name": "target", "type": "int", "description": "The sum the pair must reach." }
+    ],
+    "output": { "type": "int[]", "description": "The two indices, in any order." }
+  },
+  "constraints": [
+    "2 ≤ length of `nums` ≤ 10⁴",
+    "−10⁹ ≤ each value, `target` ≤ 10⁹",
+    "Exactly one valid pair exists."
+  ],
+  "approaches": [
+    {
+      "key": "brute-force",
+      "name": "Brute force",
+      "isDefault": false,
+      "insight": "Check every pair once. It always works, but the work grows with the square of the input length.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "timeWhy": "Checks up to n(n − 1)/2 pairs.",
+      "spaceWhy": "Keeps only two indices."
+    },
+    {
+      "key": "hash-map",
+      "name": "Hash map",
+      "isDefault": true,
+      "insight": "For each number, the partner you need is target − number. A hash map tells you in O(1) whether you have already seen it.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "timeWhy": "One pass; each lookup and insert is O(1) on average.",
+      "spaceWhy": "The map holds up to n − 1 values."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "nums": [3, 8, 11, 5], "target": 13 },
+      "expected": [1, 3],
+      "scenario": {
+        "icon": "gift",
+        "title": "Spend a gift card exactly",
+        "story": "You have a $13 gift card and want two different items that use it up exactly.",
+        "names": { "nums": ["Pens", "Notebook", "Mug", "Socks"] },
+        "mapping": [["nums", "item prices"], ["target", "gift card value"], ["answer", "the two items to buy"]],
+        "narration": {
+          "goal": "Find two different items whose prices add up to $13.",
+          "answer": "Buy the Notebook and the Socks: return [1, 3]. Either order is fine.",
+          "watchOut": "Each item counts once: one position can't be both halves of the pair."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "nums": [-3, 6, 1, 9], "target": 7 },
+      "expected": [1, 2],
+      "scenario": {
+        "icon": "bank",
+        "title": "Explain a balance change",
+        "story": "Your balance went up by $7, caused by exactly two of these transactions. Which two?",
+        "names": { "nums": ["Fee", "Deposit", "Interest", "Transfer"] },
+        "mapping": [["nums", "transaction amounts (a fee is negative)"], ["target", "change in balance"], ["answer", "the two transactions"]],
+        "narration": {
+          "goal": "Find two different transactions that net to +$7.",
+          "answer": "The Deposit and the Interest: return [1, 2].",
+          "watchOut": "Each transaction counts once: one position can't be both halves of the pair."
+        }
+      }
+    },
+    {
+      "label": "Edge: duplicate values",
+      "input": { "nums": [4, 4], "target": 8 },
+      "expected": [0, 1],
+      "scenario": {
+        "icon": "clock",
+        "title": "Cover an 8-hour shift",
+        "story": "Two volunteers each offered 4 hours. Can two people cover the whole 8-hour shift?",
+        "names": { "nums": ["Ana", "Ben"] },
+        "mapping": [["nums", "hours each volunteer offered"], ["target", "hours to cover"], ["answer", "the two volunteers"]],
+        "narration": {
+          "goal": "Find two different volunteers whose hours add up to 8.",
+          "answer": "Ana and Ben together: return [0, 1]. Equal values are fine at different positions.",
+          "watchOut": "Ana's 4 hours + Ana's 4 hours = 8, but one person can't take both slots."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "function": "reverseList",
+  "cases": [
+    { "input": { "head": [1, 2, 3] }, "expected": [3, 2, 1] },
+    { "input": { "head": [] }, "expected": [] },
+    { "input": { "head": [7] }, "expected": [7] }
+  ]
+}

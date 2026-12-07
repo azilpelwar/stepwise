@@ -1,0 +1,4 @@
+{
+  "io": { "inputs": [{ "name": "root", "type": "tree" }], "output": { "type": "tree" } },
+  "approaches": [{ "key": "recursive", "isDefault": true }]
+}

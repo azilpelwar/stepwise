@@ -1,0 +1,86 @@
+/*
+ * CallStackView (VS-19): frames `fn(args)`, top highlighted, return value chip. Design tokens only (D-034).
+ */
+.viz-calls {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 280px;
+  font: 500 14px var(--viz-mono);
+}
+.viz-call {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text);
+  transition:
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-call[data-top='true'] {
+  border-color: var(--ds-accent);
+  box-shadow: inset 0 0 0 1px var(--ds-accent);
+}
+.viz-call[data-state='active'] {
+  background: var(--ds-accent-soft);
+}
+.viz-call[data-state='done'] {
+  background: var(--viz-slate15);
+  color: var(--ds-text-muted);
+  border-color: var(--ds-border);
+}
+.viz-call[data-state='found'] {
+  background: var(--ds-success-soft);
+  border-color: var(--ds-success);
+}
+.viz-call[data-state='rejected'] {
+  border: 2px dashed var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+.viz-call[data-state='ghost'] {
+  border: 1.5px dashed var(--ds-text-muted);
+  background: transparent;
+  color: var(--ds-text-muted);
+}
+.viz-call small {
+  font: 400 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+  margin-left: 6px;
+}
+.viz-call-ret {
+  font: 500 12px var(--viz-mono);
+  border-radius: 6px;
+  padding: 1px 8px;
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+  border: 1px solid var(--ds-success-border);
+  white-space: nowrap;
+}
+.viz-call-top {
+  font: 500 10px var(--viz-sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ds-accent-text);
+}
+.viz-call-depth {
+  font: 400 12px var(--viz-sans);
+  color: var(--ds-text-muted);
+}
+.viz-call-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  border-radius: 8px;
+  border: 1px dashed var(--ds-border-strong);
+  font: 400 12px var(--viz-sans);
+  color: var(--ds-text-muted);
+}

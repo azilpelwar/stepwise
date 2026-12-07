@@ -1,0 +1,17 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* D-013: code uses JetBrains Mono with ligatures off, so operators read as typed. */
+  code,
+  kbd,
+  pre,
+  samp,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-ligatures: none;
+  }
+}

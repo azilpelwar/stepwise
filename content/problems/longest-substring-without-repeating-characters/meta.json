@@ -1,0 +1,87 @@
+{
+  "lcNumber": 3,
+  "title": "Longest Substring Without Repeating Characters",
+  "difficulty": "medium",
+  "pattern": "two-pointers-window",
+  "sortOrder": 2,
+  "hint": "When a character repeats, how far must the start of your stretch move so the repeat is gone?",
+  "watchOut": "A substring is consecutive. Skipping characters doesn't count.",
+  "io": {
+    "inputs": [{ "name": "s", "type": "string", "description": "The characters to read, in order." }],
+    "output": { "type": "int", "description": "The length of the longest run of consecutive characters with no character twice." }
+  },
+  "constraints": ["0 ≤ length of `s` ≤ 5 × 10⁴", "`s` holds English letters, digits, symbols and spaces."],
+  "approaches": [
+    {
+      "key": "window-set",
+      "name": "Window with a set",
+      "isDefault": false,
+      "insight": "Grow a window to the right and keep its characters in a set. When the new character is already inside, drop characters from the left one at a time until its copy is gone.",
+      "time": "O(n)",
+      "space": "O(min(n, k))",
+      "timeWhy": "Each character enters the window once and leaves it at most once: at most 2n pointer moves.",
+      "spaceWhy": "The set holds the window's characters: at most n, and at most the k letters of the alphabet."
+    },
+    {
+      "key": "window-jump",
+      "name": "Window with jumps",
+      "isDefault": true,
+      "insight": "Remember the last index of every character. On a repeat inside the window, move the start straight past that index in one jump instead of stepping there.",
+      "time": "O(n)",
+      "space": "O(min(n, k))",
+      "timeWhy": "right reads each character once, and left jumps at most once per character.",
+      "spaceWhy": "One entry per distinct character: at most n, and at most the k letters of the alphabet."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "s": "abbcdeb" },
+      "expected": 4,
+      "scenario": {
+        "icon": "music",
+        "title": "Longest playlist without a repeat",
+        "story": "Each letter is a song. How long can you listen without hearing a song twice in a row?",
+        "names": { "s": ["Aria", "Blue", "Blue", "Coda", "Dusk", "Echo", "Blue"] },
+        "mapping": [["s", "the songs in play order"], ["answer", "most songs in a row with no song twice"]],
+        "narration": {
+          "goal": "Find the longest run of back-to-back songs in which no song plays twice.",
+          "answer": "Blue, Coda, Dusk, Echo: 4 songs in a row with no repeat, so the answer is 4.",
+          "watchOut": "Aria, Blue, Coda, Dusk, Echo are 5 different songs, but skipping the second Blue breaks the run."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "s": "xyzxyw" },
+      "expected": 4,
+      "scenario": {
+        "icon": "users",
+        "title": "Unique visitors in a row",
+        "story": "Each letter is a visitor ID. What's the longest run of visits with no repeat visitor?",
+        "mapping": [["s", "visitor IDs in visit order"], ["answer", "longest run of visits with no repeat visitor"]],
+        "narration": {
+          "goal": "Find the longest run of back-to-back visits in which no visitor ID shows up twice.",
+          "answer": "Visits 2 to 5, z x y w, are 4 different visitors in a row: the answer is 4.",
+          "watchOut": "Picking x, y, z and the last w gives 4 different visitors, but it skips the two visits in between."
+        }
+      }
+    },
+    {
+      "label": "Edge: empty",
+      "input": { "s": "" },
+      "expected": 0,
+      "scenario": {
+        "icon": "history",
+        "title": "An empty listening history",
+        "story": "Nothing played yet, so the longest run is 0.",
+        "mapping": [["s", "songs played so far: none"], ["answer", "longest run with no song twice"]],
+        "narration": {
+          "goal": "Find the longest run of songs in a row with no repeat, in a history with nothing in it.",
+          "answer": "No song was played, so there is no run at all: the answer is 0.",
+          "watchOut": "Once songs play, a run must be back to back: picking songs and skipping the ones between doesn't count."
+        }
+      }
+    }
+  ]
+}

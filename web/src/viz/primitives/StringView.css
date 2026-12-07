@@ -1,0 +1,30 @@
+/*
+ * StringView (VS-26). Cells reuse .viz-cell (state looks of §6.1 from viz.css); each sits in a slot positioned with a
+ * transform so the string closing a gap is a `move` (transform transition) and a removed character collapses out
+ * (`exit`: fade + fall 8px). Durations × --viz-k; .viz-noanim (jumps) and reduced motion make them instant.
+ */
+.viz-str {
+  position: relative;
+  margin: 0 auto;
+}
+.viz-str-slot {
+  position: absolute;
+  left: 0;
+  transition:
+    transform calc(250ms * var(--viz-k)) var(--viz-ease),
+    opacity calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-str-slot[data-exit='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.viz-str-small .viz-cell {
+  font-size: 14px;
+}
+.viz-str-small .viz-cell .viz-ix {
+  font-size: 10px;
+}
+.viz-str-empty {
+  width: 156px;
+  margin: 12px auto;
+}

@@ -1,0 +1,101 @@
+/*
+ * GridView (VS-17): tokens only (var(--ds-*), --viz-*). Cells reuse `.viz-cell` (§6.1 states from viz.css); water
+ * cells are empty (canvas fill, hairline, muted value), land cells are filled (card fill, strong border).
+ */
+.viz-grid {
+  position: relative;
+  margin: 0 auto;
+}
+.viz-grid-cell {
+  line-height: 1;
+}
+.viz-grid-cell[data-water='true'][data-state='default'] {
+  background: var(--ds-canvas);
+  border-color: var(--ds-border);
+  color: var(--ds-text-muted);
+  font-weight: 400;
+}
+.viz-grid-small .viz-grid-cell {
+  font-size: 13px;
+}
+/* island number: small chip in the top-left corner */
+.viz-grid-label {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font: 500 10px/1 var(--viz-sans);
+  color: var(--ds-text);
+}
+/* ring index (BFS distance): small, bottom-right */
+.viz-grid-ring {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  font: 400 10px/1 var(--viz-mono);
+  color: var(--ds-text);
+}
+/* on the accent fill the full-strength on-accent colour keeps AA */
+.viz-grid-cell[data-state='active'] .viz-grid-label,
+.viz-grid-cell[data-state='active'] .viz-grid-ring {
+  color: var(--viz-on-accent);
+}
+.viz-grid-small .viz-grid-label,
+.viz-grid-small .viz-grid-ring {
+  font-size: 9px;
+  top: auto;
+}
+.viz-grid-small .viz-grid-label {
+  top: 1px;
+  left: 2px;
+}
+.viz-grid-small .viz-grid-ring {
+  right: 2px;
+  bottom: 1px;
+}
+/* row / column indices */
+.viz-grid-ix {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 400 11px/18px var(--viz-sans);
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+.viz-grid-ix[data-tagged='true'] {
+  color: var(--ds-accent-text);
+  font-weight: 500;
+}
+/* path overlay and links, above the cells */
+.viz-grid-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.viz-grid-svg path {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.viz-grid-linkl {
+  z-index: 3;
+  font-size: 11px;
+}
+/* pointer tags sit above their column; the caret is moved back over it when the chip is clamped to the grid */
+.viz-grid-tag {
+  z-index: 3;
+}
+.viz-grid-tag::after {
+  left: calc(50% + var(--viz-caret, 0px));
+}
+/* values and corner labels stay readable above the path overlay (cells make no stacking context) */
+.viz-grid-cell .viz-v,
+.viz-grid-label,
+.viz-grid-ring {
+  position: relative;
+  z-index: 3;
+}
+.viz-grid-label,
+.viz-grid-ring {
+  position: absolute;
+}

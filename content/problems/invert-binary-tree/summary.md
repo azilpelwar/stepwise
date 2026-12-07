@@ -1,0 +1,1 @@
+You get the `root` of a binary tree: every node holds a value and has at most two children, a left one and a right one. Turn the tree into its mirror image by swapping the left and right child of every node, and return the root. The values stay where their nodes are; only which side each child hangs on changes. An empty tree (`root` is null) stays empty.

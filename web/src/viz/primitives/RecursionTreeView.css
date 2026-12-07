@@ -1,0 +1,136 @@
+/*
+ * RecursionTreeView (VS-20): tokens only (var(--ds-*), --viz-*). Node states follow §6.1 like the array cells, on
+ * circles; memo stubs are small dashed pills.
+ */
+.viz-rt-box {
+  width: 100%;
+  max-width: 100%;
+  display: grid;
+  justify-items: center;
+}
+.viz-rt-fit {
+  position: relative;
+}
+.viz-rt {
+  position: relative;
+  transform-origin: 0 0;
+}
+.viz-rt-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.viz-rt-svg path {
+  fill: none;
+  stroke: var(--ds-border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.viz-rt-svg path[data-hot='true'] {
+  stroke: var(--ds-accent);
+}
+.viz-rt-svg path.viz-rt-hull {
+  fill: none;
+  stroke: var(--ds-border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+.viz-rt-glabel {
+  font: 500 10px var(--viz-sans);
+  fill: var(--ds-text-muted);
+}
+.viz-rt-node {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text);
+  display: grid;
+  place-items: center;
+  font: 500 13px/1 var(--viz-mono);
+  transition:
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-rt-node[data-state='active'] {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: var(--viz-on-accent);
+  box-shadow: 0 0 0 2px var(--ds-accent-soft);
+}
+.viz-rt-node[data-state='compare'] {
+  box-shadow: inset 0 0 0 2px var(--ds-accent);
+  border-color: var(--ds-accent);
+}
+.viz-rt-node[data-state='range'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent-border);
+}
+.viz-rt-node[data-state='done'] {
+  background: var(--viz-slate15);
+  color: var(--ds-text-muted);
+  border-color: var(--ds-border);
+}
+.viz-rt-node[data-state='found'] {
+  background: var(--ds-success-soft);
+  border-color: var(--ds-success);
+  box-shadow: 0 0 0 1px var(--ds-success);
+}
+.viz-rt-node[data-state='rejected'] {
+  border: 2px dashed var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+.viz-rt-node[data-state='ghost'] {
+  border: 1.5px dashed var(--ds-text-muted);
+  background: transparent;
+}
+.viz-rt-node[data-state='new'] {
+  background: var(--ds-accent-soft);
+  border-color: var(--ds-accent);
+}
+/* memo stub: a small dashed pill, the call ends here */
+.viz-rt-node[data-memo='true'] {
+  border-radius: 999px;
+  border-style: dashed;
+}
+.viz-rt-memo {
+  font: 500 8.5px/1 var(--viz-sans);
+}
+.viz-rt-val {
+  position: absolute;
+  right: -7px;
+  bottom: -6px;
+  min-width: 14px;
+  padding: 0 2px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text);
+  font: 500 9.5px/13px var(--viz-mono);
+  text-align: center;
+}
+.viz-rt-node[data-memo='true'] .viz-rt-val {
+  right: -9px;
+  bottom: -9px;
+}
+.viz-rt-node .viz-check {
+  top: -8px;
+  right: -8px;
+}
+/*
+ * The tree is scaled to fit at every width (VS-55). Only on a screen narrower than 375px, where even the smallest
+ * scale is too wide for the largest tree, may the box scroll as a last resort.
+ */
+@media (max-width: 374.98px) {
+  .viz-rt-box {
+    overflow-x: auto;
+  }
+}

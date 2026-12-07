@@ -1,0 +1,1 @@
+There are `numCourses` courses, numbered 0 to `numCourses` − 1. Each pair `[a, b]` in `prerequisites` says that course b must be finished before course a can start. Return true if there is some order in which every course can be taken, each one after all the courses it needs, and false if no such order exists. A course that appears in no pair can be taken at any time.

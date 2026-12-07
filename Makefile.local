@@ -1,0 +1,35 @@
+# Project-specific settings and targets (included by the harness Makefile).
+
+# The API's routes live under /api and nginx keeps that prefix (D-012), so /api/health does not exist.
+# nginx exposes the root /health instead; `make fresh-clone` checks the UI's proxy there.
+export WEB_HEALTH_PATH ?= /health
+
+# Verifier (EN-23, D-015): every content/problems/*/tests.json case against every snippet in Python 3.12, Node 22
+# and TypeScript 5 (tsc --strict). Uses the verifier Docker image when it builds; otherwise (or with VERIFY_LOCAL=1)
+# runs the same runners on the host via verifier/run-local.sh.
+VERIFY_IMAGE ?= stepwise-verifier
+.PHONY: verify
+verify:        ## run every tests.json against every snippet in py/js/ts (VERIFY_LOCAL=1: no Docker)
+	@if [ "$(VERIFY_LOCAL)" = "1" ] || ! command -v docker >/dev/null 2>&1; then \
+	  ./verifier/run-local.sh content; \
+	elif docker build -q -t $(VERIFY_IMAGE) verifier >/dev/null; then \
+	  docker run --rm -v "$(CURDIR)/content:/work/content:ro" $(VERIFY_IMAGE) /work/content; \
+	else \
+	  echo "verify: the verifier image did not build (see above); running locally instead"; \
+	  ./verifier/run-local.sh content; \
+	fi
+
+# EN-27 visual regression and the AC-9 prototype check (web/e2e/visual). They also run inside `make check` (the
+# Playwright `visual` project runs after the functional e2e), so /release covers them; this target runs only them.
+# `make visual UPDATE=1` rewrites the baselines in web/e2e/__screenshots__/<platform>/ (review the PNG diff).
+# Baselines are committed for Linux only, so outside Linux `make check` skips the `visual` project
+# (web/playwright.config.ts); this target sets VISUAL=1 to run it anyway (first run there: UPDATE=1).
+.PHONY: visual perf
+visual: db     ## EN-27 baselines (13 problems, light + dark) + AC-9 prototype diff, without the functional e2e
+	VISUAL=1 npm --prefix web run -s $(if $(UPDATE),visual:update,visual)
+
+# NFR-1 timings (D-029): production build + emulated mid-range phone (CPU x4, 150 ms / 1.6 Mbps / 750 kbps), medians
+# of 5 cold loads and rAF sampling at every maximum input; ~7 min, needs an idle machine, so not in `make check`.
+# Numbers go to .harness/perf/nfr1.json. The code-split check (web/e2e/build-chunks.spec.ts) is in `make check`.
+perf: db       ## NFR-1 catalogue-interactive / first-frame / 60 fps measurements (PERF=1 Playwright project)
+	npm --prefix web run -s perf

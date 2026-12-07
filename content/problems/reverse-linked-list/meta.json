@@ -1,0 +1,93 @@
+{
+  "lcNumber": 206,
+  "title": "Reverse Linked List",
+  "difficulty": "easy",
+  "pattern": "stack-linked-list",
+  "sortOrder": 2,
+  "hint": "To flip one arrow without losing the rest of the list, what must you hold on to first?",
+  "watchOut": "If you flip an arrow before saving the next node, the rest of the list is lost.",
+  "io": {
+    "inputs": [
+      { "name": "head", "type": "list", "description": "The first node of a singly linked list, or null when the list is empty." }
+    ],
+    "output": { "type": "list", "description": "The first node of the same nodes linked in reverse order." }
+  },
+  "constraints": [
+    "0 ≤ number of nodes ≤ 5000",
+    "−5000 ≤ each node value ≤ 5000"
+  ],
+  "approaches": [
+    {
+      "key": "iterative",
+      "name": "Iterative",
+      "isDefault": true,
+      "insight": "Walk the list once with three pointers. Save next, point curr back at prev, then step both forward. Each arrow flips exactly once.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "timeWhy": "One pass; each node's arrow is flipped once.",
+      "spaceWhy": "Only three pointers, whatever the list length."
+    },
+    {
+      "key": "recursive",
+      "name": "Recursive",
+      "isDefault": false,
+      "insight": "Reverse the rest of the list first, then hang the current node behind it. The calls dive to the tail and flip arrows on the way back.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "timeWhy": "One call per node, each doing constant work.",
+      "spaceWhy": "The call stack holds one frame per node at its deepest."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "head": [1, 2, 3, 4] },
+      "expected": [4, 3, 2, 1],
+      "scenario": {
+        "icon": "history",
+        "title": "Replay edits newest first",
+        "story": "An editor's history: Typed, Bolded, Moved, Deleted. Undo shows them in reverse.",
+        "names": { "head": ["Typed", "Bolded", "Moved", "Deleted"] },
+        "mapping": [["head", "edits, oldest first"], ["answer", "the undo order, newest first"]],
+        "narration": {
+          "goal": "Relink the edits so the history runs from Deleted back to Typed.",
+          "answer": "Undo starts at Deleted: return the list 4 → 3 → 2 → 1.",
+          "watchOut": "Hand undo the new first edit, Deleted. Typed is now the last node."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "head": [7, 3] },
+      "expected": [3, 7],
+      "scenario": {
+        "icon": "route",
+        "title": "Drive the route back",
+        "story": "A two-stop route from Home to Office, reversed for the drive back.",
+        "names": { "head": ["Home", "Office"] },
+        "mapping": [["head", "stops on the way out"], ["answer", "stops on the way back"]],
+        "narration": {
+          "goal": "Turn the route around so it starts at Office and ends at Home.",
+          "answer": "The drive back starts at Office: return the list 3 → 7.",
+          "watchOut": "The way back starts at Office, the old last stop. Home is now the end."
+        }
+      }
+    },
+    {
+      "label": "Edge: empty",
+      "input": { "head": [] },
+      "expected": [],
+      "scenario": {
+        "icon": "inbox",
+        "title": "An empty queue",
+        "story": "Nothing queued, nothing to reverse.",
+        "mapping": [["head", "queued jobs (none)"], ["answer", "the queue reversed (still none)"]],
+        "narration": {
+          "goal": "Reverse a queue that holds no jobs at all.",
+          "answer": "There is nothing to relink: return null, the empty list.",
+          "watchOut": "An empty queue has no last job, so the new head is null too."
+        }
+      }
+    }
+  ]
+}

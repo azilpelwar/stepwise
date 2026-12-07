@@ -1,0 +1,36 @@
+{
+  "finished_at": "2026-12-07T14:22:34.938Z",
+  "requests": 15150,
+  "rps": 289.3893078763497,
+  "p95_ms": 383.10157645,
+  "p99_ms": 429.82017392,
+  "max_ms": 497.705729,
+  "error_rate": 0,
+  "checks": {
+    "passes": 39578,
+    "fails": 0
+  },
+  "integrity_checks": {
+    "passes": 13826,
+    "fails": 0
+  },
+  "scenarios": {
+    "browse": {
+      "p95_ms": 374.455366,
+      "p99_ms": 438.2516976000005,
+      "max_ms": 497.705729
+    },
+    "throughput": {
+      "p95_ms": 378.037513,
+      "p99_ms": 425.24931366000004,
+      "max_ms": 477.934267
+    },
+    "contention": {
+      "p95_ms": 404.26143725,
+      "p99_ms": 443.8836262300001,
+      "max_ms": 479.449124
+    }
+  },
+  "failed_thresholds": [],
+  "pass": true
+}
