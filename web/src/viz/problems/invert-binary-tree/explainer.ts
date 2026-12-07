@@ -7,12 +7,26 @@
 import type { TreePointer } from '../../engine/schemas/tree';
 import type { VisualState } from '../../engine/types';
 import type { ProblemExplainer, ProblemExplainerFrame } from '../types';
-import { asInvert, buildTree, byLevel, cloneTree, height, label, levelOrder, mirrored, plural, subtree, treePanel, type Tree } from './model';
+import {
+  asInvert,
+  buildTree,
+  byLevel,
+  cloneTree,
+  height,
+  label,
+  levelOrder,
+  mirrored,
+  plural,
+  subtree,
+  treePanel,
+  type Tree,
+} from './model';
 
 const WATCH_OUT = "Every level flips, not just the root's children.";
 
 /** "[5, 8, 3, 9, 7, 4, 1]" with null for gaps. */
-const show = (values: ReadonlyArray<number | null>): string => `[${values.map((v) => (v === null ? 'null' : String(v))).join(', ')}]`;
+const show = (values: ReadonlyArray<number | null>): string =>
+  `[${values.map((v) => (v === null ? 'null' : String(v))).join(', ')}]`;
 
 export const explainInvert: ProblemExplainer = ({ input, scenario, watchOut }) => {
   const { root: values } = asInvert(input);
@@ -53,7 +67,9 @@ export const explainInvert: ProblemExplainer = ({ input, scenario, watchOut }) =
                 .map((k, i) => `${lbl(tree, k)} on the ${i === 0 ? 'left' : 'right'}`)
                 .join(' and ')}.`,
       panels: {
-        tree: treePanel(tree, values, names, (id) => (kids.includes(id) ? 'compare' : 'default'), { pointers: rootTag(tree) }),
+        tree: treePanel(tree, values, names, (id) => (kids.includes(id) ? 'compare' : 'default'), {
+          pointers: rootTag(tree),
+        }),
       },
       goal: '',
     },
@@ -61,7 +77,9 @@ export const explainInvert: ProblemExplainer = ({ input, scenario, watchOut }) =
       chapter: 'goal',
       narration:
         scenario?.narration.goal ??
-        (n === 0 ? 'Mirror the tree. With no nodes, there is nothing to flip.' : 'Make the tree its mirror image: at every node, left and right trade places.'),
+        (n === 0
+          ? 'Mirror the tree. With no nodes, there is nothing to flip.'
+          : 'Make the tree its mirror image: at every node, left and right trade places.'),
       panels: {
         tree: treePanel(tree, values, names, all('compare'), {
           pointers: rootTag(tree),
@@ -84,7 +102,9 @@ export const explainInvert: ProblemExplainer = ({ input, scenario, watchOut }) =
     },
     {
       chapter: 'answer',
-      narration: scenario?.narration.answer ?? (n === 0 ? 'Return null, the empty tree.' : `Return the same root. Level by level it reads ${show(output)}.`),
+      narration:
+        scenario?.narration.answer ??
+        (n === 0 ? 'Return null, the empty tree.' : `Return the same root. Level by level it reads ${show(output)}.`),
       panels: { tree: treePanel(mirror, values, names, all('found'), { pointers: rootTag(mirror) }) },
       output,
       goal: '',
@@ -109,9 +129,15 @@ export const explainInvert: ProblemExplainer = ({ input, scenario, watchOut }) =
       chapter: 'watch-out',
       narration: scenario?.narration.watchOut ?? WATCH_OUT,
       panels: {
-        tree: treePanel(shallow, values, names, (id) => (wrong.has(id) ? 'rejected' : id === shallow.root ? 'found' : 'default'), {
-          pointers: rootTag(shallow),
-        }),
+        tree: treePanel(
+          shallow,
+          values,
+          names,
+          (id) => (wrong.has(id) ? 'rejected' : id === shallow.root ? 'found' : 'default'),
+          {
+            pointers: rootTag(shallow),
+          },
+        ),
       },
       output,
       goal: wrong.size > 0 ? 'only the top level flipped' : '',

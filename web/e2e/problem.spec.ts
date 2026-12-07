@@ -20,7 +20,9 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
 }
 
 async function noHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
@@ -44,7 +46,9 @@ async function openStage2(page: Page, query = 'view=solution') {
 }
 
 test.describe('Problem: Flow A (FR-7..FR-35)', () => {
-  test('catalogue → Stage 1 autoplays once → hint → reveal → play, step, switch approach and language → viewed', async ({ page }) => {
+  test('catalogue → Stage 1 autoplays once → hint → reveal → play, step, switch approach and language → viewed', async ({
+    page,
+  }) => {
     await setTheme(page, 'light');
     await page.goto('/');
     await page.getByRole('link', { name: /^#1\s*Two Sum/ }).click();
@@ -59,7 +63,9 @@ test.describe('Problem: Flow A (FR-7..FR-35)', () => {
     await expect(page.getByRole('button', { name: /Solution/ })).toBeDisabled();
     expect(await page.evaluate(() => localStorage.getItem('stepwise.lastOpened'))).toMatch(/two-sum/);
     // Problems stays the active nav item on /p/.
-    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Problems' })).toHaveClass(/bg-ds-accent-soft/);
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Problems' })).toHaveClass(
+      /bg-ds-accent-soft/,
+    );
 
     // FR-16: the explainer plays once after 400 ms, then the slug is remembered.
     await expect(play(page)).toHaveText(/Pause/, { timeout: 2000 });
@@ -148,7 +154,8 @@ test.describe('Problem: Stage 1 and Stage 2 views', () => {
     await expect(page.getByRole('list', { name: 'Input and output' }).locator('li')).toHaveCount(3);
     await expect(page.getByTestId('example-1')).toContainText('nums = [3, 8, 11, 5], target = 13 → [1, 3]');
     await expect(page.getByText('Real world')).toBeVisible();
-    for (const label of ['Input', 'Goal', 'Answer', 'Watch out']) await expect(page.getByRole('button', { name: `Jump to ${label}` })).toBeVisible();
+    for (const label of ['Input', 'Goal', 'Answer', 'Watch out'])
+      await expect(page.getByRole('button', { name: `Jump to ${label}` })).toBeVisible();
     // FR-9: hovering an IO row highlights the badge.
     await page.locator('[data-io-row="target"]').hover();
     await expect(page.getByTestId('target-badge')).toHaveAttribute('data-emphasized', 'true');
@@ -172,7 +179,9 @@ test.describe('Problem: Stage 1 and Stage 2 views', () => {
     await page.screenshot({ path: `${SHOTS}/problem-stage1-dark.png`, fullPage: true });
   });
 
-  test('Stage 1 at 390/375: one column, sticky lock buttons, no horizontal scroll; axe; screenshot', async ({ page }) => {
+  test('Stage 1 at 390/375: one column, sticky lock buttons, no horizontal scroll; axe; screenshot', async ({
+    page,
+  }) => {
     await setTheme(page, 'light');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/p/two-sum');
@@ -193,7 +202,13 @@ test.describe('Problem: Stage 1 and Stage 2 views', () => {
   test('S-2 / S-3 layouts: Stage 1 40/60 and Stage 2 60/40 from 900px; one column below 900px', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('stepwise.explainerPlayed', '["two-sum"]'));
     const cols = (sel: string) =>
-      page.evaluate((s) => [...document.querySelectorAll(`${s} > .sw-col`)].map((c) => c.getBoundingClientRect()).map((r) => ({ x: r.x, w: r.width })), sel);
+      page.evaluate(
+        (s) =>
+          [...document.querySelectorAll(`${s} > .sw-col`)]
+            .map((c) => c.getBoundingClientRect())
+            .map((r) => ({ x: r.x, w: r.width })),
+        sel,
+      );
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/p/two-sum');
     await expect(page.getByTestId('problem-card')).toBeVisible();
@@ -238,7 +253,9 @@ test.describe('Problem: Stage 1 and Stage 2 views', () => {
     await page.screenshot({ path: `${SHOTS}/problem-stage2-hash-found-dark.png`, fullPage: true });
   });
 
-  test('the success link is drawn only on the found frame and never over the need row or the result card', async ({ page }) => {
+  test('the success link is drawn only on the found frame and never over the need row or the result card', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 900 });
@@ -268,7 +285,9 @@ test.describe('Problem: Stage 1 and Stage 2 views', () => {
     }
   });
 
-  test('Stage 2 at 390/375: fixed player, compact code, collapsed panels, no horizontal scroll; axe; screenshot', async ({ page }) => {
+  test('Stage 2 at 390/375: fixed player, compact code, collapsed panels, no horizontal scroll; axe; screenshot', async ({
+    page,
+  }) => {
     await setTheme(page, 'light');
     await page.setViewportSize({ width: 390, height: 844 });
     await openStage2(page);
@@ -303,7 +322,9 @@ test.describe('Problem: Stage 1 and Stage 2 views', () => {
 test.describe('Problem: Flow B, custom input (FR-40, FR-41, EC-8, EC-9, EC-23)', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('invalid input shows field errors and does not run; valid input restarts without a scenario', async ({ page }) => {
+  test('invalid input shows field errors and does not run; valid input restarts without a scenario', async ({
+    page,
+  }) => {
     await openStage2(page);
     const panel = page.getByTestId('input-panel');
     await panel.getByRole('button', { name: 'Custom' }).click();

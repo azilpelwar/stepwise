@@ -25,8 +25,6 @@ export function IconWell({
   children: ReactNode;
 }) {
   return (
-    <div className={`flex shrink-0 items-center justify-center border ${tones[tone]} ${sizes[size]}`}>
-      {children}
-    </div>
+    <div className={`flex shrink-0 items-center justify-center border ${tones[tone]} ${sizes[size]}`}>{children}</div>
   );
 }

@@ -41,7 +41,10 @@ const stock: ProblemModule = {
     const trade = bestTrade(prices);
     if (typeof result !== 'number' || !trade || trade.profit !== result) return ['no trade makes money'];
     const named = pricesNames(names, prices);
-    return [`buy ${dayLabel(named, trade.buy)} at ${prices[trade.buy]}`, `sell ${dayLabel(named, trade.sell)} at ${prices[trade.sell]}`];
+    return [
+      `buy ${dayLabel(named, trade.buy)} at ${prices[trade.buy]}`,
+      `sell ${dayLabel(named, trade.sell)} at ${prices[trade.sell]}`,
+    ];
   },
 };
 

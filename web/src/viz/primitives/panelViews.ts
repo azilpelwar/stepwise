@@ -17,6 +17,8 @@ import { StringView } from './StringView';
 import { TimelineView } from './TimelineView';
 import { TreeView } from './TreeView';
 import { QueueView } from './QueueView';
+import { GridView } from './GridView';
+import { GraphView } from './GraphView';
 
 /** Props every panel view receives from `VizStage`; `options` are the slot's per-kind extras (e.g. `tall`). */
 export type PanelViewProps = { state: PanelState; panelId: string } & Record<string, unknown>;
@@ -45,3 +47,5 @@ registerPanelView('rtree', RecursionTreeView);
 registerPanelView('tree', TreeView);
 registerPanelView('queue', QueueView);
 registerPanelView('timeline', TimelineView);
+registerPanelView('grid', GridView);
+registerPanelView('graph', GraphView);

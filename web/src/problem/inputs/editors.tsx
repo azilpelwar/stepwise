@@ -31,9 +31,18 @@ function Shell({ id, name, error, hint, children }: Base & { children: ReactNode
   );
 }
 
-const describedBy = (b: Base) => [b.hint ? `${b.id}-hint` : '', b.error ? `${b.id}-error` : ''].filter(Boolean).join(' ') || undefined;
+const describedBy = (b: Base) =>
+  [b.hint ? `${b.id}-hint` : '', b.error ? `${b.id}-error` : ''].filter(Boolean).join(' ') || undefined;
 
-function TextInput(b: Base & { value: string; onChange: (v: string) => void; inputMode?: 'numeric' | 'text'; placeholder?: string; maxLength?: number }) {
+function TextInput(
+  b: Base & {
+    value: string;
+    onChange: (v: string) => void;
+    inputMode?: 'numeric' | 'text';
+    placeholder?: string;
+    maxLength?: number;
+  },
+) {
   return (
     <input
       id={b.id}
@@ -107,7 +116,8 @@ export function TreeEditor(b: Base & { value: string; onChange: (v: string) => v
   const levels: Array<Array<number | null>> = [];
   if (parsed.ok && Array.isArray(parsed.value)) {
     const vals = parsed.value as Array<number | null>;
-    for (let start = 0, size = 1; start < vals.length; start += size, size *= 2) levels.push(vals.slice(start, start + size));
+    for (let start = 0, size = 1; start < vals.length; start += size, size *= 2)
+      levels.push(vals.slice(start, start + size));
   }
   return (
     <Shell {...b}>
@@ -132,7 +142,8 @@ export function TreeEditor(b: Base & { value: string; onChange: (v: string) => v
 export function PairsEditor(
   b: Base & { rows: Array<[string, string]>; onChange: (rows: Array<[string, string]>) => void; maxRows?: number },
 ) {
-  const set = (r: number, c: 0 | 1, v: string) => b.onChange(b.rows.map((row, k) => (k === r ? ((c === 0 ? [v, row[1]] : [row[0], v]) as [string, string]) : row)));
+  const set = (r: number, c: 0 | 1, v: string) =>
+    b.onChange(b.rows.map((row, k) => (k === r ? ((c === 0 ? [v, row[1]] : [row[0], v]) as [string, string]) : row)));
   return (
     <fieldset className="sw-field" aria-describedby={describedBy(b)} aria-invalid={b.error ? true : undefined}>
       <legend className="sw-field-l">
@@ -142,10 +153,29 @@ export function PairsEditor(
       {b.rows.map((row, r) => (
         <div key={r} className="sw-pairrow">
           <label className="sr-only" htmlFor={`${b.id}-${r}-0`}>{`${b.name} row ${r + 1}, first`}</label>
-          <input id={`${b.id}-${r}-0`} className="sw-input" inputMode="numeric" value={row[0]} maxLength={6} onChange={(e) => set(r, 0, e.target.value)} />
+          <input
+            id={`${b.id}-${r}-0`}
+            className="sw-input"
+            inputMode="numeric"
+            value={row[0]}
+            maxLength={6}
+            onChange={(e) => set(r, 0, e.target.value)}
+          />
           <label className="sr-only" htmlFor={`${b.id}-${r}-1`}>{`${b.name} row ${r + 1}, second`}</label>
-          <input id={`${b.id}-${r}-1`} className="sw-input" inputMode="numeric" value={row[1]} maxLength={6} onChange={(e) => set(r, 1, e.target.value)} />
-          <button type="button" className="sw-btn sw-sm sw-ghost" aria-label={`Remove row ${r + 1}`} onClick={() => b.onChange(b.rows.filter((_, k) => k !== r))}>
+          <input
+            id={`${b.id}-${r}-1`}
+            className="sw-input"
+            inputMode="numeric"
+            value={row[1]}
+            maxLength={6}
+            onChange={(e) => set(r, 1, e.target.value)}
+          />
+          <button
+            type="button"
+            className="sw-btn sw-sm sw-ghost"
+            aria-label={`Remove row ${r + 1}`}
+            onClick={() => b.onChange(b.rows.filter((_, k) => k !== r))}
+          >
             Remove
           </button>
         </div>
@@ -175,7 +205,12 @@ export function PairsEditor(
 }
 
 export function GridEditor(
-  b: Base & { cells: Array<Array<0 | 1>>; onChange: (cells: Array<Array<0 | 1>>) => void; maxRows?: number; maxCols?: number },
+  b: Base & {
+    cells: Array<Array<0 | 1>>;
+    onChange: (cells: Array<Array<0 | 1>>) => void;
+    maxRows?: number;
+    maxCols?: number;
+  },
 ) {
   const rows = b.cells.length;
   const cols = b.cells[0]?.length ?? 0;
@@ -183,7 +218,8 @@ export function GridEditor(
   const maxC = b.maxCols ?? 8;
   const resize = (r: number, c: number) =>
     b.onChange(Array.from({ length: r }, (_, i) => Array.from({ length: c }, (_, j) => b.cells[i]?.[j] ?? 0)));
-  const toggle = (i: number, j: number) => b.onChange(b.cells.map((row, r) => (r === i ? row.map((v, c) => (c === j ? (v ? 0 : 1) : v)) : row)));
+  const toggle = (i: number, j: number) =>
+    b.onChange(b.cells.map((row, r) => (r === i ? row.map((v, c) => (c === j ? (v ? 0 : 1) : v)) : row)));
   return (
     <fieldset className="sw-field" aria-describedby={describedBy(b)} aria-invalid={b.error ? true : undefined}>
       <legend className="sw-field-l">
@@ -191,17 +227,41 @@ export function GridEditor(
       </legend>
       <div className="sw-steppers">
         <span>Rows {rows}</span>
-        <button type="button" className="sw-btn sw-sm" aria-label="Remove a row" disabled={rows <= 1} onClick={() => resize(rows - 1, cols)}>
+        <button
+          type="button"
+          className="sw-btn sw-sm"
+          aria-label="Remove a row"
+          disabled={rows <= 1}
+          onClick={() => resize(rows - 1, cols)}
+        >
           −
         </button>
-        <button type="button" className="sw-btn sw-sm" aria-label="Add a row" disabled={rows >= maxR} onClick={() => resize(rows + 1, cols)}>
+        <button
+          type="button"
+          className="sw-btn sw-sm"
+          aria-label="Add a row"
+          disabled={rows >= maxR}
+          onClick={() => resize(rows + 1, cols)}
+        >
           +
         </button>
         <span>Columns {cols}</span>
-        <button type="button" className="sw-btn sw-sm" aria-label="Remove a column" disabled={cols <= 1} onClick={() => resize(rows, cols - 1)}>
+        <button
+          type="button"
+          className="sw-btn sw-sm"
+          aria-label="Remove a column"
+          disabled={cols <= 1}
+          onClick={() => resize(rows, cols - 1)}
+        >
           −
         </button>
-        <button type="button" className="sw-btn sw-sm" aria-label="Add a column" disabled={cols >= maxC} onClick={() => resize(rows, cols + 1)}>
+        <button
+          type="button"
+          className="sw-btn sw-sm"
+          aria-label="Add a column"
+          disabled={cols >= maxC}
+          onClick={() => resize(rows, cols + 1)}
+        >
           +
         </button>
       </div>

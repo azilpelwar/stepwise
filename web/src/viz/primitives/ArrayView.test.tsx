@@ -47,7 +47,12 @@ describe('ArrayView cells (VS-10, FR-13)', () => {
   });
 
   it('without names the box is 140px high and the index label is the link anchor', () => {
-    const plain = base({ cells: [{ value: 1, state: 'default' }, { value: 2, state: 'default' }] });
+    const plain = base({
+      cells: [
+        { value: 1, state: 'default' },
+        { value: 2, state: 'default' },
+      ],
+    });
     const { container } = renderInMotion(<ArrayView state={plain} />);
     expect(container.querySelector<HTMLElement>('.viz-arr')?.style.height).toBe('140px');
     expect(container.querySelector('.viz-ix')).toHaveAttribute('data-viz-anchor');
@@ -62,7 +67,9 @@ describe('noPointerRow (static legends)', () => {
   });
 
   it('is ignored when the state has pointers', () => {
-    const { container } = renderInMotion(<ArrayView state={base({ pointers: [{ name: 'i', index: 0, primary: true }] })} noPointerRow />);
+    const { container } = renderInMotion(
+      <ArrayView state={base({ pointers: [{ name: 'i', index: 0, primary: true }] })} noPointerRow />,
+    );
     expect(cells(container)[0]?.style.top).toBe('62px');
   });
 });
@@ -87,7 +94,12 @@ describe('element states with non-colour cues (§6.1, VS-1)', () => {
 
 describe('pointer tags (VS-3, EN-11)', () => {
   it('shows the variable name; the primary pointer is marked', () => {
-    const s = base({ pointers: [{ name: 'i', index: 1, primary: true }, { name: 'j', index: 3 }] });
+    const s = base({
+      pointers: [
+        { name: 'i', index: 1, primary: true },
+        { name: 'j', index: 3 },
+      ],
+    });
     const { container } = renderInMotion(<ArrayView state={s} />);
     const tags = [...container.querySelectorAll<HTMLElement>('.viz-ptr')];
     expect(tags.map((t) => t.textContent)).toEqual(['i', 'j']);
@@ -97,7 +109,13 @@ describe('pointer tags (VS-3, EN-11)', () => {
   });
 
   it('stacks two pointers on one element', () => {
-    const s = base({ pointers: [{ name: 'lo', index: 2, primary: true }, { name: 'mid', index: 2 }, { name: 'hi', index: 3 }] });
+    const s = base({
+      pointers: [
+        { name: 'lo', index: 2, primary: true },
+        { name: 'mid', index: 2 },
+        { name: 'hi', index: 3 },
+      ],
+    });
     const { container } = renderInMotion(<ArrayView state={s} />);
     const tags = [...container.querySelectorAll<HTMLElement>('.viz-ptr')];
     expect(tags.map((t) => t.dataset.level)).toEqual(['0', '1', '0']);
@@ -108,7 +126,12 @@ describe('pointer tags (VS-3, EN-11)', () => {
   });
 
   it('renders −1 as "before start" and length as "past end"', () => {
-    const s = base({ pointers: [{ name: 'lo', index: -1 }, { name: 'hi', index: 4 }] });
+    const s = base({
+      pointers: [
+        { name: 'lo', index: -1 },
+        { name: 'hi', index: 4 },
+      ],
+    });
     const { container } = renderInMotion(<ArrayView state={s} />);
     const slots = [...container.querySelectorAll<HTMLElement>('.viz-slot')];
     expect(slots.map((e) => e.textContent)).toEqual(['before start', 'past end']);
@@ -138,7 +161,10 @@ describe('range bands, arcs and folds', () => {
 
   it('puts a range label in its own lane: below the pointer tags (caret included), above the band (P05 "sorted")', () => {
     const s = base({
-      pointers: [{ name: 'lo', index: 0 }, { name: 'mid', index: 2, primary: true }],
+      pointers: [
+        { name: 'lo', index: 0 },
+        { name: 'mid', index: 2, primary: true },
+      ],
       ranges: [{ from: 0, to: 2, state: 'range', label: 'sorted' }],
     });
     const { container } = renderInMotion(<ArrayView state={s} />);
@@ -155,7 +181,14 @@ describe('range bands, arcs and folds', () => {
     const a = renderInMotion(<ArrayView state={base({ pointers: [{ name: 'lo', index: 0 }] })} rangeLabels />);
     const before = top(a.container);
     a.unmount();
-    const b = renderInMotion(<ArrayView state={base({ pointers: [{ name: 'lo', index: 0 }], ranges: [{ from: 0, to: 1, state: 'range', label: 'sorted' }] })} />);
+    const b = renderInMotion(
+      <ArrayView
+        state={base({
+          pointers: [{ name: 'lo', index: 0 }],
+          ranges: [{ from: 0, to: 1, state: 'range', label: 'sorted' }],
+        })}
+      />,
+    );
     expect(top(b.container)).toBe(before);
     b.unmount();
     const c = renderInMotion(<ArrayView state={base({ pointers: [{ name: 'lo', index: 0 }] })} />);
@@ -184,11 +217,16 @@ describe('range bands, arcs and folds', () => {
   });
 
   it('insets arcs by a quarter cell when tall (arcs over pointer tags)', () => {
-    expect(arcPath({ C: 52, slot: 62, offset: 0, cellTop: 92 }, { from: 0, to: 1 }, true)).toBe('M39 90 C39 66,75 66,75 90');
+    expect(arcPath({ C: 52, slot: 62, offset: 0, cellTop: 92 }, { from: 0, to: 1 }, true)).toBe(
+      'M39 90 C39 66,75 66,75 90',
+    );
   });
 
   it('folds a discarded region toward its edge and keeps the other cells', () => {
-    const s = base({ cells: base().cells.map((c, k) => ({ ...c, state: k < 2 ? 'done' : 'default' })), folds: [{ from: 0, to: 1 }] });
+    const s = base({
+      cells: base().cells.map((c, k) => ({ ...c, state: k < 2 ? 'done' : 'default' })),
+      folds: [{ from: 0, to: 1 }],
+    });
     const { container } = renderInMotion(<ArrayView state={s} />);
     const cs = cells(container);
     expect(cs[0]).toHaveAttribute('data-folded', 'start');
@@ -227,7 +265,10 @@ describe('ArrayView motion', () => {
   });
 
   it('has no serious axe violations', async () => {
-    const s = base({ pointers: [{ name: 'i', index: 1, primary: true }], arcs: [{ from: 1, to: 3, label: '8 + 5 = 13', state: 'found' }] });
+    const s = base({
+      pointers: [{ name: 'i', index: 1, primary: true }],
+      arcs: [{ from: 1, to: 3, label: '8 + 5 = 13', state: 'found' }],
+    });
     const { container } = renderInMotion(
       <div role="img" aria-label="nums = [3, 8, 11, 5], i = 1">
         <ArrayView state={s} />

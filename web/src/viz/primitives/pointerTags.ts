@@ -17,7 +17,10 @@ const TAG_GAP = 2;
  * Row of each pointer tag (0 = the row next to the cells). `centerOf` gives the x centre of the cell a pointer marks;
  * without it, tags stack only when they share an index.
  */
-export function stackPointerTags(pointers: ReadonlyArray<{ name: string; index: number }>, centerOf?: (index: number) => number): number[] {
+export function stackPointerTags(
+  pointers: ReadonlyArray<{ name: string; index: number }>,
+  centerOf?: (index: number) => number,
+): number[] {
   const placed: Array<{ lo: number; hi: number; level: number; index: number }> = [];
   return pointers.map((p) => {
     const w = tagWidth(p.name);

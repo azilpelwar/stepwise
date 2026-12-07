@@ -2,7 +2,15 @@
  * ArrayView panel state (SPEC §7.2, VS-10, EN-11). Element ids are cell indices.
  */
 import { z } from 'zod';
-import { arcSchema, cellSchema, panelKind, pointerSchema, rangeSchema, refinePointerBounds, refineSpanBounds } from './base';
+import {
+  arcSchema,
+  cellSchema,
+  panelKind,
+  pointerSchema,
+  rangeSchema,
+  refinePointerBounds,
+  refineSpanBounds,
+} from './base';
 import { registerPanelSchema } from './registry';
 
 /** A discarded region (binary search half, popped scope): drawn compressed toward `edge` and `done` (§6.3 `fold`). */
@@ -24,9 +32,29 @@ export const arrayStateSchema = z
     folds: z.array(foldSchema).optional(),
   })
   .superRefine(refinePointerBounds((s) => s.cells.length))
-  .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.ranges, 'ranges', { ordered: true }))
-  .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.arcs, 'arcs'))
-  .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.folds ?? [], 'folds', { ordered: true }));
+  .superRefine(
+    refineSpanBounds(
+      (s) => s.cells.length,
+      (s) => s.ranges,
+      'ranges',
+      { ordered: true },
+    ),
+  )
+  .superRefine(
+    refineSpanBounds(
+      (s) => s.cells.length,
+      (s) => s.arcs,
+      'arcs',
+    ),
+  )
+  .superRefine(
+    refineSpanBounds(
+      (s) => s.cells.length,
+      (s) => s.folds ?? [],
+      'folds',
+      { ordered: true },
+    ),
+  );
 
 export type ArrayViewState = z.infer<typeof arrayStateSchema>;
 export type ArrayCell = ArrayViewState['cells'][number];

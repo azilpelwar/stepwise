@@ -16,7 +16,12 @@ export const recursiveLayout: ProblemLayout = [
 ];
 
 export const bfsLayout: ProblemLayout = [
-  { panel: 'tree', title: [{ code: 'root' }, ' · ', { code: 'node' }], below: ['result'], options: { levelGutter: true } },
+  {
+    panel: 'tree',
+    title: [{ code: 'root' }, ' · ', { code: 'node' }],
+    below: ['result'],
+    options: { levelGutter: true },
+  },
   {
     columns: [{ panel: 'queue', title: [{ code: 'queue' }, ' · front first'] }, { below: ['counter'] }],
     template: '3fr 2fr',

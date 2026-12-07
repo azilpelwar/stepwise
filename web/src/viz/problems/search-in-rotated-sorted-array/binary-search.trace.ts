@@ -50,7 +50,8 @@ export const traceBinarySearch: Tracer = (input) => {
   const half = (label: string | undefined, equation: string, chip: NeedState['chip']): NeedState =>
     label ? { kind: 'need', label, equation, chip } : { kind: 'need', equation, chip };
   const idle = half('next cell to read', 'mid = ⌊(lo + hi) / 2⌋ =', null);
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: BINARY_SEARCH_COUNTER, value: reads } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: BINARY_SEARCH_COUNTER, value: reads } });
 
   let lo = 0;
   let hi = n - 1;
@@ -87,7 +88,10 @@ export const traceBinarySearch: Tracer = (input) => {
     push({
       step: 'mid',
       narration: `mid = ${mid}, halfway between ${lo} and ${hi}. Read nums[${mid}] = ${m}.`,
-      panels: { nums: nums$(lo, hi, { mid, state: (k) => (k === mid ? 'compare' : undefined) }), half: half('cell read', `nums[${mid}] =`, m) },
+      panels: {
+        nums: nums$(lo, hi, { mid, state: (k) => (k === mid ? 'compare' : undefined) }),
+        half: half('cell read', `nums[${mid}] =`, m),
+      },
       vars: vars(lo, hi, mid),
     });
 

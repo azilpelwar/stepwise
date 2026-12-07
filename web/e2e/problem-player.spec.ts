@@ -68,21 +68,30 @@ test.describe('Player controls (reduced motion)', () => {
     await expect(play(page)).toHaveText(/Play/);
   });
 
-  test('at 375 the complexity table scrolls inside its region; → scrolls it instead of stepping', async ({ page }) => {
+  test('at 375 the complexity table stacks each approach: name, time and space, then the why text below', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/p/two-sum?view=solution');
     await expect(readout(page)).toHaveText(/^Step 1 of/);
     const region = page.getByRole('region', { name: 'Complexity table' });
-    const table = region.locator('table');
-    expect((await table.boundingBox())!.width).toBeGreaterThanOrEqual(560);
-    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    await region.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    await page.keyboard.press('End');
-    await expect(readout(page)).toHaveText(/^Step 1 of/);
-    await expect(play(page)).toHaveText(/Play/);
+    const rows = region.locator('tbody tr');
+    expect(await rows.count()).toBe(2);
+    for (let k = 0; k < 2; k++) {
+      const row = rows.nth(k);
+      const time = (await row.locator('td').nth(1).boundingBox())!;
+      const space = (await row.locator('td').nth(2).boundingBox())!;
+      const why = row.locator('td').nth(3);
+      await expect(why).toBeVisible();
+      await expect(why).not.toBeEmpty();
+      const whyBox = (await why.boundingBox())!;
+      // Time and space share a line; the why text starts below them and is not squeezed into a narrow column.
+      expect(Math.abs(time.y - space.y)).toBeLessThan(4);
+      expect(whyBox.y).toBeGreaterThanOrEqual(time.y + time.height - 1);
+      expect(whyBox.width).toBeGreaterThan(250);
+    }
   });
 
   test('FR-11 with reduced motion: clicking an example card still plays it (transitions instant)', async ({ page }) => {
@@ -156,7 +165,9 @@ test.describe('Player controls (reduced motion)', () => {
 });
 
 test.describe('Player with motion', () => {
-  test('EC-17 + VS-35: reveal while the explainer plays stops it; Stage 2 opens paused at frame 0 within 500 ms', async ({ page }) => {
+  test('EC-17 + VS-35: reveal while the explainer plays stops it; Stage 2 opens paused at frame 0 within 500 ms', async ({
+    page,
+  }) => {
     await page.goto('/p/two-sum');
     await expect(play(page)).toHaveText(/Pause/, { timeout: 2000 });
     const t0 = Date.now();
@@ -169,7 +180,9 @@ test.describe('Player with motion', () => {
     await expect(page.getByTestId('announce')).toHaveText('Solution revealed');
   });
 
-  test('VS-35: measured in the page, the reveal animations end ≤ 500 ms after the click; fade-ins start at 200 ms', async ({ page }) => {
+  test('VS-35: measured in the page, the reveal animations end ≤ 500 ms after the click; fade-ins start at 200 ms', async ({
+    page,
+  }) => {
     await skipAutoplay(page);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/p/two-sum');
@@ -191,9 +204,13 @@ test.describe('Player with motion', () => {
                 requestAnimationFrame(poll);
                 return;
               }
-              const timed = [...seen].filter((a) => a.startTime !== null && Number.isFinite(Number(a.effect?.getComputedTiming().endTime)));
+              const timed = [...seen].filter(
+                (a) => a.startTime !== null && Number.isFinite(Number(a.effect?.getComputedTiming().endTime)),
+              );
               const end = (a: Animation) => Number(a.startTime) + Number(a.effect!.getComputedTiming().endTime);
-              const fades = timed.filter((a) => (a.effect as KeyframeEffect | null)?.target?.matches('[data-reveal="fade"]'));
+              const fades = timed.filter((a) =>
+                (a.effect as KeyframeEffect | null)?.target?.matches('[data-reveal="fade"]'),
+              );
               resolve({
                 total: Math.max(...timed.map(end)) - t0,
                 count: timed.length,
@@ -208,7 +225,14 @@ test.describe('Player with motion', () => {
       });
     });
     await page.getByRole('button', { name: 'Reveal solution' }).click();
-    const r = await page.evaluate(() => (window as unknown as { __reveal: Promise<{ total: number; count: number; fadeStarts: number[]; wall: number }> }).__reveal);
+    const r = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __reveal: Promise<{ total: number; count: number; fadeStarts: number[]; wall: number }>;
+          }
+        ).__reveal,
+    );
     expect(r.count).toBeGreaterThanOrEqual(4);
     expect(Math.round(r.total * 1000) / 1000).toBeLessThanOrEqual(500);
     expect(r.fadeStarts.length).toBeGreaterThanOrEqual(2);
@@ -216,7 +240,9 @@ test.describe('Player with motion', () => {
     await expect(page.getByRole('heading', { name: 'Solution', exact: true })).toBeFocused();
   });
 
-  test('EC-19: Hide solution while playing stops playback; Stage 1 shows the last explainer frame without autoplay', async ({ page }) => {
+  test('EC-19: Hide solution while playing stops playback; Stage 1 shows the last explainer frame without autoplay', async ({
+    page,
+  }) => {
     await skipAutoplay(page);
     await page.goto('/p/two-sum?view=solution');
     await play(page).click();

@@ -114,11 +114,35 @@ const LEGEND: LegendItem[] = [
       arcs: [],
     },
   },
-  { key: 'done', name: 'done', meaning: 'Processed, no longer relevant', cue: 'Grey fill, lighter text', view: one('done') },
+  {
+    key: 'done',
+    name: 'done',
+    meaning: 'Processed, no longer relevant',
+    cue: 'Grey fill, lighter text',
+    view: one('done'),
+  },
   { key: 'found', name: 'found', meaning: 'Part of the answer', cue: 'Check badge', view: one('found') },
-  { key: 'rejected', name: 'rejected', meaning: 'Ruled out or invalid', cue: 'Dashed outline, value struck through', view: one('rejected') },
-  { key: 'ghost', name: 'ghost', meaning: 'Best so far, kept for reference', cue: 'Dashed outline and a "best" label', view: one('ghost') },
-  { key: 'new', name: 'new', meaning: 'Just inserted, for one step', cue: 'Tinted fill with an accent border', view: one('new') },
+  {
+    key: 'rejected',
+    name: 'rejected',
+    meaning: 'Ruled out or invalid',
+    cue: 'Dashed outline, value struck through',
+    view: one('rejected'),
+  },
+  {
+    key: 'ghost',
+    name: 'ghost',
+    meaning: 'Best so far, kept for reference',
+    cue: 'Dashed outline and a "best" label',
+    view: one('ghost'),
+  },
+  {
+    key: 'new',
+    name: 'new',
+    meaning: 'Just inserted, for one step',
+    cue: 'Tinted fill with an accent border',
+    view: one('new'),
+  },
   {
     key: 'pointer',
     name: 'pointer tag',
@@ -174,7 +198,17 @@ function BuildDocItem({ doc }: { doc: BuildDoc }) {
 
 /* ---------- Page ---------- */
 
-function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  description,
+  children,
+}: {
+  id: string;
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
   return (
     <section aria-labelledby={id}>
       <Card>
@@ -203,13 +237,15 @@ export function About() {
             Stepwise teaches 13 classic coding-interview problems through animated visualizations you can play, pause
             and step through. It is for engineers who want to understand why a solution works, not just what it is.
           </p>
-          <p>
-            There is no login and nothing to install. Your progress, bookmarks and settings stay in this browser.
-          </p>
+          <p>There is no login and nothing to install. Your progress, bookmarks and settings stay in this browser.</p>
         </div>
       </Section>
 
-      <Section id="about-how" title="How a problem works" description="Two stages, real-world scenarios and one or more approaches.">
+      <Section
+        id="about-how"
+        title="How a problem works"
+        description="Two stages, real-world scenarios and one or more approaches."
+      >
         <ul className="grid gap-6 md:grid-cols-2">
           {HOW_IT_WORKS.map((item) => (
             <li key={item.title} className="flex gap-4">
@@ -274,7 +310,9 @@ export function About() {
             every decision it made.
           </p>
           <p className="text-sm text-ds-muted">
-            {linked ? 'The documents from that build, in the public repository:' : 'The documents from that build, in the repository:'}
+            {linked
+              ? 'The documents from that build, in the public repository:'
+              : 'The documents from that build, in the repository:'}
           </p>
         </div>
         <ul className="mt-2 max-w-3xl divide-y divide-ds-border border-y border-ds-border">

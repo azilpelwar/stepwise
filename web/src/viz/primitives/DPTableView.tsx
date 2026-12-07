@@ -74,7 +74,9 @@ function Cell({
     top: b.y,
     width: b.w,
     height: b.h,
-    ...(entering && enterIndex !== null ? { '--viz-delay': `calc(${Math.min(enterIndex * 40, 400)}ms * var(--viz-k))` } : null),
+    ...(entering && enterIndex !== null
+      ? { '--viz-delay': `calc(${Math.min(enterIndex * 40, 400)}ms * var(--viz-k))` }
+      : null),
   } as CSSProperties;
   return (
     <div
@@ -86,13 +88,28 @@ function Cell({
       style={style}
       {...elementProps(panelId, `${r},${c}`)}
     >
-      <FillValue key={cell.value === null ? 'empty' : String(cell.value)} value={cell.value} struck={cell.state === 'rejected'} delayed={hasArrowIn} />
+      <FillValue
+        key={cell.value === null ? 'empty' : String(cell.value)}
+        value={cell.value}
+        struck={cell.state === 'rejected'}
+        delayed={hasArrowIn}
+      />
       <StateCue state={cell.state} />
     </div>
   );
 }
 
-function Curves({ g, arrows, paths, layer }: { g: DPGeometry; arrows: DPArrow[]; paths: DPPath[]; layer: 'under' | 'over' }) {
+function Curves({
+  g,
+  arrows,
+  paths,
+  layer,
+}: {
+  g: DPGeometry;
+  arrows: DPArrow[];
+  paths: DPPath[];
+  layer: 'under' | 'over';
+}) {
   const motion = useVizMotion();
   const animate = useMountValue(motion.transitions);
   const cls = animate ? MOTION_CLASS.connect : undefined;
@@ -101,7 +118,13 @@ function Curves({ g, arrows, paths, layer }: { g: DPGeometry; arrows: DPArrow[];
       {paths.map((p, k) =>
         pathCurves(g, p.cells).map((curve, h) => (
           <g key={`p${k}-${h}-${p.cells.join('|')}`} data-path={k} data-state={p.state}>
-            <path d={curve.d} pathLength={1} className={cls} data-dashed={p.state === 'rejected' ? 'true' : undefined} style={{ stroke: STROKE[p.state] }} />
+            <path
+              d={curve.d}
+              pathLength={1}
+              className={cls}
+              data-dashed={p.state === 'rejected' ? 'true' : undefined}
+              style={{ stroke: STROKE[p.state] }}
+            />
             {curve.head ? <path d={curve.head} className="viz-dp-head" style={{ fill: STROKE[p.state] }} /> : null}
           </g>
         )),
@@ -198,7 +221,14 @@ export function DPTableView({ state, panelId, enter = false }: DPTableViewProps)
           {g.mode === 'stairs'
             ? state.rows[0]!.cells.map((_, c) => {
                 const b = cellBox(g, 0, c);
-                return <div key={`riser-${c}`} className="viz-dp-riser" aria-hidden="true" style={{ left: b.x, top: b.y + b.h, width: b.w, height: g.base - b.y - b.h }} />;
+                return (
+                  <div
+                    key={`riser-${c}`}
+                    className="viz-dp-riser"
+                    aria-hidden="true"
+                    style={{ left: b.x, top: b.y + b.h, width: b.w, height: g.base - b.y - b.h }}
+                  />
+                );
               })
             : null}
           {state.colLabels?.map((label, c) => (
@@ -230,7 +260,9 @@ export function DPTableView({ state, panelId, enter = false }: DPTableViewProps)
                 ) : null,
               )
             : null}
-          {g.mode === 'table' && state.paths.length ? <Curves g={g} arrows={[]} paths={state.paths} layer="under" /> : null}
+          {g.mode === 'table' && state.paths.length ? (
+            <Curves g={g} arrows={[]} paths={state.paths} layer="under" />
+          ) : null}
           {state.rows.map((row, r) =>
             row.cells.map((cell, c) => (
               <Cell

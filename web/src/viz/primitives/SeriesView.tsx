@@ -34,11 +34,28 @@ export type SeriesViewProps = {
   enter?: boolean;
 };
 
-function Point({ point, index, g, panelId, enterIndex }: { point: SeriesPoint; index: number; g: SeriesGeometry; panelId?: string; enterIndex: number | null }) {
+function Point({
+  point,
+  index,
+  g,
+  panelId,
+  enterIndex,
+}: {
+  point: SeriesPoint;
+  index: number;
+  g: SeriesGeometry;
+  panelId?: string;
+  enterIndex: number | null;
+}) {
   const motion = useVizMotion();
   const entering = useMountValue(enterIndex !== null && motion.effects);
   return (
-    <div className="viz-sp" style={{ transform: `translate(${seriesX(g, index)}px, ${seriesY(g, point.value)}px)` }} data-index={index} data-point-state={point.state}>
+    <div
+      className="viz-sp"
+      style={{ transform: `translate(${seriesX(g, index)}px, ${seriesY(g, point.value)}px)` }}
+      data-index={index}
+      data-point-state={point.state}
+    >
       <div
         className={`viz-sp-in${entering ? ` ${MOTION_CLASS.enter}` : ''}`}
         style={entering && enterIndex !== null ? (staggerStyle(enterIndex, motion) as CSSProperties) : undefined}
@@ -67,7 +84,17 @@ function Line({ line, g }: { line: SeriesLine; g: SeriesGeometry }) {
   );
 }
 
-function Bracket({ b, g, values, slot }: { b: SeriesBracket; g: SeriesGeometry; values: readonly number[]; slot: number }) {
+function Bracket({
+  b,
+  g,
+  values,
+  slot,
+}: {
+  b: SeriesBracket;
+  g: SeriesGeometry;
+  values: readonly number[];
+  slot: number;
+}) {
   const motion = useVizMotion();
   const appear = useMountValue(motion.transitions);
   const box = bracketBox(g, b, values, slot);
@@ -161,14 +188,24 @@ export function SeriesView({ state, panelId, enter = false }: SeriesViewProps) {
   const slots = bracketSlots(brackets);
   const arrows = state.arrows ?? [];
   const mode = state.mode ?? 'line';
-  const boxStyle: CSSProperties = { width: g.width, height: g.height, ...(scale < 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left' } : null) };
+  const boxStyle: CSSProperties = {
+    width: g.width,
+    height: g.height,
+    ...(scale < 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left' } : null),
+  };
   const t0 = seriesX(g, 0) - g.S / 2 + 4;
   const t1 = seriesX(g, n - 1) + g.S / 2;
 
   return (
     <div className="viz-series-fit" ref={ref}>
       <div style={{ width: g.width * scale, height: g.height * scale, margin: '0 auto' }}>
-        <div className={`viz-series${compact ? ' viz-compact' : ''}`} style={boxStyle} data-panel-kind="series" data-mode={mode} data-scale={scale < 1 ? scale.toFixed(3) : undefined}>
+        <div
+          className={`viz-series${compact ? ' viz-compact' : ''}`}
+          style={boxStyle}
+          data-panel-kind="series"
+          data-mode={mode}
+          data-scale={scale < 1 ? scale.toFixed(3) : undefined}
+        >
           <div className="viz-s-axis" style={{ left: g.padL, width: g.n * g.S, top: g.axisY }} />
           {(state.lines ?? []).map((l) => (
             <Line key={l.id} line={l} g={g} />
@@ -195,7 +232,14 @@ export function SeriesView({ state, panelId, enter = false }: SeriesViewProps) {
             <Bracket key={`${b.state}-${b.from}-${b.to}`} b={b} g={g} values={values} slot={slots[k] ?? 0} />
           ))}
           {state.points.map((p, k) => (
-            <Point key={enter ? `${k}-enter` : k} point={p} index={k} g={g} panelId={panelId} enterIndex={enter ? k : null} />
+            <Point
+              key={enter ? `${k}-enter` : k}
+              point={p}
+              index={k}
+              g={g}
+              panelId={panelId}
+              enterIndex={enter ? k : null}
+            />
           ))}
           {state.points.map((p, k) => (
             <span key={`ix-${k}`} className="viz-s-ix" style={{ left: seriesX(g, k), top: g.indexTop }}>
@@ -213,13 +257,22 @@ export function SeriesView({ state, panelId, enter = false }: SeriesViewProps) {
             if (!a.label) return null;
             const c = arrowCurve(g, a, values);
             return (
-              <span key={`al-${a.from}-${a.to}`} className="viz-arcl viz-s-al" data-state={a.state} style={{ left: c.labelX, top: c.labelY - 12 }}>
+              <span
+                key={`al-${a.from}-${a.to}`}
+                className="viz-arcl viz-s-al"
+                data-state={a.state}
+                style={{ left: c.labelX, top: c.labelY - 12 }}
+              >
                 {a.label}
               </span>
             );
           })}
           {state.timeArrow ? (
-            <span className="viz-s-timel" data-hidden={state.timeArrow.hidden ? 'true' : undefined} style={{ left: (t0 + t1) / 2, top: g.timeTop + 9 }}>
+            <span
+              className="viz-s-timel"
+              data-hidden={state.timeArrow.hidden ? 'true' : undefined}
+              style={{ left: (t0 + t1) / 2, top: g.timeTop + 9 }}
+            >
               {state.timeArrow.label}
             </span>
           ) : null}
@@ -233,7 +286,10 @@ export function SeriesView({ state, panelId, enter = false }: SeriesViewProps) {
                 data-index={p.index}
                 data-level={levels[k]}
                 title={bound ?? undefined}
-                style={{ top: g.ptrTop - (levels[k] ?? 0) * SERIES_POINTER_STEP, transform: `translateX(${seriesX(g, p.index)}px) translateX(-50%)` }}
+                style={{
+                  top: g.ptrTop - (levels[k] ?? 0) * SERIES_POINTER_STEP,
+                  transform: `translateX(${seriesX(g, p.index)}px) translateX(-50%)`,
+                }}
               >
                 {p.name}
               </div>

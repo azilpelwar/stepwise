@@ -11,7 +11,8 @@ describe('CustomInputForm: one editor per io type (§7.5)', () => {
     const onRun = vi.fn().mockReturnValue(null);
     const inputs: ProblemInputs = {
       limits: { nums: { minLength: 2, maxLength: 12, min: -99, max: 99 }, target: { min: -198, max: 198 } },
-      validate: (i) => ((i as { target: number }).target > 100 ? { ok: false, errors: { target: 'Too big.' } } : { ok: true }),
+      validate: (i) =>
+        (i as { target: number }).target > 100 ? { ok: false, errors: { target: 'Too big.' } } : { ok: true },
       randomValid: () => ({}),
     };
     render(
@@ -44,25 +45,51 @@ describe('CustomInputForm: one editor per io type (§7.5)', () => {
   });
 
   it('Run is a secondary button: the screen keeps one primary action (design system)', () => {
-    render(<CustomInputForm fields={[{ name: 's', type: 'string', description: '' }]} inputs={accept} initial={{ s: '()' }} onRun={() => null} />);
+    render(
+      <CustomInputForm
+        fields={[{ name: 's', type: 'string', description: '' }]}
+        inputs={accept}
+        initial={{ s: '()' }}
+        onRun={() => null}
+      />,
+    );
     expect(screen.getByRole('button', { name: 'Run' })).not.toHaveClass('sw-pri');
     expect(screen.getByRole('button', { name: 'Run' })).toHaveClass('sw-btn');
   });
 
   it('shows the onRun refusal (EC-9) as a form message', async () => {
-    render(<CustomInputForm fields={[{ name: 's', type: 'string', description: '' }]} inputs={accept} initial={{ s: '()' }} onRun={() => 'This input is too large to animate. Try a smaller one.'} />);
+    render(
+      <CustomInputForm
+        fields={[{ name: 's', type: 'string', description: '' }]}
+        inputs={accept}
+        initial={{ s: '()' }}
+        onRun={() => 'This input is too large to animate. Try a smaller one.'}
+      />,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Run' }));
     expect(screen.getByTestId('form-error')).toHaveTextContent('too large');
   });
 
   it('int[][]: add and remove rows', async () => {
     const onRun = vi.fn().mockReturnValue(null);
-    render(<CustomInputForm fields={[{ name: 'intervals', type: 'int[][]', description: '' }]} inputs={accept} initial={{ intervals: [[1, 3]] }} onRun={onRun} />);
+    render(
+      <CustomInputForm
+        fields={[{ name: 'intervals', type: 'int[][]', description: '' }]}
+        inputs={accept}
+        initial={{ intervals: [[1, 3]] }}
+        onRun={onRun}
+      />,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Add row' }));
     await userEvent.type(screen.getByLabelText('intervals row 2, first'), '5');
     await userEvent.type(screen.getByLabelText('intervals row 2, second'), '6');
     await userEvent.click(screen.getByRole('button', { name: 'Run' }));
-    expect(onRun).toHaveBeenLastCalledWith({ intervals: [[1, 3], [5, 6]] });
+    expect(onRun).toHaveBeenLastCalledWith({
+      intervals: [
+        [1, 3],
+        [5, 6],
+      ],
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Remove row 1' }));
     await userEvent.click(screen.getByRole('button', { name: 'Run' }));
     expect(onRun).toHaveBeenLastCalledWith({ intervals: [[5, 6]] });
@@ -70,7 +97,14 @@ describe('CustomInputForm: one editor per io type (§7.5)', () => {
 
   it('grid: toggle cells and resize', async () => {
     const onRun = vi.fn().mockReturnValue(null);
-    render(<CustomInputForm fields={[{ name: 'grid', type: 'grid', description: '' }]} inputs={accept} initial={{ grid: ['10'] }} onRun={onRun} />);
+    render(
+      <CustomInputForm
+        fields={[{ name: 'grid', type: 'grid', description: '' }]}
+        inputs={accept}
+        initial={{ grid: ['10'] }}
+        onRun={onRun}
+      />,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Row 1, column 2: water' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add a row' }));
     await userEvent.click(screen.getByRole('button', { name: 'Run' }));

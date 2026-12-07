@@ -8,7 +8,10 @@ export function describeCalls(id: string, state: PanelState): string[] {
   if (frames.length === 0) return [`${id}: empty`];
   return [
     `${id}: ${frames
-      .map((f, k) => `${f.fn}(${f.args})${k === frames.length - 1 ? ' (top)' : ''}${f.returns !== undefined ? ` returns ${f.returns}` : ''}`)
+      .map(
+        (f, k) =>
+          `${f.fn}(${f.args})${k === frames.length - 1 ? ' (top)' : ''}${f.returns !== undefined ? ` returns ${f.returns}` : ''}`,
+      )
       .join(', ')}`,
   ];
 }

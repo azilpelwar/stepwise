@@ -7,6 +7,7 @@ import { forwardRef, useState } from 'react';
 import type { ProblemDetail } from '@/api/types';
 import { Icon, isIconName } from '@/components/ui/Icon';
 import type { PanelState } from '@/viz/engine/types';
+import { layoutGraph } from '@/viz/primitives/graphGeometry';
 import { InlineCode } from './InlineCode';
 import { matches, PHONE_QUERY } from './useMedia';
 
@@ -37,13 +38,18 @@ export function MiniPreview({ state }: { state: PanelState | null }) {
     return (
       <span className="sw-mini sw-mini-series" aria-hidden="true" data-kind="series">
         {points.map((p, i) => (
-          <i key={i} data-found={p.state === 'found' ? 'true' : undefined} style={{ height: `${4 + Math.round((18 * (p.value - min)) / (max - min || 1))}px` }} />
+          <i
+            key={i}
+            data-found={p.state === 'found' ? 'true' : undefined}
+            style={{ height: `${4 + Math.round((18 * (p.value - min)) / (max - min || 1))}px` }}
+          />
         ))}
       </span>
     );
   }
   if (state.kind === 'list') {
-    const nodes = (state.nodes as Array<{ id: string; value: unknown; state: string; next: string | null }> | undefined) ?? [];
+    const nodes =
+      (state.nodes as Array<{ id: string; value: unknown; state: string; next: string | null }> | undefined) ?? [];
     return (
       <span className="sw-mini sw-mini-list" aria-hidden="true" data-kind="list">
         {nodes.length === 0 ? <b>null</b> : null}
@@ -70,7 +76,11 @@ export function MiniPreview({ state }: { state: PanelState | null }) {
       return (
         <span className="sw-mini sw-mini-series sw-mini-stairs" aria-hidden="true" data-kind="dp">
           {cells.map((c, k) => (
-            <i key={k} data-found={c.state === 'found' ? 'true' : undefined} style={{ height: `${6 + Math.round((16 * k) / top)}px` }} />
+            <i
+              key={k}
+              data-found={c.state === 'found' ? 'true' : undefined}
+              style={{ height: `${6 + Math.round((16 * k) / top)}px` }}
+            />
           ))}
         </span>
       );
@@ -89,11 +99,30 @@ export function MiniPreview({ state }: { state: PanelState | null }) {
       </span>
     );
   }
+  if (state.kind === 'grid') {
+    // P08: the map row by row; land shows its island number, answer cells `found`.
+    const rows = (state.cells as Array<Array<MiniCell & { water?: boolean; label?: unknown }>> | undefined) ?? [];
+    if (!rows.length) return null;
+    return (
+      <span className="sw-mini sw-mini-table" aria-hidden="true" data-kind="grid">
+        {rows.map((r, k) => (
+          <span key={k}>
+            {r.map((c, j) => (
+              <i key={j} data-found={c.state === 'found' ? 'true' : undefined}>
+                {c.water ? '' : cellText(c.label ?? c.value)}
+              </i>
+            ))}
+          </span>
+        ))}
+      </span>
+    );
+  }
   if (state.kind === 'tree') return <MiniTree state={state} />;
+  if (state.kind === 'graph') return <MiniGraph state={state} />;
   if (state.kind === 'timeline') return <MiniTimeline state={state} />;
   if (state.kind === 'lcs-strings') {
     // Two strings, one row each, matched characters `found`.
-    const rows = ['top', 'bottom'].map((k) => ((state[k] as { cells?: MiniCell[] } | undefined)?.cells ?? []));
+    const rows = ['top', 'bottom'].map((k) => (state[k] as { cells?: MiniCell[] } | undefined)?.cells ?? []);
     if (!rows.some((r) => r.length)) return null;
     return (
       <span className="sw-mini sw-mini-table" aria-hidden="true" data-kind="lcs-strings">
@@ -185,6 +214,65 @@ function MiniTree({ state }: { state: PanelState }) {
   );
 }
 
+type MiniGraphNode = { id: string; value: unknown; state?: string };
+type MiniGraphEdge = { id: string; from: string; to: string; state?: string; extra?: boolean };
+
+/** Courses as small circles in the graph's own layout, arrows with tiny heads; answer courses `found` (P09). */
+function MiniGraph({ state }: { state: PanelState }) {
+  const nodes = (state.nodes as MiniGraphNode[] | undefined) ?? [];
+  const edges = ((state.edges as MiniGraphEdge[] | undefined) ?? []).filter((e) => !e.extra && e.from !== e.to);
+  if (!nodes.length) return null;
+  const layout = layoutGraph({
+    nodes: nodes.map((n) => ({ id: n.id, value: 0, state: 'default' })),
+    edges: edges.map((e) => ({ ...e, state: 'default' })),
+  });
+  const U = 22;
+  const R = 8;
+  const px = (id: string) => R + 1 + (layout.pos.get(id)?.x ?? 0) * U;
+  const py = (id: string) => R + 1 + (layout.pos.get(id)?.y ?? 0) * U;
+  const arrow = (e: MiniGraphEdge) => {
+    const [x1, y1, x2, y2] = [px(e.from), py(e.from), px(e.to), py(e.to)];
+    const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const [ux, uy] = [(x2 - x1) / len, (y2 - y1) / len];
+    const [tx, ty] = [x2 - ux * R, y2 - uy * R];
+    const head = `${tx},${ty} ${tx - ux * 4 - uy * 2.5},${ty - uy * 4 + ux * 2.5} ${tx - ux * 4 + uy * 2.5},${ty - uy * 4 - ux * 2.5}`;
+    return { x1: x1 + ux * R, y1: y1 + uy * R, x2: tx - ux * 3, y2: ty - uy * 3, head };
+  };
+  return (
+    <svg
+      className="sw-mini sw-mini-tree"
+      aria-hidden="true"
+      data-kind="graph"
+      width={2 * (R + 1) + layout.width * U}
+      height={2 * (R + 1) + layout.height * U}
+    >
+      {edges.map((e) => {
+        const a = arrow(e);
+        return (
+          <g key={e.id}>
+            <line
+              x1={a.x1}
+              y1={a.y1}
+              x2={a.x2}
+              y2={a.y2}
+              strokeDasharray={e.state === 'rejected' ? '2 2' : undefined}
+            />
+            <polygon points={a.head} style={{ fill: 'var(--ds-border-strong)' }} />
+          </g>
+        );
+      })}
+      {nodes.map((n) => (
+        <g key={n.id} data-found={n.state === 'found' ? 'true' : undefined}>
+          <circle cx={px(n.id)} cy={py(n.id)} r={R} strokeDasharray={n.state === 'rejected' ? '2 2' : undefined} />
+          <text x={px(n.id)} y={py(n.id)} dy="0.35em" textAnchor="middle">
+            {cellText(n.value)}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 type MiniBar = { start: number; end: number; state?: string; lane?: number };
 
 /** Interval bars, one lane each, with the merged output lane below in `found` (P12). */
@@ -199,10 +287,24 @@ function MiniTimeline({ state }: { state: PanelState }) {
   const LANE = 5;
   const outY = bars.length * LANE + 4;
   const bar = (b: MiniBar, y: number, k: string, found: boolean) => (
-    <rect key={k} data-found={found ? 'true' : undefined} x={x(b.start)} y={y} width={Math.max(3, x(b.end) - x(b.start))} height={found ? 5 : 3} rx={1.5} />
+    <rect
+      key={k}
+      data-found={found ? 'true' : undefined}
+      x={x(b.start)}
+      y={y}
+      width={Math.max(3, x(b.end) - x(b.start))}
+      height={found ? 5 : 3}
+      rx={1.5}
+    />
   );
   return (
-    <svg className="sw-mini sw-mini-timeline" aria-hidden="true" data-kind="timeline" width={W} height={outY + (output.length ? 6 : 0)}>
+    <svg
+      className="sw-mini sw-mini-timeline"
+      aria-hidden="true"
+      data-kind="timeline"
+      width={W}
+      height={outY + (output.length ? 6 : 0)}
+    >
       {bars.map((b, k) => bar(b, k * LANE, `b${k}`, false))}
       {output.map((b, k) => bar(b, outY, `o${k}`, true))}
     </svg>
@@ -227,8 +329,20 @@ export const ProblemCard = forwardRef<HTMLElement, ProblemCardProps>(function Pr
 ) {
   const [consOpen] = useState(() => !matches(PHONE_QUERY));
   const rows = [
-    ...problem.io.inputs.map((f) => ({ key: f.name, name: f.name, type: f.type, description: f.description, output: false })),
-    { key: 'output', name: 'Output', type: problem.io.output.type, description: problem.io.output.description, output: true },
+    ...problem.io.inputs.map((f) => ({
+      key: f.name,
+      name: f.name,
+      type: f.type,
+      description: f.description,
+      output: false,
+    })),
+    {
+      key: 'output',
+      name: 'Output',
+      type: problem.io.output.type,
+      description: problem.io.output.description,
+      output: true,
+    },
   ];
   return (
     <section ref={ref} className="sw-card" aria-labelledby={headingId} data-testid="problem-card">

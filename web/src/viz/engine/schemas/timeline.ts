@@ -48,7 +48,10 @@ export const timelineStateSchema = z
     output: z.array(timelineOutputSchema),
     /** Title of the output lane; default "merged". */
     outputLabel: z.string().min(1).max(24).optional(),
-    sweep: z.object({ at: z.number().int(), label: z.string().min(1).max(24).optional() }).nullable().optional(),
+    sweep: z
+      .object({ at: z.number().int(), label: z.string().min(1).max(24).optional() })
+      .nullable()
+      .optional(),
     events: z.array(timelineEventSchema).optional(),
   })
   .superRefine((s, ctx) => {
@@ -57,29 +60,54 @@ export const timelineStateSchema = z
     const inAxis = (v: number) => v >= min && v <= max;
     const ids = new Set<string>();
     const useId = (id: string, path: PropertyKey[]) => {
-      if (id === TIMELINE_SWEEP_ID) ctx.addIssue({ code: 'custom', path, message: `"${TIMELINE_SWEEP_ID}" is reserved` });
+      if (id === TIMELINE_SWEEP_ID)
+        ctx.addIssue({ code: 'custom', path, message: `"${TIMELINE_SWEEP_ID}" is reserved` });
       else if (ids.has(id)) ctx.addIssue({ code: 'custom', path, message: `duplicate element id "${id}"` });
       ids.add(id);
     };
     const lanes = new Set<number>();
     s.bars.forEach((b, i) => {
       useId(b.id, ['bars', i, 'id']);
-      if (b.start > b.end) ctx.addIssue({ code: 'custom', path: ['bars', i, 'start'], message: `bars[${i}] starts after it ends` });
-      if (!inAxis(b.start) || !inAxis(b.end)) ctx.addIssue({ code: 'custom', path: ['bars', i], message: `bars[${i}] is outside the axis [${min}, ${max}]` });
-      if (b.lane >= s.bars.length) ctx.addIssue({ code: 'custom', path: ['bars', i, 'lane'], message: `bars[${i}].lane ${b.lane} is outside [0, ${s.bars.length - 1}]` });
-      if (lanes.has(b.lane)) ctx.addIssue({ code: 'custom', path: ['bars', i, 'lane'], message: `lane ${b.lane} is used twice` });
+      if (b.start > b.end)
+        ctx.addIssue({ code: 'custom', path: ['bars', i, 'start'], message: `bars[${i}] starts after it ends` });
+      if (!inAxis(b.start) || !inAxis(b.end))
+        ctx.addIssue({ code: 'custom', path: ['bars', i], message: `bars[${i}] is outside the axis [${min}, ${max}]` });
+      if (b.lane >= s.bars.length)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['bars', i, 'lane'],
+          message: `bars[${i}].lane ${b.lane} is outside [0, ${s.bars.length - 1}]`,
+        });
+      if (lanes.has(b.lane))
+        ctx.addIssue({ code: 'custom', path: ['bars', i, 'lane'], message: `lane ${b.lane} is used twice` });
       lanes.add(b.lane);
     });
     s.output.forEach((b, i) => {
       useId(b.id, ['output', i, 'id']);
-      if (b.start > b.end) ctx.addIssue({ code: 'custom', path: ['output', i, 'start'], message: `output[${i}] starts after it ends` });
-      if (!inAxis(b.start) || !inAxis(b.end)) ctx.addIssue({ code: 'custom', path: ['output', i], message: `output[${i}] is outside the axis [${min}, ${max}]` });
+      if (b.start > b.end)
+        ctx.addIssue({ code: 'custom', path: ['output', i, 'start'], message: `output[${i}] starts after it ends` });
+      if (!inAxis(b.start) || !inAxis(b.end))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['output', i],
+          message: `output[${i}] is outside the axis [${min}, ${max}]`,
+        });
     });
     (s.events ?? []).forEach((e, i) => {
       useId(e.id, ['events', i, 'id']);
-      if (!inAxis(e.at)) ctx.addIssue({ code: 'custom', path: ['events', i, 'at'], message: `events[${i}].at ${e.at} is outside the axis [${min}, ${max}]` });
+      if (!inAxis(e.at))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['events', i, 'at'],
+          message: `events[${i}].at ${e.at} is outside the axis [${min}, ${max}]`,
+        });
     });
-    if (s.sweep && !inAxis(s.sweep.at)) ctx.addIssue({ code: 'custom', path: ['sweep', 'at'], message: `sweep ${s.sweep.at} is outside the axis [${min}, ${max}]` });
+    if (s.sweep && !inAxis(s.sweep.at))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sweep', 'at'],
+        message: `sweep ${s.sweep.at} is outside the axis [${min}, ${max}]`,
+      });
   });
 
 export type TimelineViewState = z.infer<typeof timelineStateSchema>;
@@ -89,7 +117,11 @@ export type TimelineEvent = NonNullable<TimelineViewState['events']>[number];
 
 /** Element ids an effect may address. */
 export function timelineElementIds(s: TimelineViewState): string[] {
-  const ids = [...(s.bars ?? []).map((b) => b.id), ...(s.output ?? []).map((b) => b.id), ...(s.events ?? []).map((e) => e.id)];
+  const ids = [
+    ...(s.bars ?? []).map((b) => b.id),
+    ...(s.output ?? []).map((b) => b.id),
+    ...(s.events ?? []).map((e) => e.id),
+  ];
   if (s.sweep) ids.push(TIMELINE_SWEEP_ID);
   return ids;
 }

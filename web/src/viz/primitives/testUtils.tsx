@@ -6,7 +6,10 @@ import type { Animate } from '../engine/player';
 import type { Speed } from '../engine/timing';
 import { DEFAULT_VIZ_SETTINGS, VizMotionContext, VizSettingsContext, resolveMotion, type VizSettings } from './motion';
 
-export function renderWithSettings(ui: ReactElement, settings: Partial<VizSettings> = {}): RenderResult & { rerenderWith: (ui: ReactElement) => void } {
+export function renderWithSettings(
+  ui: ReactElement,
+  settings: Partial<VizSettings> = {},
+): RenderResult & { rerenderWith: (ui: ReactElement) => void } {
   const value = { ...DEFAULT_VIZ_SETTINGS, ...settings };
   const wrap = (node: ReactElement) => <VizSettingsContext.Provider value={value}>{node}</VizSettingsContext.Provider>;
   const result = render(wrap(ui));
@@ -18,10 +21,13 @@ export function renderInMotion(ui: ReactElement, animate: Animate = 'none', spee
   const motion = resolveMotion({ ...DEFAULT_VIZ_SETTINGS, speed, reducedMotion }, animate);
   const wrap = (node: ReactElement) => <VizMotionContext.Provider value={motion}>{node}</VizMotionContext.Provider>;
   const result = render(wrap(ui));
-  return { ...result, rerenderIn: (node: ReactElement, a: Animate = animate) => {
-    const m = resolveMotion({ ...DEFAULT_VIZ_SETTINGS, speed, reducedMotion }, a);
-    result.rerender(<VizMotionContext.Provider value={m}>{node}</VizMotionContext.Provider>);
-  } };
+  return {
+    ...result,
+    rerenderIn: (node: ReactElement, a: Animate = animate) => {
+      const m = resolveMotion({ ...DEFAULT_VIZ_SETTINGS, speed, reducedMotion }, a);
+      result.rerender(<VizMotionContext.Provider value={m}>{node}</VizMotionContext.Provider>);
+    },
+  };
 }
 
 export type FakeAnimation = {

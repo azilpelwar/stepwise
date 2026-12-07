@@ -100,11 +100,19 @@ export function refineSpanBounds<T>(
         const v = s[end];
         if (!Number.isInteger(v) || v < 0 || v >= length) {
           inBounds = false;
-          ctx.addIssue({ code: 'custom', path: [key, i, end], message: `${key}[${i}].${end} ${v} is outside [0, ${length - 1}]` });
+          ctx.addIssue({
+            code: 'custom',
+            path: [key, i, end],
+            message: `${key}[${i}].${end} ${v} is outside [0, ${length - 1}]`,
+          });
         }
       }
       if (ordered && inBounds && s.from > s.to) {
-        ctx.addIssue({ code: 'custom', path: [key, i, 'from'], message: `${key}[${i}].from ${s.from} is after to ${s.to}` });
+        ctx.addIssue({
+          code: 'custom',
+          path: [key, i, 'from'],
+          message: `${key}[${i}].from ${s.from} is after to ${s.to}`,
+        });
       }
     });
   };

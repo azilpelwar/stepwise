@@ -5,7 +5,9 @@
  */
 import type { ProblemLayout } from '../types';
 
-export const explainerLayout: ProblemLayout = [{ panel: 'timeline', title: [{ code: 'intervals' }], below: ['goal', 'result'] }];
+export const explainerLayout: ProblemLayout = [
+  { panel: 'timeline', title: [{ code: 'intervals' }], below: ['goal', 'result'] },
+];
 
 export const sortAndSweepLayout: ProblemLayout = [
   {

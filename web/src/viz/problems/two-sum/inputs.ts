@@ -22,7 +22,8 @@ export const MESSAGES = {
 /** Number of pairs (i < j) adding up to target. */
 export function countPairs(nums: readonly number[], target: number): number {
   let count = 0;
-  for (let i = 0; i < nums.length; i++) for (let j = i + 1; j < nums.length; j++) if (nums[i]! + nums[j]! === target) count++;
+  for (let i = 0; i < nums.length; i++)
+    for (let j = i + 1; j < nums.length; j++) if (nums[i]! + nums[j]! === target) count++;
   return count;
 }
 
@@ -33,7 +34,8 @@ export const validateTwoSum: ProblemInputs['validate'] = (input) => {
   const { nums, target } = (input ?? {}) as { nums?: unknown; target?: unknown };
   let numsOk = false;
   if (!Array.isArray(nums) || !nums.every(isInt)) errors.nums = MESSAGES.numsFormat;
-  else if (nums.length < LIMITS.nums.minLength || nums.length > LIMITS.nums.maxLength) errors.nums = MESSAGES.numsLength;
+  else if (nums.length < LIMITS.nums.minLength || nums.length > LIMITS.nums.maxLength)
+    errors.nums = MESSAGES.numsLength;
   else if (nums.some((v) => v < LIMITS.nums.min || v > LIMITS.nums.max)) errors.nums = MESSAGES.numsRange;
   else numsOk = true;
   const targetOk = isInt(target) && target >= LIMITS.target.min && target <= LIMITS.target.max;

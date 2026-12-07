@@ -44,7 +44,8 @@ export const traceHashMap: Tracer = (input, options) => {
     num === undefined
       ? { kind: 'need', equation: 'need = target − num', chip: null }
       : { kind: 'need', label: 'partner needed', equation: `need = ${target} − ${par(num)} =`, chip: need ?? null };
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: HASH_MAP_COUNTER, value: lookups } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: HASH_MAP_COUNTER, value: lookups } });
 
   push({
     step: 'init',
@@ -78,7 +79,12 @@ export const traceHashMap: Tracer = (input, options) => {
     const j = seen.get(need);
     if (j !== undefined) {
       const found = (k: number): VisualState => (k === i || k === j ? 'found' : st(k));
-      const link: Effect = { kind: 'link', from: { panel: 'seen', id: String(need) }, to: { panel: 'nums', id: String(j) }, state: 'found' };
+      const link: Effect = {
+        kind: 'link',
+        from: { panel: 'seen', id: String(need) },
+        to: { panel: 'nums', id: String(j) },
+        state: 'found',
+      };
       const panels = { nums: numsAt(found), need: needPanel(num, need), seen: seenPanel({ hit: need }) };
       push({
         step: 'lookup',
@@ -116,7 +122,14 @@ export const traceHashMap: Tracer = (input, options) => {
       narration: `Remember ${num} → ${i}${tagName(names[i])} in seen, so a later number can find it.`,
       panels: { nums: numsAt(st), need: needPanel(num, need), seen: seenPanel({ ins: num }) },
       vars: vars(i, num, need),
-      effects: [{ kind: 'fly', from: { panel: 'nums', id: String(i) }, to: { panel: 'seen', id: String(num) }, label: `${num}→${i}` }],
+      effects: [
+        {
+          kind: 'fly',
+          from: { panel: 'nums', id: String(i) },
+          to: { panel: 'seen', id: String(num) },
+          label: `${num}→${i}`,
+        },
+      ],
     });
   }
 
@@ -130,4 +143,3 @@ export const traceHashMap: Tracer = (input, options) => {
   });
   return frames;
 };
-

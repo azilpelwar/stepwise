@@ -23,8 +23,18 @@ describe('stack schema (VS-12)', () => {
   });
 
   it('rejects duplicate and reserved ids', () => {
-    expect(validatePanel({ kind: 'stack', items: [{ id: 'a', value: 1, state: 'default' }, { id: 'a', value: 2, state: 'default' }] })).toMatchObject({ ok: false });
-    expect(validatePanel({ kind: 'stack', items: [{ id: STACK_TOP_ID, value: 1, state: 'default' }] })).toMatchObject({ ok: false });
+    expect(
+      validatePanel({
+        kind: 'stack',
+        items: [
+          { id: 'a', value: 1, state: 'default' },
+          { id: 'a', value: 2, state: 'default' },
+        ],
+      }),
+    ).toMatchObject({ ok: false });
+    expect(validatePanel({ kind: 'stack', items: [{ id: STACK_TOP_ID, value: 1, state: 'default' }] })).toMatchObject({
+      ok: false,
+    });
   });
 });
 
@@ -45,7 +55,9 @@ describe('StackView', () => {
   });
 
   it.each(VISUAL_STATES)('renders the %s state with its non-colour cue', (state: VisualState) => {
-    const { container } = renderInMotion(<StackView state={{ kind: 'stack', items: [{ id: '0', value: '(', state }] }} />);
+    const { container } = renderInMotion(
+      <StackView state={{ kind: 'stack', items: [{ id: '0', value: '(', state }] }} />,
+    );
     const item = items(container)[0]!;
     expect(item).toHaveAttribute('data-state', state);
     expect(Boolean(item.querySelector('[data-cue="check"]'))).toBe(state === 'found');

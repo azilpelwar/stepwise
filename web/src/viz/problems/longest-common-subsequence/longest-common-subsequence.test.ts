@@ -72,7 +72,11 @@ describe('longest-common-subsequence explainer', () => {
       icon: 'keyboard',
       title: 'How much of a typo survives',
       story: 'x',
-      mapping: [['text1', 'the word you meant'], ['text2', 'the word you typed'], ['answer', 'letters']],
+      mapping: [
+        ['text1', 'the word you meant'],
+        ['text2', 'the word you typed'],
+        ['answer', 'letters'],
+      ],
       narration: { goal: 'G', answer: 'A', watchOut: 'W' },
     },
     watchOut,
@@ -134,7 +138,11 @@ describe('longest-common-subsequence 2-D table trace (signature: fill the table,
     expect(tableOf(firstMatch).arrows).toEqual([{ from: '0,0', to: '1,1', state: 'found' }]);
     expect(firstMatch.narration).toBe("'f' = 'f': one more shared character. dp[1][1] = dp[0][0] + 1 = 1.");
     const skip = fills.find((f) => f.step === 'skip') as Frame;
-    expect(tableOf(skip).arrows.map((a) => a.from).sort()).toEqual(['0,2', '1,1']);
+    expect(
+      tableOf(skip)
+        .arrows.map((a) => a.from)
+        .sort(),
+    ).toEqual(['0,2', '1,1']);
     expect(tableOf(skip).arrows.filter((a) => a.state === 'found')).toHaveLength(1);
     expect(frames.find((f) => f.step === 'return')?.counter).toEqual({ label: 'cells filled', value: 36 });
   });
@@ -149,7 +157,11 @@ describe('longest-common-subsequence 2-D table trace (signature: fill the table,
     const s = stringsOf(last);
     expect(s.links.filter((l) => l.state === 'found')).toHaveLength(4);
     expect(tableOf(last).paths[0]?.state).toBe('found');
-    expect(tableOf(last).rows.flatMap((r) => r.cells).filter((c) => c.state === 'found').length).toBeGreaterThanOrEqual(4);
+    expect(
+      tableOf(last)
+        .rows.flatMap((r) => r.cells)
+        .filter((c) => c.state === 'found').length,
+    ).toBeGreaterThanOrEqual(4);
   });
 
   it('empty strings give a short valid trace ending on return 0 (EC-7)', () => {
@@ -176,7 +188,10 @@ describe('longest-common-subsequence two-row trace (signature: only two rows ali
     expect(frames[k]?.keyMoment).toEqual({ label: 'Rows roll' });
     const before = tableOf(frames[k - 1]);
     const after = tableOf(frames[k]);
-    expect(before.rows.map((r) => [r.key, r.label])).toEqual([['row-0', 'prev'], ['row-1', 'curr']]);
+    expect(before.rows.map((r) => [r.key, r.label])).toEqual([
+      ['row-0', 'prev'],
+      ['row-1', 'curr'],
+    ]);
     expect(after.rows.map((r) => [r.key, r.label])).toEqual([['row-1', 'prev']]);
     expect(after.rows[0]?.cells.map((c) => c.value)).toEqual(before.rows[1]?.cells.map((c) => c.value));
     expect(frames.filter((f) => f.keyMoment?.label === 'Rows roll')).toHaveLength(1);
@@ -187,12 +202,19 @@ describe('longest-common-subsequence two-row trace (signature: only two rows ali
     const last = frames.at(-1) as Frame;
     expect(last.result).toBe(4);
     expect(last.keyMoment).toEqual({ label: 'Same answer, less memory' });
-    expect(last.compare).toEqual({ mine: 14, optimal: 49, mineLabel: 'Two rows · 14 cells', optimalLabel: '2-D table · 49 cells' });
+    expect(last.compare).toEqual({
+      mine: 14,
+      optimal: 49,
+      mineLabel: 'Two rows · 14 cells',
+      optimalLabel: '2-D table · 49 cells',
+    });
   });
 
   it('a one-row or empty text1 ends on "Same answer, same memory"', () => {
     expect(memoryCells(1, 3)).toEqual({ twoRows: 8, table: 8 });
-    expect(lcs.approaches['two-row']!.trace({ text1: '', text2: 'ab' }).at(-1)?.keyMoment).toEqual({ label: 'Same answer, same memory' });
+    expect(lcs.approaches['two-row']!.trace({ text1: '', text2: 'ab' }).at(-1)?.keyMoment).toEqual({
+      label: 'Same answer, same memory',
+    });
     expect(lcs.approaches['two-row']!.trace({ text1: '', text2: '' }).map((f) => f.step)).toEqual(['init', 'return']);
   });
 });
@@ -206,7 +228,10 @@ describe('longest-common-subsequence inputs (EN-21, EC-7)', () => {
     expect(v({ text1: 'a', text2: 'Abc' })).toEqual({ ok: false, errors: { text2: MESSAGES.chars } });
     // Same wording as P04 (one message for "lowercase letters only" across problems).
     expect(MESSAGES.chars).toBe('Use only lowercase letters a to z.');
-    expect(v({ text1: 'a b', text2: 'é' })).toEqual({ ok: false, errors: { text1: MESSAGES.chars, text2: MESSAGES.chars } });
+    expect(v({ text1: 'a b', text2: 'é' })).toEqual({
+      ok: false,
+      errors: { text1: MESSAGES.chars, text2: MESSAGES.chars },
+    });
     expect(v({ text1: 3, text2: 'a' })).toEqual({ ok: false, errors: { text1: MESSAGES.chars } });
     expect(v(null)).toMatchObject({ ok: false });
   });

@@ -34,7 +34,9 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
     expect(problems.some((p) => p.slug === 'two-sum')).toBe(true);
   });
 
-  test('main flow: header, rows from the real API, bookmark, search, open a problem; axe; screenshot', async ({ page }) => {
+  test('main flow: header, rows from the real API, bookmark, search, open a problem; axe; screenshot', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'Problems' })).toBeVisible();
     await expect(page.getByText('13 interview problems, explained step by step.')).toBeVisible();
@@ -126,7 +128,9 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
     await expect(twoSumRow(page)).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main mobile' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeHidden();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
     await expectAxeClean(page);
     await page.screenshot({ path: `${SHOTS}/catalogue-375.png`, fullPage: true });
@@ -207,7 +211,10 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
     const before = await html.getAttribute('data-theme');
     expect(before === 'light' || before === 'dark').toBe(true);
     const after = before === 'dark' ? 'light' : 'dark';
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: `Switch to ${after} theme` }).click();
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('button', { name: `Switch to ${after} theme` })
+      .click();
     await expect(html).toHaveAttribute('data-theme', after);
     await expect(page.getByRole('alert')).toHaveCount(0);
     expect(errors).toEqual([]);

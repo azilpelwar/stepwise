@@ -65,11 +65,22 @@ function LinkPath({ line }: { line: Line }) {
         pathLength={1}
         className={cls}
         data-state={line.state}
-        style={{ stroke: STROKE[line.state], strokeDasharray: dashed ? '0.04 0.03' : '1 1', strokeWidth: found ? 2.5 : undefined }}
+        style={{
+          stroke: STROKE[line.state],
+          strokeDasharray: dashed ? '0.04 0.03' : '1 1',
+          strokeWidth: found ? 2.5 : undefined,
+        }}
       />
       {found
         ? line.ends.map(([cx, cy], k) => (
-            <circle key={k} className="lcs-line-dot" cx={cx.toFixed(1)} cy={cy.toFixed(1)} r={FOUND_DOT_R} style={{ fill: STROKE.found }} />
+            <circle
+              key={k}
+              className="lcs-line-dot"
+              cx={cx.toFixed(1)}
+              cy={cy.toFixed(1)}
+              r={FOUND_DOT_R}
+              style={{ fill: STROKE.found }}
+            />
           ))
         : null}
     </g>
@@ -153,7 +164,12 @@ export function LcsStringsView({ state, panelId, enter = false }: LcsStringsView
       </svg>
       {shown.map((l) =>
         l.label ? (
-          <div key={`label-${l.key}`} className="viz-arcl lcs-line-label" data-state={l.state} style={{ left: l.mx, top: l.my - 11 } as CSSProperties}>
+          <div
+            key={`label-${l.key}`}
+            className="viz-arcl lcs-line-label"
+            data-state={l.state}
+            style={{ left: l.mx, top: l.my - 11 } as CSSProperties}
+          >
             {l.label}
           </div>
         ) : null,

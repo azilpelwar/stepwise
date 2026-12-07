@@ -9,7 +9,13 @@
  * cell in view.
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { stringCellId, type StringArc, type StringCell, type StringRange, type StringViewState } from '../engine/schemas/string';
+import {
+  stringCellId,
+  type StringArc,
+  type StringCell,
+  type StringRange,
+  type StringViewState,
+} from '../engine/schemas/string';
 import { CellValue } from './CellValue';
 import { ANCHOR_ATTR, elementProps } from './overlay/elements';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
@@ -173,21 +179,38 @@ function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number {
   return width;
 }
 
-export function StringView({ state, panelId, enter = false, noPointerRow = false, arcRoom = false, showIndex = true, rangeLabels = false }: StringViewProps) {
+export function StringView({
+  state,
+  panelId,
+  enter = false,
+  noPointerRow = false,
+  arcRoom = false,
+  showIndex = true,
+  rangeLabels = false,
+}: StringViewProps) {
   const compact = useCompact();
   const scrollRef = useRef<HTMLDivElement>(null);
   const available = useAvailableWidth(scrollRef);
   const n = state.cells.length;
   const visibleCount = state.cells.filter((c) => !c.exit).length;
   const room = arcRoom === true ? Math.max(1, Math.floor(visibleCount / 2)) : typeof arcRoom === 'number' ? arcRoom : 0;
-  const geoOptions = { compact, available, noPointerRow, arcRoom: room, showIndex, rangeLane: rangeLabels || hasRangeLabels(state) };
+  const geoOptions = {
+    compact,
+    available,
+    noPointerRow,
+    arcRoom: room,
+    showIndex,
+    rangeLane: rangeLabels || hasRangeLabels(state),
+  };
   // VS-3: slot centres do not depend on the tag rows, so measure them flat, then stack tags that would touch.
   const flat = stringGeometry(state, [0], geoOptions);
   const levels = pointerLevels(state.pointers, (index) => slotCenter(flat, index));
   const g = stringGeometry(state, levels, geoOptions);
   const depths = arcDepths(state.arcs);
 
-  const activeIndex = state.cells.findIndex((c) => !c.exit && (c.state === 'active' || c.state === 'compare' || c.state === 'found'));
+  const activeIndex = state.cells.findIndex(
+    (c) => !c.exit && (c.state === 'active' || c.state === 'compare' || c.state === 'found'),
+  );
   const primary = state.pointers.find((p) => p.primary) ?? state.pointers[0];
   const focusIndex = primary && primary.index >= 0 && primary.index < n ? primary.index : activeIndex;
   const focusX = focusIndex >= 0 ? slotX(g, focusIndex) : -1;
@@ -260,7 +283,10 @@ export function StringView({ state, panelId, enter = false, noPointerRow = false
             data-primary={p.primary ? 'true' : undefined}
             data-index={p.index}
             data-level={levels[k]}
-            style={{ top: g.ptrTop - (levels[k] ?? 0) * POINTER_STEP, transform: `translateX(${slotCenter(g, p.index)}px) translateX(-50%)` }}
+            style={{
+              top: g.ptrTop - (levels[k] ?? 0) * POINTER_STEP,
+              transform: `translateX(${slotCenter(g, p.index)}px) translateX(-50%)`,
+            }}
           >
             {p.name}
           </div>
@@ -271,7 +297,10 @@ export function StringView({ state, panelId, enter = false, noPointerRow = false
               key={`l-${a.from}-${a.to}`}
               className="viz-arcl"
               data-state={a.state}
-              style={{ left: (slotCenter(g, a.from) + slotCenter(g, a.to)) / 2, top: arcLabelTop(g, a, depths[k] ?? 1) }}
+              style={{
+                left: (slotCenter(g, a.from) + slotCenter(g, a.to)) / 2,
+                top: arcLabelTop(g, a, depths[k] ?? 1),
+              }}
             >
               {a.label}
             </div>

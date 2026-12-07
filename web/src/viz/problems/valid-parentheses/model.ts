@@ -37,7 +37,11 @@ export function stringPanel(
 ): StringViewState {
   return {
     kind: 'string',
-    cells: chars.map((c, k): StringCell => (exit(k) ? { value: c.value, id: c.id, state: state(k), exit: true } : { value: c.value, id: c.id, state: state(k) })),
+    cells: chars.map((c, k): StringCell =>
+      exit(k)
+        ? { value: c.value, id: c.id, state: state(k), exit: true }
+        : { value: c.value, id: c.id, state: state(k) },
+    ),
     pointers: extras.pointers ?? [],
     ranges: extras.ranges ?? [],
     arcs: extras.arcs ?? [],

@@ -59,7 +59,8 @@ export function geometry(
   const after = state.pointers.some((p) => p.index === n);
   // Desktop: shrink the cells so the whole array fits the panel (`available` px) without scrolling (VS-55), as
   // StringView does; phones keep their size and scroll. 0 = not measured (jsdom, first render).
-  const { C, G } = available > 0 ? fitCell(n + (before ? 1 : 0) + (after ? 1 : 0), compact, available) : cellGeometry(compact);
+  const { C, G } =
+    available > 0 ? fitCell(n + (before ? 1 : 0) + (after ? 1 : 0), compact, available) : cellGeometry(compact);
   const slot = C + G;
   const extra = Math.max(0, ...levels) * POINTER_STEP;
   const lift = tall ? 30 : 0;
@@ -93,7 +94,11 @@ export function centerX(g: Slots, index: number): number {
 }
 
 /** Arc path from the prototype: a cubic curve over the cells, or a small loop for `from === to`. */
-export function arcPath(g: Slots & Pick<Geometry, 'cellTop'>, arc: Pick<ArrayArc, 'from' | 'to'>, inset: boolean): string {
+export function arcPath(
+  g: Slots & Pick<Geometry, 'cellTop'>,
+  arc: Pick<ArrayArc, 'from' | 'to'>,
+  inset: boolean,
+): string {
   const y = g.cellTop - 2;
   const x0 = centerX(g, arc.from);
   if (arc.from === arc.to) return `M${x0 - 10} ${y} C${x0 - 30} ${y - 48},${x0 + 30} ${y - 48},${x0 + 10} ${y}`;
@@ -105,7 +110,11 @@ export function arcPath(g: Slots & Pick<Geometry, 'cellTop'>, arc: Pick<ArrayArc
   return `M${x1} ${y} C${x1} ${y - h},${x2} ${y - h},${x2} ${y}`;
 }
 
-export function foldOf(folds: readonly ArrayFold[] | undefined, index: number, n: number): { fold: ArrayFold; edge: 'start' | 'end' } | null {
+export function foldOf(
+  folds: readonly ArrayFold[] | undefined,
+  index: number,
+  n: number,
+): { fold: ArrayFold; edge: 'start' | 'end' } | null {
   for (const fold of folds ?? []) {
     const lo = Math.min(fold.from, fold.to);
     const hi = Math.max(fold.from, fold.to);
@@ -118,12 +127,16 @@ export function foldOf(folds: readonly ArrayFold[] | undefined, index: number, n
 }
 
 /** Transform of a folded cell: the region packs toward its edge at half spacing and shrinks (§6.3 `fold`). */
-export function foldTransform(g: Pick<Geometry, 'slot'>, index: number, fold: ArrayFold, edge: 'start' | 'end'): string {
+export function foldTransform(
+  g: Pick<Geometry, 'slot'>,
+  index: number,
+  fold: ArrayFold,
+  edge: 'start' | 'end',
+): string {
   const anchor = edge === 'start' ? fold.from : fold.to;
   const dx = (anchor - index) * g.slot * (1 - FOLD_SCALE);
   return `translateX(${dx}px) scale(0.8)`;
 }
-
 
 /** Ascending runs of numeric values: start indices of every run after the first (where a value drops). */
 export function runBreaks(values: readonly number[]): number[] {

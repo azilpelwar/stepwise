@@ -75,7 +75,11 @@ export function PairGridView({ state, panelId }: PairGridViewProps) {
           empty
         </div>
       ) : (
-        <div className={`viz-pairs${compact ? ' viz-compact' : ''}`} style={{ gridTemplateColumns: `repeat(${n}, var(--pc))` }} data-panel-kind="pairgrid">
+        <div
+          className={`viz-pairs${compact ? ' viz-compact' : ''}`}
+          style={{ gridTemplateColumns: `repeat(${n}, var(--pc))` }}
+          data-panel-kind="pairgrid"
+        >
           {items}
         </div>
       )}

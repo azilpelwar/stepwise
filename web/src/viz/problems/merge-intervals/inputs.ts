@@ -24,8 +24,14 @@ export const validateMergeIntervals: ProblemInputs['validate'] = (input) => {
   const { intervals } = (input ?? {}) as { intervals?: unknown };
   let error: string | null = null;
   if (!Array.isArray(intervals) || !intervals.every(isPair)) error = MESSAGES.intervalsFormat;
-  else if (intervals.length < LIMITS.intervals.minLength || intervals.length > LIMITS.intervals.maxLength) error = MESSAGES.intervalsLength;
-  else if (intervals.some(([s, e]) => s < LIMITS.intervals.min || e < LIMITS.intervals.min || s > LIMITS.intervals.max || e > LIMITS.intervals.max)) {
+  else if (intervals.length < LIMITS.intervals.minLength || intervals.length > LIMITS.intervals.maxLength)
+    error = MESSAGES.intervalsLength;
+  else if (
+    intervals.some(
+      ([s, e]) =>
+        s < LIMITS.intervals.min || e < LIMITS.intervals.min || s > LIMITS.intervals.max || e > LIMITS.intervals.max,
+    )
+  ) {
     error = MESSAGES.intervalsRange;
   } else if (intervals.some(([s, e]) => s > e)) error = MESSAGES.intervalsOrder;
   return error ? { ok: false, errors: { intervals: error } } : { ok: true };
@@ -49,4 +55,8 @@ export function randomMergeIntervals(seed: number): ProblemInput {
   return { intervals };
 }
 
-export const inputs: ProblemInputs = { limits: LIMITS, validate: validateMergeIntervals, randomValid: randomMergeIntervals };
+export const inputs: ProblemInputs = {
+  limits: LIMITS,
+  validate: validateMergeIntervals,
+  randomValid: randomMergeIntervals,
+};

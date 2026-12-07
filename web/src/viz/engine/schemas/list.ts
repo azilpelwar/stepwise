@@ -7,7 +7,16 @@
  * −1 sits on the start null slot, `nodes.length` on the end terminal.
  */
 import { z } from 'zod';
-import { cellValueSchema, panelKind, pointerSchema, rangeSchema, refinePointerBounds, refineSpanBounds, scenarioNameSchema, visualStateSchema } from './base';
+import {
+  cellValueSchema,
+  panelKind,
+  pointerSchema,
+  rangeSchema,
+  refinePointerBounds,
+  refineSpanBounds,
+  scenarioNameSchema,
+  visualStateSchema,
+} from './base';
 import { registerPanelSchema } from './registry';
 
 export const NULL_START_ID = 'null-start';
@@ -47,14 +56,22 @@ export const listStateSchema = z
     preview: z.array(listPreviewSchema).optional(),
   })
   .superRefine(refinePointerBounds((s) => s.nodes.length))
-  .superRefine(refineSpanBounds((s) => s.nodes.length, (s) => s.ranges, 'ranges', { ordered: true }))
+  .superRefine(
+    refineSpanBounds(
+      (s) => s.nodes.length,
+      (s) => s.ranges,
+      'ranges',
+      { ordered: true },
+    ),
+  )
   .superRefine((s, ctx) => {
     const ids = new Set<string>();
     s.nodes.forEach((n, i) => {
       if (n.id === NULL_START_ID || n.id === NULL_END_ID) {
         ctx.addIssue({ code: 'custom', path: ['nodes', i, 'id'], message: `node id "${n.id}" is reserved` });
       }
-      if (ids.has(n.id)) ctx.addIssue({ code: 'custom', path: ['nodes', i, 'id'], message: `duplicate node id "${n.id}"` });
+      if (ids.has(n.id))
+        ctx.addIssue({ code: 'custom', path: ['nodes', i, 'id'], message: `duplicate node id "${n.id}"` });
       ids.add(n.id);
     });
     s.nodes.forEach((n, i) => {
@@ -66,8 +83,10 @@ export const listStateSchema = z
       }
     });
     (s.preview ?? []).forEach((p, i) => {
-      if (!ids.has(p.from)) ctx.addIssue({ code: 'custom', path: ['preview', i, 'from'], message: `"${p.from}" is not a node id` });
-      if (p.to !== null && !ids.has(p.to)) ctx.addIssue({ code: 'custom', path: ['preview', i, 'to'], message: `"${p.to}" is not a node id` });
+      if (!ids.has(p.from))
+        ctx.addIssue({ code: 'custom', path: ['preview', i, 'from'], message: `"${p.from}" is not a node id` });
+      if (p.to !== null && !ids.has(p.to))
+        ctx.addIssue({ code: 'custom', path: ['preview', i, 'to'], message: `"${p.to}" is not a node id` });
     });
     if (s.pointers.some((p) => p.index === -1) && !s.nullStart) {
       ctx.addIssue({ code: 'custom', path: ['pointers'], message: 'a pointer at -1 needs nullStart' });
@@ -81,7 +100,10 @@ export type ListRange = LinkedListViewState['ranges'][number];
 export type ListPreview = NonNullable<LinkedListViewState['preview']>[number];
 
 /** Where a node's null arrow is drawn (see `nullAt`). */
-export function nullSide(state: Pick<LinkedListViewState, 'nodes' | 'nullStart'>, index: number): 'start' | 'end' | 'below' {
+export function nullSide(
+  state: Pick<LinkedListViewState, 'nodes' | 'nullStart'>,
+  index: number,
+): 'start' | 'end' | 'below' {
   const node = state.nodes[index];
   if (node?.nullAt) return node.nullAt;
   if (index === state.nodes.length - 1) return 'end';

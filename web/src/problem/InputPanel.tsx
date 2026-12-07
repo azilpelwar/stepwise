@@ -21,7 +21,16 @@ export type InputPanelProps = {
   collapsible: boolean;
 };
 
-export function InputPanel({ labels, active, onExample, fields, inputs, current, onRun, collapsible }: InputPanelProps) {
+export function InputPanel({
+  labels,
+  active,
+  onExample,
+  fields,
+  inputs,
+  current,
+  onRun,
+  collapsible,
+}: InputPanelProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   return (
@@ -54,7 +63,9 @@ export function InputPanel({ labels, active, onExample, fields, inputs, current,
           Custom
         </button>
       </div>
-      {formOpen ? <CustomInputForm key={formKey} fields={fields} inputs={inputs} initial={current} onRun={onRun} /> : null}
+      {formOpen ? (
+        <CustomInputForm key={formKey} fields={fields} inputs={inputs} initial={current} onRun={onRun} />
+      ) : null}
     </PanelCard>
   );
 }

@@ -5,7 +5,12 @@
 import type { Json, Scenario } from '../engine/types';
 
 /** Name of element `index` of input `field`, whose value is `value`; undefined when the scenario has none. */
-export function nameAt(names: Scenario['names'] | undefined, field: string, index: number, value: Json): string | undefined {
+export function nameAt(
+  names: Scenario['names'] | undefined,
+  field: string,
+  index: number,
+  value: Json,
+): string | undefined {
   const entry = names?.[field];
   if (!entry) return undefined;
   if (Array.isArray(entry)) return entry[index];
@@ -13,6 +18,10 @@ export function nameAt(names: Scenario['names'] | undefined, field: string, inde
 }
 
 /** Names of every element of `values` (undefined where there is none). */
-export function namesFor(names: Scenario['names'] | undefined, field: string, values: readonly Json[]): Array<string | undefined> {
+export function namesFor(
+  names: Scenario['names'] | undefined,
+  field: string,
+  values: readonly Json[],
+): Array<string | undefined> {
   return values.map((v, i) => nameAt(names, field, i, v));
 }

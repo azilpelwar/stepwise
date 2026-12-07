@@ -22,7 +22,13 @@ export const TREE_TAG_H = 22;
  * VS-51 40px nodes (34px compact). Named trees get wider slots and taller levels so names under a node clear the
  * tags above its children. Deep trees use shorter levels. `top` reserves the tag lane above the root.
  */
-export function treeGeo(opts: { compact: boolean; named: boolean; depth: number; tagRows: number; gutter: boolean }): TreeGeo {
+export function treeGeo(opts: {
+  compact: boolean;
+  named: boolean;
+  depth: number;
+  tagRows: number;
+  gutter: boolean;
+}): TreeGeo {
   const node = opts.compact ? 34 : 40;
   const slot = opts.named ? (opts.compact ? 52 : 60) : opts.compact ? 40 : 48;
   const base = opts.named ? 80 : 66;
@@ -65,7 +71,9 @@ export function placeTree(t: TreeShape): TreePlacement {
 /** Parent → child pairs of a tree (only nodes that exist). */
 export function treeEdges(t: TreeShape): Array<[string, string]> {
   const ids = new Set(t.nodes.map((n) => n.id));
-  return t.nodes.flatMap((n) => n.children.filter((c): c is string => c !== null && ids.has(c)).map((c): [string, string] => [n.id, c]));
+  return t.nodes.flatMap((n) =>
+    n.children.filter((c): c is string => c !== null && ids.has(c)).map((c): [string, string] => [n.id, c]),
+  );
 }
 
 /** Level-order values of a tree with `null` for missing children (LeetCode form, trailing nulls dropped). */

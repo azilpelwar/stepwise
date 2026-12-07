@@ -216,10 +216,9 @@ describe('Catalogue', () => {
       renderRoute('/?difficulty=extreme&pattern=trees&status=done');
       await loaded();
       expect(screen.getAllByRole('link', { name: /#\d+/ })).toHaveLength(3);
-      expect(within(screen.getByRole('group', { name: 'Difficulty' })).getByRole('button', { name: 'All' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
+      expect(
+        within(screen.getByRole('group', { name: 'Difficulty' })).getByRole('button', { name: 'All' }),
+      ).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByRole('combobox', { name: 'Pattern' })).toHaveValue('all');
     });
   });

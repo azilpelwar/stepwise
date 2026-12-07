@@ -31,7 +31,8 @@ export const traceBruteForce: Tracer = (input, options) => {
   const settle = () => {
     for (const c of grid) if (c.state === 'active') c.state = 'done';
   };
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: BRUTE_FORCE_COUNTER, value: checks } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: BRUTE_FORCE_COUNTER, value: checks } });
 
   push({
     step: 'init',
@@ -46,7 +47,9 @@ export const traceBruteForce: Tracer = (input, options) => {
       step: 'loop-i',
       narration: `Fix i = ${i} (value ${nums[i]}) and pair it with every later position.`,
       panels: {
-        nums: numsPanel(nums, (k) => (k < i ? 'done' : k === i ? 'active' : 'default'), names, { pointers: [{ name: 'i', index: i, primary: true }] }),
+        nums: numsPanel(nums, (k) => (k < i ? 'done' : k === i ? 'active' : 'default'), names, {
+          pointers: [{ name: 'i', index: i, primary: true }],
+        }),
         pairs: pairs(),
       },
       vars: vars(i),
@@ -62,7 +65,12 @@ export const traceBruteForce: Tracer = (input, options) => {
       const state = (k: number): VisualState =>
         ok && (k === i || k === j) ? 'found' : k < i ? 'done' : k === i ? 'active' : k === j ? 'compare' : 'default';
       const arcs: ArrayArc[] = [
-        { from: i, to: j, label: ok ? `${a} + ${par(b)} = ${sum}` : `${a} + ${par(b)} = ${sum} ≠ ${target}`, state: ok ? 'found' : 'compare' },
+        {
+          from: i,
+          to: j,
+          label: ok ? `${a} + ${par(b)} = ${sum}` : `${a} + ${par(b)} = ${sum} ≠ ${target}`,
+          state: ok ? 'found' : 'compare',
+        },
       ];
       const pointers = [
         { name: 'i', index: i, primary: true },
@@ -71,7 +79,9 @@ export const traceBruteForce: Tracer = (input, options) => {
       const panels = { nums: numsPanel(nums, state, names, { pointers, arcs }), pairs: pairs() };
       push({
         step: 'check',
-        narration: ok ? `${a} + ${par(b)} = ${target}. This pair works.` : `${a} + ${par(b)} = ${sum}, not ${target}. Next pair.`,
+        narration: ok
+          ? `${a} + ${par(b)} = ${target}. This pair works.`
+          : `${a} + ${par(b)} = ${sum}, not ${target}. Next pair.`,
         panels,
         vars: vars(i, j, sum),
         ...(ok ? { keyMoment: { label: 'Found the pair' } } : {}),

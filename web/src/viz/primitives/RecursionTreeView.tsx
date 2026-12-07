@@ -40,7 +40,11 @@ function Node({ p, panelId }: { p: Placed; panelId?: string }) {
     >
       {node.memo ? <span className="viz-rt-memo">memo</span> : <span className="viz-rt-k">{node.label}</span>}
       {node.value !== undefined && node.value !== null ? (
-        <span key={String(node.value)} className={`viz-rt-val${entering ? '' : ` ${MOTION_CLASS.emphasize}`}`} data-value="true">
+        <span
+          key={String(node.value)}
+          className={`viz-rt-val${entering ? '' : ` ${MOTION_CLASS.emphasize}`}`}
+          data-value="true"
+        >
           {node.value}
         </span>
       ) : null}
@@ -52,7 +56,14 @@ function Node({ p, panelId }: { p: Placed; panelId?: string }) {
 function Edge({ d, hot }: { d: string; hot: boolean }) {
   const motion = useVizMotion();
   const animate = useMountValue(motion.effects);
-  return <path d={d} pathLength={1} className={animate ? MOTION_CLASS.connect : undefined} data-hot={hot ? 'true' : undefined} />;
+  return (
+    <path
+      d={d}
+      pathLength={1}
+      className={animate ? MOTION_CLASS.connect : undefined}
+      data-hot={hot ? 'true' : undefined}
+    />
+  );
 }
 
 /** Width available to the tree, for scaling it down to fit (VS-55). */
@@ -132,7 +143,13 @@ export function RecursionTreeView({ state, panelId }: RecursionTreeViewProps) {
       const left = ordered.flatMap((v) => [`${v.l - pad} ${v.t - pad}`, `${v.l - pad} ${v.b + pad}`]);
       const right = [...ordered].reverse().flatMap((v) => [`${v.r + pad} ${v.b + pad}`, `${v.r + pad} ${v.t - pad}`]);
       const top = ordered[0]!;
-      return { id: n.id, group: n.group as string, d: `M${[...left, ...right].join(' L')} Z`, lx: top.l - pad, ly: top.t - pad - 3 };
+      return {
+        id: n.id,
+        group: n.group as string,
+        d: `M${[...left, ...right].join(' L')} Z`,
+        lx: top.l - pad,
+        ly: top.t - pad - 3,
+      };
     });
 
   const scale = available ? Math.min(1, Math.max(MIN_SCALE, available / width)) : 1;

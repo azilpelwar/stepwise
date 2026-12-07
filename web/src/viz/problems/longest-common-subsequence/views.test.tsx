@@ -24,7 +24,9 @@ describe('lcs-strings panel (P11 lead panel over two StringViews)', () => {
     expect(validatePanel(state)).toEqual({ ok: true, kind: 'lcs-strings' });
     expect([...panelElementIds(state)]).toEqual(['a0', 'a1', 'b0', 'b1']);
     expect(validatePanel({ ...state, links: [{ from: 2, to: 0, state: 'found' }] })).toMatchObject({ ok: false });
-    expect(validatePanel(stringsPanel('ab', '', { topPointers: [{ name: 'i - 1', index: 3 }] }))).toMatchObject({ ok: false });
+    expect(validatePanel(stringsPanel('ab', '', { topPointers: [{ name: 'i - 1', index: 3 }] }))).toMatchObject({
+      ok: false,
+    });
   });
 
   it('renders both strings with labels, states and a line per link', async () => {
@@ -32,7 +34,9 @@ describe('lcs-strings panel (P11 lead panel over two StringViews)', () => {
     expect(getByText('text1')).toBeTruthy();
     expect(getByText('text2')).toBeTruthy();
     expect(container.querySelectorAll('[data-panel-kind="string"]')).toHaveLength(2);
-    expect(container.querySelector('[data-viz-panel="strings"][data-viz-el="a0"]')?.getAttribute('data-state')).toBe('found');
+    expect(container.querySelector('[data-viz-panel="strings"][data-viz-el="a0"]')?.getAttribute('data-state')).toBe(
+      'found',
+    );
     expect(container.querySelector('[data-viz-el="a1"] s')).not.toBeNull();
     expect(container.querySelectorAll('.lcs-lines path')).toHaveLength(2);
     expect(container.querySelector('.lcs-lines path[data-state="rejected"]')).not.toBeNull();
@@ -80,9 +84,25 @@ describe('lcs-strings panel (P11 lead panel over two StringViews)', () => {
 });
 
 describe('lcs-table panel (DPTableView that fits its panel, VS-55)', () => {
-  const t = tablePanel([tableRow(2, () => 0, () => 'done'), tableRow(2, (j) => (j === 0 ? 0 : null), () => 'default', 'a')], 'xy', {
-    tags: [{ name: 'j', col: 1, primary: true }],
-  });
+  const t = tablePanel(
+    [
+      tableRow(
+        2,
+        () => 0,
+        () => 'done',
+      ),
+      tableRow(
+        2,
+        (j) => (j === 0 ? 0 : null),
+        () => 'default',
+        'a',
+      ),
+    ],
+    'xy',
+    {
+      tags: [{ name: 'j', col: 1, primary: true }],
+    },
+  );
 
   it('validates as a DP table under its own kind', () => {
     expect(validatePanel(t)).toEqual({ ok: true, kind: 'lcs-table' });
@@ -117,7 +137,23 @@ describe('lcs frame description (NFR-2)', () => {
   });
 
   it('describes the lcs-table as a DP table', () => {
-    const table = tablePanel([tableRow(1, () => 0, () => 'done', '""'), tableRow(1, (j) => (j === 0 ? 0 : null), () => 'default', 'a')], 'a');
+    const table = tablePanel(
+      [
+        tableRow(
+          1,
+          () => 0,
+          () => 'done',
+          '""',
+        ),
+        tableRow(
+          1,
+          (j) => (j === 0 ? 0 : null),
+          () => 'default',
+          'a',
+        ),
+      ],
+      'a',
+    );
     expect(describeFrame('Fill.', { table })).toBe('Fill. table: "" [0, 0]; a [0, _].');
   });
 });

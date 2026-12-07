@@ -40,14 +40,18 @@ export const explainReverse: ProblemExplainer = ({ input, scenario, watchOut }) 
         n === 0
           ? 'With no nodes, head itself is null: the list ends before it starts.'
           : `The last node, ${label(n - 1)}, points to null: that marks the end.`,
-      panels: { list: listPanel(values, forward, (k) => (k === n - 1 ? 'compare' : 'default'), names, { pointers: head(0) }) },
+      panels: {
+        list: listPanel(values, forward, (k) => (k === n - 1 ? 'compare' : 'default'), names, { pointers: head(0) }),
+      },
       goal: '',
     },
     {
       chapter: 'goal',
       narration:
         scenario?.narration.goal ??
-        (n === 0 ? 'Reverse the list. With no nodes, there are no arrows to turn.' : 'Make every arrow point the other way, so the last node comes first.'),
+        (n === 0
+          ? 'Reverse the list. With no nodes, there are no arrows to turn.'
+          : 'Make every arrow point the other way, so the last node comes first.'),
       panels: { list: listPanel(values, forward, all('compare'), names, { pointers: head(0), preview }) },
       goal: chain(reversed),
     },
@@ -59,13 +63,33 @@ export const explainReverse: ProblemExplainer = ({ input, scenario, watchOut }) 
           : n === 1
             ? `One node: ${label(0)} is already its own reverse.`
             : `Now ${label(n - 1)} comes first and ${label(0)} points to null.`,
-      panels: { list: listPanel(values, back, all('found'), names, { pointers: head(n === 0 ? 0 : n - 1) }, n === 1 ? ['end'] : []) },
+      panels: {
+        list: listPanel(
+          values,
+          back,
+          all('found'),
+          names,
+          { pointers: head(n === 0 ? 0 : n - 1) },
+          n === 1 ? ['end'] : [],
+        ),
+      },
       goal: '',
     },
     {
       chapter: 'answer',
-      narration: scenario?.narration.answer ?? (n === 0 ? 'Return null, the empty list.' : `Return the new head. The list now reads ${chain(reversed)}.`),
-      panels: { list: listPanel(values, back, all('found'), names, { pointers: head(n === 0 ? 0 : n - 1) }, n === 1 ? ['end'] : []) },
+      narration:
+        scenario?.narration.answer ??
+        (n === 0 ? 'Return null, the empty list.' : `Return the new head. The list now reads ${chain(reversed)}.`),
+      panels: {
+        list: listPanel(
+          values,
+          back,
+          all('found'),
+          names,
+          { pointers: head(n === 0 ? 0 : n - 1) },
+          n === 1 ? ['end'] : [],
+        ),
+      },
       output: reversed,
       goal: '',
     },
@@ -81,10 +105,17 @@ export const explainReverse: ProblemExplainer = ({ input, scenario, watchOut }) 
           back,
           (k) => (n > 1 && k === 0 ? 'rejected' : k === n - 1 ? 'found' : 'default'),
           names,
-          { pointers: n === 0 ? [{ name: 'new head', index: 0, primary: true }] : n === 1 ? [{ name: 'new head', index: 0, primary: true }] : [
-            { name: 'new head', index: n - 1, primary: true },
-            { name: 'old head', index: 0 },
-          ] },
+          {
+            pointers:
+              n === 0
+                ? [{ name: 'new head', index: 0, primary: true }]
+                : n === 1
+                  ? [{ name: 'new head', index: 0, primary: true }]
+                  : [
+                      { name: 'new head', index: n - 1, primary: true },
+                      { name: 'old head', index: 0 },
+                    ],
+          },
           n === 1 ? ['end'] : [],
         ),
       },

@@ -8,7 +8,19 @@
 import type { SeriesViewState } from '../../engine/schemas/series';
 import type { TimelineEvent } from '../../engine/schemas/timeline';
 import type { Frame, Json, Tracer, VisualState } from '../../engine/types';
-import { asIntervals, barsOf, fit, intervalNames, iv, ivList, outputOf, plural, timelineAxis, timelinePanel, toJson } from './model';
+import {
+  asIntervals,
+  barsOf,
+  fit,
+  intervalNames,
+  iv,
+  ivList,
+  outputOf,
+  plural,
+  timelineAxis,
+  timelinePanel,
+  toJson,
+} from './model';
 
 export const EVENT_COUNT_COUNTER = 'events read';
 
@@ -34,7 +46,15 @@ export const traceEventCount: Tracer = (input, options) => {
   let read = 0;
 
   // Peak of the count, so the step line's scale stays fixed for the whole trace.
-  const all = intervals.flatMap(([s, e]) => [[s, 1], [e, -1]] as const).sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const all = intervals
+    .flatMap(
+      ([s, e]) =>
+        [
+          [s, 1],
+          [e, -1],
+        ] as const,
+    )
+    .sort((a, b) => a[0] - b[0] || b[1] - a[1]);
   let peak = 0;
   all.reduce((c, [, d]) => {
     peak = Math.max(peak, c + d);
@@ -79,12 +99,18 @@ export const traceEventCount: Tracer = (input, options) => {
     }),
     count: countPanel(countLast),
   });
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: EVENT_COUNT_COUNTER, value: read } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: EVENT_COUNT_COUNTER, value: read } });
 
   push({
     step: 'init',
-    narration: 'Each interval will become two events: +1 where it starts and −1 where it ends. active counts the open ones.',
-    panels: panels(() => 'default', () => 'default', () => 'default'),
+    narration:
+      'Each interval will become two events: +1 where it starts and −1 where it ends. active counts the open ones.',
+    panels: panels(
+      () => 'default',
+      () => 'default',
+      () => 'default',
+    ),
     vars: vars(),
   });
 
@@ -110,7 +136,11 @@ export const traceEventCount: Tracer = (input, options) => {
       n > 0
         ? 'Sort the events by point. At the same point +1 comes first, so touching intervals stay joined.'
         : 'There are no events to sort.',
-    panels: panels(() => 'default', () => 'default', () => 'default'),
+    panels: panels(
+      () => 'default',
+      () => 'default',
+      () => 'default',
+    ),
     vars: vars(),
   });
 
@@ -120,9 +150,15 @@ export const traceEventCount: Tracer = (input, options) => {
     read++;
     const { at: point, delta } = e;
     const done = (x: Ev) => (orderOf.get(x.id) as number) <= r;
-    const bar = (j: number): VisualState => (j === e.owner ? 'active' : closed.has(j) ? 'done' : opened.has(j) ? 'range' : 'default');
+    const bar = (j: number): VisualState =>
+      j === e.owner ? 'active' : closed.has(j) ? 'done' : opened.has(j) ? 'range' : 'default';
     const evState = (x: Ev): VisualState => (x.id === e.id ? 'active' : done(x) ? 'done' : 'default');
-    const fly = { kind: 'fly' as const, from: { panel: 'timeline', id: e.id }, to: { panel: 'count', id: String(r) }, label: delta > 0 ? '+1' : '−1' };
+    const fly = {
+      kind: 'fly' as const,
+      from: { panel: 'timeline', id: e.id },
+      to: { panel: 'count', id: String(r) },
+      label: delta > 0 ? '+1' : '−1',
+    };
 
     if (delta === 1) {
       const opens = active === 0;
@@ -180,7 +216,13 @@ export const traceEventCount: Tracer = (input, options) => {
             `Return ${ivList(merged)}. Same answer, but it also stored ${plural(events.length, 'event', 'events')}.`,
             `Return the ${plural(merged.length, 'merged interval', 'merged intervals')}. Same answer, but it also stored ${plural(events.length, 'event', 'events')}.`,
           ),
-    panels: panels(() => 'done', () => 'done', () => 'found', undefined, 'done'),
+    panels: panels(
+      () => 'done',
+      () => 'done',
+      () => 'found',
+      undefined,
+      'done',
+    ),
     vars: vars(),
     keyMoment: { label: 'Same answer, more memory' },
     compare: {

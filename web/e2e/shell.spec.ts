@@ -47,12 +47,15 @@ test.describe('App shell (FR-1, FR-2, FR-52)', () => {
     await expect(page).toHaveURL('/');
   });
 
-  test('the shell publishes the mobile nav height as --app-nav-h; fixed bars sit right above the nav', async ({ page }) => {
+  test('the shell publishes the mobile nav height as --app-nav-h; fixed bars sit right above the nav', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/p/two-sum?view=solution');
     const mobile = page.getByRole('navigation', { name: 'Main mobile' });
     const navBox = (await mobile.boundingBox())!;
-    const navVar = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--app-nav-h').trim());
+    const navVar = () =>
+      page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--app-nav-h').trim());
     await expect.poll(navVar).toBe(`${Math.round(navBox.height)}px`);
     const player = (await page.locator('.sw-player-fixed').boundingBox())!;
     expect(Math.abs(player.y + player.height - navBox.y)).toBeLessThanOrEqual(1);

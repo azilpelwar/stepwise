@@ -34,7 +34,8 @@ export const validateSearch: ProblemInputs['validate'] = (input) => {
   const errors: Record<string, string> = {};
   const { nums, target } = (input ?? {}) as { nums?: unknown; target?: unknown };
   if (!Array.isArray(nums) || !nums.every(isInt)) errors.nums = MESSAGES.numsFormat;
-  else if (nums.length < LIMITS.nums.minLength || nums.length > LIMITS.nums.maxLength) errors.nums = MESSAGES.numsLength;
+  else if (nums.length < LIMITS.nums.minLength || nums.length > LIMITS.nums.maxLength)
+    errors.nums = MESSAGES.numsLength;
   else if (nums.some((v) => v < LIMITS.nums.min || v > LIMITS.nums.max)) errors.nums = MESSAGES.numsRange;
   else if (!isRotatedSorted(nums)) errors.nums = MESSAGES.rotated;
   if (!(isInt(target) && target >= LIMITS.target.min && target <= LIMITS.target.max)) errors.target = MESSAGES.target;

@@ -55,7 +55,15 @@ describe('parseSnippet', () => {
     const p = parseSnippet(src, 'typescript');
     expect(p.stepKeys).toEqual(['init', 'return']);
     expect(p.regionStepKeys).toEqual(['sift']);
-    expect(p.lines.map((l) => l.region)).toEqual(['helpers', 'helpers', 'helpers', 'helpers', 'definitions', null, null]);
+    expect(p.lines.map((l) => l.region)).toEqual([
+      'helpers',
+      'helpers',
+      'helpers',
+      'helpers',
+      'definitions',
+      null,
+      null,
+    ]);
     expect(p.lines[1]?.steps).toEqual(['sift']);
     expect(p.code).not.toContain('region');
   });

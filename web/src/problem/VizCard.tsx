@@ -63,9 +63,18 @@ function toSlot(slot: LayoutSlot, pieces: VizPieces, lead: boolean, ioFocus: str
   for (const piece of slot.below ?? []) {
     if (piece === 'goal' && pieces.goal !== undefined) content.push(<GoalLine key="goal" text={pieces.goal} />);
     if (piece === 'result' && pieces.result)
-      content.push(<ResultCard key="result" value={pieces.result.value} label={pieces.result.label} details={pieces.result.details} />);
+      content.push(
+        <ResultCard
+          key="result"
+          value={pieces.result.value}
+          label={pieces.result.label}
+          details={pieces.result.details}
+        />,
+      );
     if (piece === 'counter' && pieces.counter) {
-      content.push(<Counter key="counter" title="operations" label={pieces.counter.label} value={pieces.counter.value} />);
+      content.push(
+        <Counter key="counter" title="operations" label={pieces.counter.label} value={pieces.counter.value} />,
+      );
       if (pieces.compare) {
         const c = pieces.compare;
         content.push(
@@ -126,7 +135,8 @@ export const VizCard = forwardRef<HTMLElement, VizCardProps>(function VizCard(p,
     if (!wrap) return;
     for (const el of wrap.querySelectorAll('.sw-io-hl')) el.classList.remove('sw-io-hl');
     if (mode === 'panel') {
-      for (const el of wrap.querySelectorAll<HTMLElement>('[data-slot]')) if (el.dataset.slot === p.ioFocus) el.classList.add('sw-io-hl');
+      for (const el of wrap.querySelectorAll<HTMLElement>('[data-slot]'))
+        if (el.dataset.slot === p.ioFocus) el.classList.add('sw-io-hl');
     }
   });
   return (

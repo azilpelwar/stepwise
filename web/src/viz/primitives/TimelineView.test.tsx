@@ -38,13 +38,24 @@ describe('timeline schema (VS-21)', () => {
 
   it('rejects reversed intervals, values off the axis, duplicate lanes or ids, and a bad axis', () => {
     const bad = (over: Partial<TimelineViewState>) => validatePanel(base(over));
-    expect(bad({ bars: [{ id: '0', start: 5, end: 4, state: 'default', lane: 0 }], axis: { min: 0, max: 10 } })).toMatchObject({ ok: false });
+    expect(
+      bad({ bars: [{ id: '0', start: 5, end: 4, state: 'default', lane: 0 }], axis: { min: 0, max: 10 } }),
+    ).toMatchObject({ ok: false });
     expect(bad({ output: [{ id: 'm0', start: 9, end: 21, state: 'found' }] })).toMatchObject({ ok: false });
-    expect(bad({ bars: [{ id: '0', start: 9, end: 10, state: 'default', lane: 0 }, { id: '1', start: 9, end: 10, state: 'default', lane: 0 }] })).toMatchObject({ ok: false });
+    expect(
+      bad({
+        bars: [
+          { id: '0', start: 9, end: 10, state: 'default', lane: 0 },
+          { id: '1', start: 9, end: 10, state: 'default', lane: 0 },
+        ],
+      }),
+    ).toMatchObject({ ok: false });
     expect(bad({ output: [{ id: '0', start: 9, end: 10, state: 'found' }] })).toMatchObject({ ok: false });
     expect(bad({ axis: { min: 5, max: 5 }, bars: [] })).toMatchObject({ ok: false });
     expect(bad({ sweep: { at: 30 } })).toMatchObject({ ok: false });
-    expect(bad({ events: [{ id: TIMELINE_SWEEP_ID, at: 9, delta: 1, state: 'default' }] })).toMatchObject({ ok: false });
+    expect(bad({ events: [{ id: TIMELINE_SWEEP_ID, at: 9, delta: 1, state: 'default' }] })).toMatchObject({
+      ok: false,
+    });
   });
 });
 
@@ -55,7 +66,13 @@ describe('timeline geometry', () => {
     expect(timelineTicks({ min: 0, max: 25 }, false)).toEqual([0, 5, 10, 15, 20, 25]);
     expect(timelineTicks({ min: 0, max: 24 }, true)).toEqual([0, 4, 8, 12, 16, 20, 24]);
     expect([barLabelPlace(0, 50), barLabelPlace(40, 90), barLabelPlace(5, 95)]).toEqual(['after', 'before', 'inside']);
-    const ev = (id: string, at: number, order?: number) => ({ id, at, delta: 1 as const, state: 'default' as const, ...(order ? { order } : {}) });
+    const ev = (id: string, at: number, order?: number) => ({
+      id,
+      at,
+      delta: 1 as const,
+      state: 'default' as const,
+      ...(order ? { order } : {}),
+    });
     expect(eventRows([ev('a', 4), ev('b', 4), ev('c', 7)])).toEqual({ rows: [0, 1, 0], count: 2 });
     expect(eventRows([ev('a', 4, 3), ev('b', 4, 2)])).toEqual({ rows: [1, 0], count: 2 });
     // Measured phone track (265px for 0…23, ~11.5px per unit): markers one unit apart would touch, so they alternate
@@ -112,7 +129,17 @@ describe('TimelineView', () => {
     const r = renderInMotion(<TimelineView state={one} panelId="timeline" />, 'forward-one');
     const bar = r.container.querySelector<HTMLElement>('.viz-tl-obar');
     expect(r.container.querySelector('.viz-tl-olab')).toHaveTextContent('[9, 11]');
-    r.rerenderIn(<TimelineView state={base({ output: [{ id: 'm0', start: 9, end: 12, state: 'active' }, { id: 'm1', start: 14, end: 16, state: 'new' }] })} panelId="timeline" />);
+    r.rerenderIn(
+      <TimelineView
+        state={base({
+          output: [
+            { id: 'm0', start: 9, end: 12, state: 'active' },
+            { id: 'm1', start: 14, end: 16, state: 'new' },
+          ],
+        })}
+        panelId="timeline"
+      />,
+    );
     const out = [...r.container.querySelectorAll<HTMLElement>('.viz-tl-obar')];
     expect(out[0]).toBe(bar);
     expect(out[0]?.style.width).toBe('25%');
@@ -149,7 +176,9 @@ describe('TimelineView', () => {
   });
 
   it.each(VISUAL_STATES)('renders the %s state with its non-colour cue', (state: VisualState) => {
-    const { container } = renderInMotion(<TimelineView state={base({ bars: [{ id: '0', start: 9, end: 11, state, lane: 0 }] })} />);
+    const { container } = renderInMotion(
+      <TimelineView state={base({ bars: [{ id: '0', start: 9, end: 11, state, lane: 0 }] })} />,
+    );
     const bar = bars(container)[0]!;
     expect(bar).toHaveAttribute('data-state', state);
     expect(Boolean(bar.querySelector('[data-cue="check"]'))).toBe(state === 'found');
@@ -166,13 +195,19 @@ describe('TimelineView', () => {
 
   it('describes its state for the stage label (NFR-2)', () => {
     const s = base({ output: [{ id: 'm0', start: 9, end: 12, state: 'found' }], sweep: { at: 10 } });
-    expect(describeTimeline('timeline', s)).toEqual(['timeline: [9, 11], [14, 16], [10, 12]', 'merged: [9, 12]', 'sweep at 10']);
+    expect(describeTimeline('timeline', s)).toEqual([
+      'timeline: [9, 11], [14, 16], [10, 12]',
+      'merged: [9, 12]',
+      'sweep at 10',
+    ]);
   });
 
   it('has no serious axe violations', async () => {
     const { container } = renderInMotion(
       <div role="img" aria-label="timeline">
-        <TimelineView state={base({ sweep: { at: 10, label: 'start' }, output: [{ id: 'm0', start: 9, end: 12, state: 'found' }] })} />
+        <TimelineView
+          state={base({ sweep: { at: 10, label: 'start' }, output: [{ id: 'm0', start: 9, end: 12, state: 'found' }] })}
+        />
       </div>,
     );
     expect(await testAxe(container)).toEqual([]);

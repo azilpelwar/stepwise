@@ -4,7 +4,9 @@
  */
 import type { ProblemLayout } from '../types';
 
-export const explainerLayout: ProblemLayout = [{ panel: 'prices', title: [{ code: 'prices' }], below: ['goal', 'result'] }];
+export const explainerLayout: ProblemLayout = [
+  { panel: 'prices', title: [{ code: 'prices' }], below: ['goal', 'result'] },
+];
 
 export const onePassLayout: ProblemLayout = [
   { panel: 'prices', title: [{ code: 'prices' }, ' · ', { code: 'low' }, ' is the min so far'], below: ['result'] },

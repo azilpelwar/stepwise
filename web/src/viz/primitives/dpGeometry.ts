@@ -50,7 +50,22 @@ export function dpGeometry(s: DPTableViewState, compact: boolean): DPGeometry {
     const top = ARC_ROOM;
     const base = top + Math.max(0, cols - 1) * rise + C + RISER_MIN;
     const width = Math.max(0, cols * (C + G) - G);
-    return { mode: 'stairs', C, G, rows, cols, width, height: base + COL_LABEL_ROW, left: 0, top, rise, base, tagTop: 0, labelTop: base + 4, rowLabelWidth: 0 };
+    return {
+      mode: 'stairs',
+      C,
+      G,
+      rows,
+      cols,
+      width,
+      height: base + COL_LABEL_ROW,
+      left: 0,
+      top,
+      rise,
+      base,
+      tagTop: 0,
+      labelTop: base + 4,
+      rowLabelWidth: 0,
+    };
   }
   const { C, G } = cellGeometry(compact);
   const rl = rowLabelWidth(s);
@@ -60,7 +75,22 @@ export function dpGeometry(s: DPTableViewState, compact: boolean): DPGeometry {
   const top = labelTop + (s.colLabels ? COL_LABEL_ROW : 0);
   const base = top + Math.max(0, rows * (C + G) - G);
   const width = left + Math.max(0, cols * (C + G) - G);
-  return { mode: 'table', C, G, rows, cols, width, height: base + 4, left, top, rise: 0, base, tagTop, labelTop, rowLabelWidth: rl };
+  return {
+    mode: 'table',
+    C,
+    G,
+    rows,
+    cols,
+    width,
+    height: base + 4,
+    left,
+    top,
+    rise: 0,
+    base,
+    tagTop,
+    labelTop,
+    rowLabelWidth: rl,
+  };
 }
 
 /** Box of cell (r, c). */
@@ -103,7 +133,8 @@ function exitPoint(b: Box, d: Pt, pad: number): Pt {
 /** Arrowhead triangle at `end`, pointing along `from → end`. */
 export function arrowHead(from: Pt, end: Pt, size = 6): string {
   const a = Math.atan2(end.y - from.y, end.x - from.x);
-  const p = (da: number) => `${(end.x - size * Math.cos(a + da)).toFixed(1)} ${(end.y - size * Math.sin(a + da)).toFixed(1)}`;
+  const p = (da: number) =>
+    `${(end.x - size * Math.cos(a + da)).toFixed(1)} ${(end.y - size * Math.sin(a + da)).toFixed(1)}`;
   return `M${end.x.toFixed(1)} ${end.y.toFixed(1)} L${p(0.45)} L${p(-0.45)} Z`;
 }
 

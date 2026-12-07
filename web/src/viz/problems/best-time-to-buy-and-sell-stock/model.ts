@@ -9,7 +9,10 @@ export function asStock(input: ProblemInput): StockInput {
   return { prices: [...(input.prices as number[])] };
 }
 
-export function pricesNames(names: Scenario['names'] | undefined, prices: readonly number[]): Array<string | undefined> {
+export function pricesNames(
+  names: Scenario['names'] | undefined,
+  prices: readonly number[],
+): Array<string | undefined> {
   return namesFor(names, 'prices', prices);
 }
 

@@ -6,7 +6,21 @@
 import type { TimelineViewState } from '../../engine/schemas/timeline';
 import type { VisualState } from '../../engine/types';
 import type { ProblemExplainer, ProblemExplainerFrame } from '../types';
-import { asIntervals, barsOf, fit, intervalNames, iv, ivList, mergeGroups, outputOf, plural, timelineAxis, timelinePanel, toJson, type Interval } from './model';
+import {
+  asIntervals,
+  barsOf,
+  fit,
+  intervalNames,
+  iv,
+  ivList,
+  mergeGroups,
+  outputOf,
+  plural,
+  timelineAxis,
+  timelinePanel,
+  toJson,
+  type Interval,
+} from './model';
 
 export const GOAL_LINE = 'Combine every group of overlapping intervals.';
 
@@ -34,7 +48,9 @@ export const explainMergeIntervals: ProblemExplainer = ({ input, scenario, watch
   const meaning = scenario?.mapping.find(([from]) => from === 'intervals')?.[1];
 
   const panels = (state: (k: number) => VisualState, withOutput = false, sweep: TimelineViewState['sweep'] = null) => ({
-    timeline: timelinePanel(axis, barsOf(intervals, state, names), withOutput ? outputOf(merged, () => 'found') : [], { sweep }),
+    timeline: timelinePanel(axis, barsOf(intervals, state, names), withOutput ? outputOf(merged, () => 'found') : [], {
+      sweep,
+    }),
   });
   const overlap = firstOverlap(intervals, false) ?? firstOverlap(intervals, true);
   const first = intervals[0];
@@ -43,7 +59,10 @@ export const explainMergeIntervals: ProblemExplainer = ({ input, scenario, watch
     {
       chapter: 'input',
       narration: meaning
-        ? fit(`intervals holds the ${meaning}: one bar per interval, in input order.`, `intervals holds the ${meaning}.`)
+        ? fit(
+            `intervals holds the ${meaning}: one bar per interval, in input order.`,
+            `intervals holds the ${meaning}.`,
+          )
         : `intervals is a list of ${plural(n, 'interval', 'intervals')}, each [start, end]: one bar per interval, in input order.`,
       panels: panels(() => 'default'),
       enter: true,
@@ -51,13 +70,16 @@ export const explainMergeIntervals: ProblemExplainer = ({ input, scenario, watch
     },
     {
       chapter: 'input',
-      narration: first ? `The first one, ${iv(first)}, covers the number line from ${first[0]} to ${first[1]}.` : 'There are no intervals.',
+      narration: first
+        ? `The first one, ${iv(first)}, covers the number line from ${first[0]} to ${first[1]}.`
+        : 'There are no intervals.',
       panels: panels((k) => (k === 0 ? 'active' : 'default')),
       goal: '',
     },
     {
       chapter: 'goal',
-      narration: scenario?.narration.goal ?? fit(`${GOAL_LINE} Each group becomes one interval covering all of it.`, GOAL_LINE),
+      narration:
+        scenario?.narration.goal ?? fit(`${GOAL_LINE} Each group becomes one interval covering all of it.`, GOAL_LINE),
       panels: panels(() => 'compare'),
       goal: GOAL_LINE,
     },
@@ -82,7 +104,12 @@ export const explainMergeIntervals: ProblemExplainer = ({ input, scenario, watch
     },
     {
       chapter: 'answer',
-      narration: scenario?.narration.answer ?? fit(`Return ${ivList(merged)}, in order of start.`, `Return the ${plural(merged.length, 'merged interval', 'merged intervals')}, in order of start.`),
+      narration:
+        scenario?.narration.answer ??
+        fit(
+          `Return ${ivList(merged)}, in order of start.`,
+          `Return the ${plural(merged.length, 'merged interval', 'merged intervals')}, in order of start.`,
+        ),
       panels: panels(() => 'done', true),
       output: merged,
       goal: '',
@@ -95,8 +122,13 @@ export const explainMergeIntervals: ProblemExplainer = ({ input, scenario, watch
       const [a, b] = [intervals[touch[0]] as Interval, intervals[touch[1]] as Interval];
       frames.push({
         chapter: 'watch-out',
-        narration: scenario?.narration.watchOut ?? `${iv(a)} ends at ${a[1]} where ${iv(b)} starts. Touching counts as overlapping, so they merge.`,
-        panels: panels((k) => (k === touch[0] || k === touch[1] ? 'found' : 'done'), true, { at: a[1], label: 'touch' }),
+        narration:
+          scenario?.narration.watchOut ??
+          `${iv(a)} ends at ${a[1]} where ${iv(b)} starts. Touching counts as overlapping, so they merge.`,
+        panels: panels((k) => (k === touch[0] || k === touch[1] ? 'found' : 'done'), true, {
+          at: a[1],
+          label: 'touch',
+        }),
         output: merged,
         goal: '',
       });
@@ -107,7 +139,9 @@ export const explainMergeIntervals: ProblemExplainer = ({ input, scenario, watch
         chapter: 'watch-out',
         narration:
           scenario?.narration.watchOut ??
-          (g ? `An interval starting exactly at ${end} would touch ${iv(g.span)} and still merge into it.` : 'Intervals that touch at an end point merge.'),
+          (g
+            ? `An interval starting exactly at ${end} would touch ${iv(g.span)} and still merge into it.`
+            : 'Intervals that touch at an end point merge.'),
         panels: panels((k) => (groupOf.get(k) === 0 ? 'found' : 'done'), true, { at: end, label: 'touch' }),
         output: merged,
         goal: '',

@@ -6,7 +6,12 @@ import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod
 import { config } from './config.js';
 import { catalogRoutes } from './modules/catalog/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
-import { frameworkErrorHandler, registerErrorHandler } from './plugins/error-handler.js';
+import {
+  frameworkErrorHandler,
+  registerErrorHandler,
+  registerNotFound,
+  rewriteBadUrl,
+} from './plugins/error-handler.js';
 import { registerEtag } from './plugins/etag.js';
 import { genReqId, registerRequestId } from './plugins/request-id.js';
 
@@ -14,7 +19,7 @@ export interface BuildAppOptions {
   /** Overrides config.RATE_LIMIT_MAX (tests use a small value to prove 429). */
   rateLimitMax?: number;
   /** Overrides config.TRUST_PROXY. */
-  trustProxy?: string | boolean;
+  trustProxy?: string | boolean | number;
 }
 
 /** Registers plugins and routes; never listens (tests use app.inject()). */
@@ -36,13 +41,17 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
       },
     },
     genReqId,
-    // nginx in front appends X-Forwarded-For; only private-network peers are trusted to set it, so rate limiting keys
-    // on the real client IP and a forged left-most entry is ignored (docs/REDTEAM.md, TRUST_PROXY in config.ts).
-    trustProxy: opts.trustProxy ?? config.TRUST_PROXY,
+    // nginx in front overwrites X-Forwarded-For with its peer address; only the peers named by TRUST_PROXY (nginx's
+    // fixed address in docker-compose.yml) may set it, so rate limiting keys on the real client IP (docs/REDTEAM.md).
+    // A hop count (number) is accepted at runtime but Fastify 5 fails closed on it (trusts no peer); its types omit it.
+    trustProxy: (opts.trustProxy ?? config.TRUST_PROXY) as string | boolean,
     // During shutdown, finish requests normally (with Connection: close) instead of Fastify's own 503 body, which
     // is not the API's error shape (D-003).
     return503OnClosing: false,
     bodyLimit: 100 * 1024,
+    // Bad URLs are rewritten to a sentinel path so they pass through every hook (cache, helmet, rate limit);
+    // frameworkErrors stays as a fallback.
+    rewriteUrl: rewriteBadUrl,
     frameworkErrors: frameworkErrorHandler,
   });
 
@@ -60,6 +69,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
     max: opts.rateLimitMax ?? config.RATE_LIMIT_MAX,
     timeWindow: '1 minute',
   });
+  registerNotFound(app);
 
   await app.register(healthRoutes);
   // The spec puts the read API under /api; nginx keeps the prefix (D-012).

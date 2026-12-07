@@ -78,7 +78,10 @@ export function textPanel(
   };
 }
 
-export function mapPanel(rows: HashMapRow[], extras: Partial<Pick<HashMapViewState, 'miss' | 'columns'>> = {}): HashMapViewState {
+export function mapPanel(
+  rows: HashMapRow[],
+  extras: Partial<Pick<HashMapViewState, 'miss' | 'columns'>> = {},
+): HashMapViewState {
   return { kind: 'hashmap', rows, ...extras };
 }
 

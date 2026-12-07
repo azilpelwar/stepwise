@@ -29,7 +29,15 @@ const table: DPTableViewState = {
   mode: 'table',
   rows: [
     { key: 'r0', label: '∅', cells: [0, 0, 0].map((value) => ({ value, state: 'done' })) },
-    { key: 'r1', label: 'a', cells: [{ value: 0, state: 'done' }, { value: 1, state: 'found' }, { value: null, state: 'default' }] },
+    {
+      key: 'r1',
+      label: 'a',
+      cells: [
+        { value: 0, state: 'done' },
+        { value: 1, state: 'found' },
+        { value: null, state: 'default' },
+      ],
+    },
   ],
   colLabels: ['∅', 'a', 'b'],
   corner: 'dp',
@@ -66,7 +74,13 @@ describe('DPTableView (VS-18)', () => {
     const tops = cells.map((c) => parseFloat(c.style.top));
     for (let i = 1; i < tops.length; i++) expect(tops[i]).toBeLessThan(tops[i - 1]!);
     expect(container.querySelectorAll('.viz-dp-riser')).toHaveLength(5);
-    expect([...container.querySelectorAll('[data-col-label]')].map((l) => l.textContent)).toEqual(['ground', '1', '2', '3', '4']);
+    expect([...container.querySelectorAll('[data-col-label]')].map((l) => l.textContent)).toEqual([
+      'ground',
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
     expect(container.querySelector('[data-viz-el="0,2"]')).toHaveAttribute('data-state', 'active');
     expect(container.querySelector('[data-viz-el="0,3"]')).toHaveAttribute('data-filled', 'false');
   });
@@ -99,7 +113,9 @@ describe('DPTableView (VS-18)', () => {
   it('a value that arrives on a forward step fills in after the arrows; jumps render plainly', () => {
     const a = renderInMotion(<DPTableView state={stairs()} />, 'forward-one');
     expect(a.container.querySelector('[data-viz-el="0,2"] .viz-v')).toHaveClass('viz-m-fill');
-    expect(a.container.querySelector<HTMLElement>('[data-viz-el="0,2"] .viz-v')?.style.animationDelay).toContain('200ms');
+    expect(a.container.querySelector<HTMLElement>('[data-viz-el="0,2"] .viz-v')?.style.animationDelay).toContain(
+      '200ms',
+    );
     a.unmount();
     const b = renderInMotion(<DPTableView state={stairs()} />, 'none');
     expect(b.container.querySelector('.viz-m-fill')).toBeNull();
@@ -121,12 +137,19 @@ describe('DPTableView (VS-18)', () => {
   });
 
   it('an empty table renders its outline with "empty" (VS-53)', () => {
-    const { container } = renderInMotion(<DPTableView state={{ ...table, rows: [], colLabels: undefined, arrows: [], paths: [] }} />);
+    const { container } = renderInMotion(
+      <DPTableView state={{ ...table, rows: [], colLabels: undefined, arrows: [], paths: [] }} />,
+    );
     expect(container.querySelector('[data-empty]')).toHaveTextContent('empty');
   });
 
   it('nine steps fit a 1024px viewport’s stage (VS-55) and the compact size shrinks cells', () => {
-    const nine = stairs({ rows: [{ cells: Array.from({ length: 9 }, () => ({ value: null, state: 'default' as const })) }], colLabels: undefined, arrows: [], tags: [] });
+    const nine = stairs({
+      rows: [{ cells: Array.from({ length: 9 }, () => ({ value: null, state: 'default' as const })) }],
+      colLabels: undefined,
+      arrows: [],
+      tags: [],
+    });
     expect(dpGeometry(nine, false).width).toBeLessThanOrEqual(507);
     expect(dpGeometry(nine, true).width).toBeLessThanOrEqual(343);
   });

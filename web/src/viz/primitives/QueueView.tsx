@@ -5,7 +5,13 @@
  * `maxVisible` items and a "+k more" stub at the back so the panel stays one row.
  */
 import type { CSSProperties } from 'react';
-import { QUEUE_BACK_ID, QUEUE_FRONT_ID, queueStaying, type QueueItem, type QueueViewState } from '../engine/schemas/queue';
+import {
+  QUEUE_BACK_ID,
+  QUEUE_FRONT_ID,
+  queueStaying,
+  type QueueItem,
+  type QueueViewState,
+} from '../engine/schemas/queue';
 import { CellValue } from './CellValue';
 import { useCompact, useMountValue, useVizMotion } from './motion';
 import { APPEAR_ATTR, elementProps } from './overlay/elements';
@@ -83,4 +89,3 @@ export function QueueView({ state, panelId, maxVisible = 10 }: QueueViewProps) {
     </div>
   );
 }
-

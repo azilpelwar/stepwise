@@ -59,7 +59,9 @@ export type CustomInputFormProps = {
 export function CustomInputForm({ fields, inputs, initial, onRun }: CustomInputFormProps) {
   const uid = useId();
   const [raw, setRaw] = useState<Record<string, Raw>>(() =>
-    Object.fromEntries(fields.map((f) => [f.name, initialRaw(isInputType(f.type) ? f.type : 'string', initial[f.name])])),
+    Object.fromEntries(
+      fields.map((f) => [f.name, initialRaw(isInputType(f.type) ? f.type : 'string', initial[f.name])]),
+    ),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -99,13 +101,45 @@ export function CustomInputForm({ fields, inputs, initial, onRun }: CustomInputF
         const common = { id, name: f.name, error: errors[f.name] };
         switch (f.type) {
           case 'int':
-            return <IntEditor key={f.name} {...common} hint={rangeHint(l, 'int')} value={r.text} onChange={(text) => patch(f.name, { text })} />;
+            return (
+              <IntEditor
+                key={f.name}
+                {...common}
+                hint={rangeHint(l, 'int')}
+                value={r.text}
+                onChange={(text) => patch(f.name, { text })}
+              />
+            );
           case 'int[]':
-            return <IntArrayEditor key={f.name} {...common} hint={rangeHint(l, 'list')} value={r.text} onChange={(text) => patch(f.name, { text })} />;
+            return (
+              <IntArrayEditor
+                key={f.name}
+                {...common}
+                hint={rangeHint(l, 'list')}
+                value={r.text}
+                onChange={(text) => patch(f.name, { text })}
+              />
+            );
           case 'list':
-            return <ListEditor key={f.name} {...common} hint={rangeHint(l, 'list')} value={r.text} onChange={(text) => patch(f.name, { text })} />;
+            return (
+              <ListEditor
+                key={f.name}
+                {...common}
+                hint={rangeHint(l, 'list')}
+                value={r.text}
+                onChange={(text) => patch(f.name, { text })}
+              />
+            );
           case 'tree':
-            return <TreeEditor key={f.name} {...common} hint={rangeHint(l, 'tree')} value={r.text} onChange={(text) => patch(f.name, { text })} />;
+            return (
+              <TreeEditor
+                key={f.name}
+                {...common}
+                hint={rangeHint(l, 'tree')}
+                value={r.text}
+                onChange={(text) => patch(f.name, { text })}
+              />
+            );
           case 'int[][]':
             return (
               <PairsEditor
@@ -118,10 +152,26 @@ export function CustomInputForm({ fields, inputs, initial, onRun }: CustomInputF
               />
             );
           case 'grid':
-            return <GridEditor key={f.name} {...common} cells={r.cells} maxRows={l?.maxLength} maxCols={l?.maxLength} onChange={(cells) => patch(f.name, { cells })} />;
+            return (
+              <GridEditor
+                key={f.name}
+                {...common}
+                cells={r.cells}
+                maxRows={l?.maxLength}
+                maxCols={l?.maxLength}
+                onChange={(cells) => patch(f.name, { cells })}
+              />
+            );
           default:
             return (
-              <StringEditor key={f.name} {...common} hint={rangeHint(l, 'string')} maxLength={l?.maxLength} value={r.text} onChange={(text) => patch(f.name, { text })} />
+              <StringEditor
+                key={f.name}
+                {...common}
+                hint={rangeHint(l, 'string')}
+                maxLength={l?.maxLength}
+                value={r.text}
+                onChange={(text) => patch(f.name, { text })}
+              />
             );
         }
       })}

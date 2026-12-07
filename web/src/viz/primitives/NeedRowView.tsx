@@ -11,5 +11,7 @@ export type NeedRowViewProps = {
 };
 
 export function NeedRowView({ state, panelId = 'need' }: NeedRowViewProps) {
-  return <NeedRow label={state.label} equation={state.equation} chip={state.chip} panelId={panelId} chipId={NEED_PROBE_ID} />;
+  return (
+    <NeedRow label={state.label} equation={state.equation} chip={state.chip} panelId={panelId} chipId={NEED_PROBE_ID} />
+  );
 }

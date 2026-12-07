@@ -57,7 +57,9 @@ describe('policy (D-019)', () => {
   });
 
   it('is written as one nginx add_header directive that applies to every status', () => {
-    expect(nginxCspSnippet("default-src 'self'")).toContain(`add_header Content-Security-Policy "default-src 'self'" always;`);
+    expect(nginxCspSnippet("default-src 'self'")).toContain(
+      `add_header Content-Security-Policy "default-src 'self'" always;`,
+    );
     expect(() => nginxCspSnippet('x"y')).toThrow();
   });
 });
@@ -78,8 +80,10 @@ describe('nginx wiring', () => {
     expect(read('vite.config.ts')).toMatch(/plugins: \[react\(\), themeCsp\(\)\]/);
   });
 
-  it('fonts are never inlined as data: URIs, which font-src \'self\' blocks (RT-6)', () => {
-    expect(read('vite.config.ts')).toMatch(/assetsInlineLimit: \(file\) => \(\/\\\.\(woff2\?\|ttf\|otf\)\$\/\.test\(file\) \? false : undefined\)/);
+  it("fonts are never inlined as data: URIs, which font-src 'self' blocks (RT-6)", () => {
+    expect(read('vite.config.ts')).toMatch(
+      /assetsInlineLimit: \(file\) => \(\/\\\.\(woff2\?\|ttf\|otf\)\$\/\.test\(file\) \? false : undefined\)/,
+    );
   });
 
   it('an over-long deep link gets the app (EC-2), not nginx’s bare 414 page', () => {

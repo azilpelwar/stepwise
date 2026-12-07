@@ -1,0 +1,91 @@
+{
+  "lcNumber": 200,
+  "title": "Number of Islands",
+  "difficulty": "medium",
+  "pattern": "graphs",
+  "sortOrder": 1,
+  "hint": "When you step on unvisited land, how can you make sure you never count the rest of that island again?",
+  "watchOut": "Only up, down, left and right connect. Diagonals don't.",
+  "io": {
+    "inputs": [
+      { "name": "grid", "type": "grid", "description": "The map as rows of 0s and 1s: 1 is land, 0 is water." }
+    ],
+    "output": { "type": "int", "description": "How many islands: groups of land cells joined up, down, left or right." }
+  },
+  "constraints": [
+    "1 ≤ number of rows, number of columns ≤ 300",
+    "Each cell is \"0\" (water) or \"1\" (land)"
+  ],
+  "approaches": [
+    {
+      "key": "dfs-flood",
+      "name": "Depth-first flood fill",
+      "isDefault": true,
+      "insight": "Scan the map cell by cell. Unvisited land starts a new island: flood it right away, one path as deep as it goes, marking each cell so no part of that island is ever counted again.",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "timeWhy": "Each cell is scanned once and marked at most once; each marked cell looks at its four neighbours.",
+      "spaceWhy": "The seen marks cover the whole map, and one winding island can put every cell on the call stack."
+    },
+    {
+      "key": "bfs-flood",
+      "name": "Breadth-first flood fill",
+      "isDefault": false,
+      "insight": "Same scan, but flood each new island with a queue. Cells are reached in rings by their distance from the first cell, so the island fills outward like a ripple.",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "timeWhy": "Each cell is scanned once and enters the queue at most once; each dequeued cell looks at its four neighbours.",
+      "spaceWhy": "The seen marks cover the whole map; the queue holds only the island's current ring and the next."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "grid": ["11000", "11010", "00100", "00011"] },
+      "expected": 4,
+      "scenario": {
+        "icon": "map",
+        "title": "Count islands on a sailing chart",
+        "story": "Each 1 is land on the chart. How many separate islands must the route avoid?",
+        "mapping": [["grid", "the sailing chart: 1 is land, 0 is sea"], ["answer", "separate islands the route must avoid"]],
+        "narration": {
+          "goal": "Find every island on the chart: land that touches up, down, left or right is one island.",
+          "answer": "The chart shows 4 separate islands for the route to avoid: return 4.",
+          "watchOut": "The rock in row 2 touches its neighbours only at corners, so a boat can pass between: it is its own island."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "grid": ["111", "010", "111"] },
+      "expected": 1,
+      "scenario": {
+        "icon": "fire",
+        "title": "One wildfire or several?",
+        "story": "Burned cells on a map. Is this one connected fire?",
+        "mapping": [["grid", "the map: 1 is burned, 0 is not"], ["answer", "separate fires on the map"]],
+        "narration": {
+          "goal": "Group the burned cells that touch up, down, left or right: each group is one fire.",
+          "answer": "The middle cell joins the top and bottom rows, so it is all one fire: return 1.",
+          "watchOut": "Burned cells touching only at a corner would be separate fires; here the middle column joins them all."
+        }
+      }
+    },
+    {
+      "label": "Edge: no land",
+      "input": { "grid": ["000", "000"] },
+      "expected": 0,
+      "scenario": {
+        "icon": "ocean",
+        "title": "Open ocean",
+        "story": "No land anywhere.",
+        "mapping": [["grid", "a patch of sea: every cell is 0"], ["answer", "islands in that patch"]],
+        "narration": {
+          "goal": "Count the islands in a patch of open sea.",
+          "answer": "Every cell is water, so there is nothing to count: return 0.",
+          "watchOut": "With no land at all there are no neighbours to join, diagonal or not."
+        }
+      }
+    }
+  ]
+}

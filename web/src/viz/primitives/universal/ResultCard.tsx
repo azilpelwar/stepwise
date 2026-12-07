@@ -31,11 +31,7 @@ export function ResultCard({ value, label = 'Returned', details = [], tone }: Re
   // still does not fit it scrolls sideways inside the card, reachable by keyboard.
   const long = text.length > LONG_VALUE;
   return (
-    <div
-      className={`viz-out${rising ? ` ${MOTION_CLASS.rise}` : ''}`}
-      data-state={state}
-      data-testid="result-card"
-    >
+    <div className={`viz-out${rising ? ` ${MOTION_CLASS.rise}` : ''}`} data-state={state} data-testid="result-card">
       <div>
         <div className="viz-out-head">
           <Icon name={state === 'found' ? 'check' : 'close'} size={14} className="viz-muted" />

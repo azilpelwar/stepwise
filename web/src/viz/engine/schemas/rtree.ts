@@ -34,7 +34,8 @@ export const rtreeStateSchema = z
   .superRefine((s, ctx) => {
     const ids = new Map<string, number>();
     s.nodes.forEach((n, i) => {
-      if (ids.has(n.id)) ctx.addIssue({ code: 'custom', path: ['nodes', i, 'id'], message: `duplicate node id "${n.id}"` });
+      if (ids.has(n.id))
+        ctx.addIssue({ code: 'custom', path: ['nodes', i, 'id'], message: `duplicate node id "${n.id}"` });
       ids.set(n.id, i);
     });
     let roots = 0;
@@ -45,12 +46,21 @@ export const rtreeStateSchema = z
       }
       const p = ids.get(n.parent);
       if (p === undefined || p >= i) {
-        ctx.addIssue({ code: 'custom', path: ['nodes', i, 'parent'], message: `parent "${n.parent}" must be an earlier node` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['nodes', i, 'parent'],
+          message: `parent "${n.parent}" must be an earlier node`,
+        });
       } else if (s.nodes[p]?.hidden && !n.hidden) {
-        ctx.addIssue({ code: 'custom', path: ['nodes', i, 'hidden'], message: `visible node "${n.id}" under a hidden parent` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['nodes', i, 'hidden'],
+          message: `visible node "${n.id}" under a hidden parent`,
+        });
       }
     });
-    if (s.nodes.length > 0 && roots !== 1) ctx.addIssue({ code: 'custom', path: ['nodes'], message: `${roots} roots (need 1)` });
+    if (s.nodes.length > 0 && roots !== 1)
+      ctx.addIssue({ code: 'custom', path: ['nodes'], message: `${roots} roots (need 1)` });
   });
 
 export type RecursionTreeViewState = z.infer<typeof rtreeStateSchema>;

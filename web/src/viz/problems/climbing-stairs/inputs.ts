@@ -23,4 +23,8 @@ export function randomClimbingStairs(seed: number): ProblemInput {
   return { n: randInt(mulberry32(seed), LIMITS.n.min, LIMITS.n.max) };
 }
 
-export const inputs: ProblemInputs = { limits: LIMITS, validate: validateClimbingStairs, randomValid: randomClimbingStairs };
+export const inputs: ProblemInputs = {
+  limits: LIMITS,
+  validate: validateClimbingStairs,
+  randomValid: randomClimbingStairs,
+};

@@ -25,7 +25,10 @@ function Item({ item, panelId, stagger }: { item: BucketItem; panelId?: string; 
   // An item placed on this step drops onto its shelf; jumps render it in place.
   const dropping = useMountValue(motion.effects);
   const appear = item.state === 'new' ? { [APPEAR_ATTR]: '' } : {};
-  const style = stagger !== undefined && dropping ? ({ '--viz-delay': `${Math.min(400, stagger * 40)}ms` } as CSSProperties) : undefined;
+  const style =
+    stagger !== undefined && dropping
+      ? ({ '--viz-delay': `${Math.min(400, stagger * 40)}ms` } as CSSProperties)
+      : undefined;
   return (
     <div
       className={`viz-cell viz-bk-item${dropping ? ' viz-bk-drop' : ''}`}
@@ -53,10 +56,25 @@ function Tags({ names }: { names: Array<{ name: string; primary?: boolean }> }) 
   );
 }
 
-function Shelf({ bin, index, state, panelId }: { bin: BucketBin; index: number; state: BucketViewState; panelId?: string }) {
+function Shelf({
+  bin,
+  index,
+  state,
+  panelId,
+}: {
+  bin: BucketBin;
+  index: number;
+  state: BucketViewState;
+  panelId?: string;
+}) {
   const tags = state.pointers.filter((p) => p.index === index);
   return (
-    <div className="viz-bk-shelf" data-state={bin.state} data-bin={bin.id} {...elementProps(panelId, bucketBinId(bin.id))}>
+    <div
+      className="viz-bk-shelf"
+      data-state={bin.state}
+      data-bin={bin.id}
+      {...elementProps(panelId, bucketBinId(bin.id))}
+    >
       <span className="viz-bk-ptrcol">{tags.length ? <Tags names={tags} /> : null}</span>
       <span className="viz-bk-label">{bin.label}</span>
       <div className="viz-bk-plank">
@@ -68,10 +86,27 @@ function Shelf({ bin, index, state, panelId }: { bin: BucketBin; index: number; 
   );
 }
 
-function Column({ bin, index, state, panelId, height }: { bin: BucketBin; index: number; state: BucketViewState; panelId?: string; height: number }) {
+function Column({
+  bin,
+  index,
+  state,
+  panelId,
+  height,
+}: {
+  bin: BucketBin;
+  index: number;
+  state: BucketViewState;
+  panelId?: string;
+  height: number;
+}) {
   const tags = state.pointers.filter((p) => p.index === index);
   return (
-    <div className="viz-bk-col" data-state={bin.state} data-bin={bin.id} {...elementProps(panelId, bucketBinId(bin.id))}>
+    <div
+      className="viz-bk-col"
+      data-state={bin.state}
+      data-bin={bin.id}
+      {...elementProps(panelId, bucketBinId(bin.id))}
+    >
       <div className="viz-bk-stack" style={{ minHeight: height }}>
         {bin.items.map((item, k) => (
           <Item key={item.id} item={item} panelId={panelId} stagger={k} />
@@ -127,4 +162,3 @@ export function BucketView({ state, panelId }: BucketViewProps) {
     </div>
   );
 }
-

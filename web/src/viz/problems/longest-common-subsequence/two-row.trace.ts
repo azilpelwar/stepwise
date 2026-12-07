@@ -27,8 +27,10 @@ export const traceTwoRow: Tracer = (input) => {
   let firstRoll = true;
 
   const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: TWO_ROW_COUNTER, value: kept } });
-  const prevRow = (state: (j: number) => VisualState): DPRow => tableRow(n, (j) => prev[j] ?? 0, state, 'prev', prevKey);
-  const currRow = (i: number, state: (j: number) => VisualState): DPRow => tableRow(n, (j) => curr[j] ?? null, state, 'curr', `row-${i}`);
+  const prevRow = (state: (j: number) => VisualState): DPRow =>
+    tableRow(n, (j) => prev[j] ?? 0, state, 'prev', prevKey);
+  const currRow = (i: number, state: (j: number) => VisualState): DPRow =>
+    tableRow(n, (j) => curr[j] ?? null, state, 'curr', `row-${i}`);
   const vars = (extra: Frame['vars'] = []): Frame['vars'] => [['m', m], ['n', n], ...extra];
 
   push({
@@ -67,7 +69,10 @@ export const traceTwoRow: Tracer = (input) => {
             { from: cellId(1, j - 1), to: cellId(1, j), state: up >= left ? 'compare' : 'found' },
           ];
       const pair: VisualState = match ? 'active' : 'compare';
-      const st = (r: number) => (c: number): VisualState => (r === 1 && c === j ? 'active' : deps.includes(cellId(r, c)) ? 'compare' : 'default');
+      const st =
+        (r: number) =>
+        (c: number): VisualState =>
+          r === 1 && c === j ? 'active' : deps.includes(cellId(r, c)) ? 'compare' : 'default';
       push({
         step: match ? 'match' : 'skip',
         narration: match
@@ -81,7 +86,10 @@ export const traceTwoRow: Tracer = (input) => {
             bottomPointers: [{ name: 'j - 1', index: j - 1 }],
             links: [{ from: i - 1, to: j - 1, state: 'compare' }],
           }),
-          dp: tablePanel([prevRow(st(0)), currRow(i, st(1))], text2, { arrows, tags: [{ name: 'j', col: j, row: 1, primary: true }] }),
+          dp: tablePanel([prevRow(st(0)), currRow(i, st(1))], text2, {
+            arrows,
+            tags: [{ name: 'j', col: j, row: 1, primary: true }],
+          }),
         },
         vars: vars([
           ['i', i],

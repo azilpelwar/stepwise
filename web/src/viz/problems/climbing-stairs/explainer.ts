@@ -28,7 +28,10 @@ export const explainClimbingStairs: ProblemExplainer = ({ input, scenario, watch
     stairs: stairsPanel(n, () => null, state, { paths }),
   });
   const plain = () => 'default' as VisualState;
-  const top = (s: VisualState) => (i: number): VisualState => (i === n ? s : 'default');
+  const top =
+    (s: VisualState) =>
+    (i: number): VisualState =>
+      i === n ? s : 'default';
   const badge = { label: 'n', value: n };
 
   const frames: ProblemExplainerFrame[] = [
@@ -48,7 +51,8 @@ export const explainClimbingStairs: ProblemExplainer = ({ input, scenario, watch
     },
     {
       chapter: 'goal',
-      narration: scenario?.narration.goal ?? 'Count the different sequences of 1-step and 2-step moves that reach the top.',
+      narration:
+        scenario?.narration.goal ?? 'Count the different sequences of 1-step and 2-step moves that reach the top.',
       panels: stairs(top('compare')),
       badge: { ...badge, emphasized: true },
       goal: `1s and 2s that add up to ${n}`,
@@ -71,7 +75,9 @@ export const explainClimbingStairs: ProblemExplainer = ({ input, scenario, watch
     chapter: 'answer',
     narration:
       scenario?.narration.answer ??
-      (more > 0 ? `…and ${more} more like these: ${total} ways in all. Return ${total}.` : `${total} ${total === 1 ? 'way' : 'ways'} in all. Return ${total}.`),
+      (more > 0
+        ? `…and ${more} more like these: ${total} ways in all. Return ${total}.`
+        : `${total} ${total === 1 ? 'way' : 'ways'} in all. Return ${total}.`),
     panels: stairs(top('found')),
     badge,
     output: total,
@@ -80,11 +86,22 @@ export const explainClimbingStairs: ProblemExplainer = ({ input, scenario, watch
 
   if (watchOut) {
     // Two orders of the same moves: 1 + 2 and 2 + 1 (or 1 + 1 and 2 on two steps).
-    const pair: number[][] = n >= 3 ? [[1, 2], [2, 1]] : n === 2 ? [[1, 1], [2]] : [];
+    const pair: number[][] =
+      n >= 3
+        ? [
+            [1, 2],
+            [2, 1],
+          ]
+        : n === 2
+          ? [[1, 1], [2]]
+          : [];
     frames.push({
       chapter: 'watch-out',
       narration: scenario?.narration.watchOut ?? 'Order matters: 1+2 and 2+1 are different ways.',
-      panels: stairs(top('found'), pair.map((seq, k) => pathOf(seq, k === 0 ? 'found' : 'compare'))),
+      panels: stairs(
+        top('found'),
+        pair.map((seq, k) => pathOf(seq, k === 0 ? 'found' : 'compare')),
+      ),
       badge,
       output: total,
       goal: '',

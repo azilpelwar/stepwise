@@ -244,3 +244,22 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
   pointer tags on neighbouring cells that would touch stack onto the next row (`primitives/pointerTags.ts`);
   `.viz-vars dd` is `position: relative` so the hidden "(changed)" note can't widen the page; e2e checks every
   frame of every approach for horizontal overflow at 1024 and 375.
+
+## D-041 Batch 3 problem decisions (P08, P09) and red-team review fixes
+- P08: `grid` is a list of row strings, as §9 writes the examples (`["11000", …]`); the bodies only index
+  `grid[r][c]`, so they also run on LeetCode's char grid (small EN-16 departure). Rows are immutable, so the code
+  marks a separate `seen` table. Pointer tags read `(r, c)`. Off-map calls return on an unmarked line: no frame and
+  not counted in the depth bar. Bars: "Depth-first · N calls deep" vs "Breadth-first · N cells queued at most".
+  Key moments "Island sealed" (last frame of each flood) and "No land at all". One-island watch-out keeps both
+  cells found and labels the link "corner only". EN-21 messages written in Two Sum's style (§9 gives none).
+- P09: `canFinish(numCourses, prerequisites)`, names keyed by course number (D-028). Kahn compares peak queue size
+  with DFS peak call depth (both O(n+m), D-025 memory rule). Kahn's leftover edges include edges behind the cycle,
+  described as "blocked edges" (graph schema `rejectedAs`); hypothetical edges read "if added a → b".
+  dfs-cycle code uses `ok = visit(course)` and one `return ok` so exactly one line carries each step marker.
+  GraphView layout depends only on node order and real edges, so nodes never move between frames.
+- Shared: CallStackView shows at most 8 rows (top 7 + "+k more calls below"); depth still counts all frames.
+  List values show strings quoted. Complexity table stacks per approach below 640px. Prettier applied repo-wide.
+- Red-team 🔴 review of 0a614f0: nginx overwrites X-Forwarded-For with `$remote_addr`; compose pins web to
+  172.30.240.10 and sets TRUST_PROXY to it; digit-only TRUST_PROXY is a hop count. Malformed or over-long paths
+  are rewritten (`rewriteUrl`) to a sentinel so they pass helmet, rate limit and caching: a bad URL outside
+  /api/problems/ is now 404, not 400. Unknown routes are rate limited. Other framework errors are 500 `internal`.

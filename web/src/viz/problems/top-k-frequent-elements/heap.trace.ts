@@ -14,7 +14,19 @@ import type { HeapViewState } from '../../engine/schemas/heap';
 import type { Frame, Tracer, VisualState } from '../../engine/types';
 import { traceBucketSort } from './bucket-sort.trace';
 import { pushCountFrames } from './counting';
-import { asTopK, countPanel, countValues, listText, mapText, nameOf, numsNames, numsPanel, plural, tagName, times } from './model';
+import {
+  asTopK,
+  countPanel,
+  countValues,
+  listText,
+  mapText,
+  nameOf,
+  numsNames,
+  numsPanel,
+  plural,
+  tagName,
+  times,
+} from './model';
 
 export const HEAP_COUNTER = 'heap operations';
 
@@ -49,7 +61,13 @@ export const traceHeap: Tracer = (input, options) => {
     slots,
     limit: k,
     items: heap.map((e, i) => {
-      const state: VisualState = m.found ? 'found' : m.fresh === e.num ? 'new' : m.compare?.includes(i) ? 'compare' : 'default';
+      const state: VisualState = m.found
+        ? 'found'
+        : m.fresh === e.num
+          ? 'new'
+          : m.compare?.includes(i)
+            ? 'compare'
+            : 'default';
       const name = named(e.num);
       const item = { id: String(e.num), value: e.num, sub: `×${e.freq}`, state };
       return name ? { ...item, name } : item;
@@ -62,7 +80,11 @@ export const traceHeap: Tracer = (input, options) => {
   push({
     step: 'init',
     narration: `Count each value, then keep the best ${k} in a min-heap: the smallest count always sits on top.`,
-    panels: { nums: numsPanel(nums, () => 'default', names), count: countPanel(count, () => 'default', named), heap: heapPanel() },
+    panels: {
+      nums: numsPanel(nums, () => 'default', names),
+      count: countPanel(count, () => 'default', named),
+      heap: heapPanel(),
+    },
     vars: vars(),
   });
 
@@ -72,7 +94,11 @@ export const traceHeap: Tracer = (input, options) => {
   const numsDone = numsPanel(nums, () => 'done', names);
   entries.forEach(([num, freq], e) => {
     const countNow = () =>
-      countPanel(count, (v) => (v === num ? 'active' : entries.findIndex(([x]) => x === v) < e ? 'done' : 'default'), named);
+      countPanel(
+        count,
+        (v) => (v === num ? 'active' : entries.findIndex(([x]) => x === v) < e ? 'done' : 'default'),
+        named,
+      );
     const entry = { num, freq };
     heap.push(entry);
     ops++;
@@ -81,7 +107,14 @@ export const traceHeap: Tracer = (input, options) => {
       narration: `Push ${pair(entry)}: ${num}${tagName(named(num))} appears ${times(freq)}.`,
       panels: { nums: numsDone, count: countNow(), heap: heapPanel({ fresh: num }) },
       vars: vars(num, freq),
-      effects: [{ kind: 'fly', from: { panel: 'count', id: String(num) }, to: { panel: 'heap', id: String(num) }, label: pair(entry) }],
+      effects: [
+        {
+          kind: 'fly',
+          from: { panel: 'count', id: String(num) },
+          to: { panel: 'heap', id: String(num) },
+          label: pair(entry),
+        },
+      ],
     });
 
     // Sift up: swap with the parent while smaller.
@@ -115,7 +148,11 @@ export const traceHeap: Tracer = (input, options) => {
       push({
         step: 'evict',
         narration: `The heap holds ${k + 1}, more than k = ${k}: evict the root ${pair(root)}, the smallest count.`,
-        panels: { nums: numsDone, count: countNow(), heap: heapPanel({ evicted: root, compare: heap.length > 1 ? [0] : [] }) },
+        panels: {
+          nums: numsDone,
+          count: countNow(),
+          heap: heapPanel({ evicted: root, compare: heap.length > 1 ? [0] : [] }),
+        },
         vars: vars(num, freq),
         ...(evictions === 1 ? { keyMoment: { label: 'Evicted the smallest' } } : {}),
       });
@@ -152,7 +189,11 @@ export const traceHeap: Tracer = (input, options) => {
       topNames.length === top.length && top.length > 0
         ? `Only the top ${k} are left: ${topNames.join(', ')}. Read their values.`
         : `Only the top ${k} are left in the heap: ${listText(top)}.`,
-    panels: { nums: numsPanel(nums, done(top), names), count: countPanel(count, done(top), named), heap: heapPanel({ found: true }) },
+    panels: {
+      nums: numsPanel(nums, done(top), names),
+      count: countPanel(count, done(top), named),
+      heap: heapPanel({ found: true }),
+    },
     vars: vars(),
     keyMoment: { label: 'Top k ready' },
   });
@@ -161,7 +202,11 @@ export const traceHeap: Tracer = (input, options) => {
   push({
     step: 'return',
     narration: `Return ${listText(top)}. That took ${plural(ops, 'heap operation', 'heap operations')}; bucket sort places ${plural(placed, 'item', 'items')}.`,
-    panels: { nums: numsPanel(nums, done(top), names), count: countPanel(count, done(top), named), heap: heapPanel({ found: true }) },
+    panels: {
+      nums: numsPanel(nums, done(top), names),
+      count: countPanel(count, done(top), named),
+      heap: heapPanel({ found: true }),
+    },
     vars: vars(),
     keyMoment: { label: 'Same answer, more work' },
     compare: {

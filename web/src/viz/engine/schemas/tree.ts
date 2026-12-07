@@ -52,11 +52,13 @@ type RefineCtx = { addIssue: (issue: { code: 'custom'; message: string; path: Pr
 function checkTree(t: TreeShape, ctx: RefineCtx, path: PropertyKey[]): void {
   const ids = new Set<string>();
   t.nodes.forEach((n, i) => {
-    if (ids.has(n.id)) ctx.addIssue({ code: 'custom', path: [...path, 'nodes', i, 'id'], message: `duplicate node id "${n.id}"` });
+    if (ids.has(n.id))
+      ctx.addIssue({ code: 'custom', path: [...path, 'nodes', i, 'id'], message: `duplicate node id "${n.id}"` });
     ids.add(n.id);
   });
   if (t.root === null) {
-    if (t.nodes.length > 0) ctx.addIssue({ code: 'custom', path: [...path, 'root'], message: 'root is null but there are nodes' });
+    if (t.nodes.length > 0)
+      ctx.addIssue({ code: 'custom', path: [...path, 'root'], message: 'root is null but there are nodes' });
     return;
   }
   if (!ids.has(t.root)) {
@@ -67,12 +69,18 @@ function checkTree(t: TreeShape, ctx: RefineCtx, path: PropertyKey[]): void {
   t.nodes.forEach((n, i) => {
     n.children.forEach((c, k) => {
       if (c === null) return;
-      if (!ids.has(c)) ctx.addIssue({ code: 'custom', path: [...path, 'nodes', i, 'children', k], message: `child "${c}" is not a node id` });
+      if (!ids.has(c))
+        ctx.addIssue({
+          code: 'custom',
+          path: [...path, 'nodes', i, 'children', k],
+          message: `child "${c}" is not a node id`,
+        });
       parents.set(c, (parents.get(c) ?? 0) + 1);
     });
   });
   for (const [id, count] of parents) {
-    if (count > 1) ctx.addIssue({ code: 'custom', path: [...path, 'nodes'], message: `node "${id}" has ${count} parents` });
+    if (count > 1)
+      ctx.addIssue({ code: 'custom', path: [...path, 'nodes'], message: `node "${id}" has ${count} parents` });
   }
   if (parents.has(t.root)) ctx.addIssue({ code: 'custom', path: [...path, 'root'], message: 'the root has a parent' });
   // Reachability (no detached nodes, no cycles).
@@ -86,7 +94,11 @@ function checkTree(t: TreeShape, ctx: RefineCtx, path: PropertyKey[]): void {
     for (const c of byId.get(id)?.children ?? []) if (c !== null && ids.has(c)) stack.push(c);
   }
   if (seen.size !== ids.size) {
-    ctx.addIssue({ code: 'custom', path: [...path, 'nodes'], message: `${ids.size - seen.size} node(s) are not reachable from the root` });
+    ctx.addIssue({
+      code: 'custom',
+      path: [...path, 'nodes'],
+      message: `${ids.size - seen.size} node(s) are not reachable from the root`,
+    });
   }
 }
 
@@ -109,7 +121,11 @@ export const treeStateSchema = z
     // EN-11 for trees: a pointer tag must sit on an existing node.
     s.pointers.forEach((p, i) => {
       if (!ids.has(p.node)) {
-        ctx.addIssue({ code: 'custom', path: ['pointers', i, 'node'], message: `EN-11: pointer "${p.name}" is on "${p.node}", not a node` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['pointers', i, 'node'],
+          message: `EN-11: pointer "${p.name}" is on "${p.node}", not a node`,
+        });
       }
     });
   });

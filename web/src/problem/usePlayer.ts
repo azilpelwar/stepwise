@@ -4,7 +4,14 @@
  * input or approach, FR-33) — synchronously during render, so a new trace never renders with a stale index.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { createPlayer, reducePlayer, tickDelay, type Animate, type PlayerAction, type PlayerState } from '@/viz/engine/player';
+import {
+  createPlayer,
+  reducePlayer,
+  tickDelay,
+  type Animate,
+  type PlayerAction,
+  type PlayerState,
+} from '@/viz/engine/player';
 import type { Speed } from '@/viz/engine/timing';
 
 export type PlayerLoad = {
@@ -42,7 +49,12 @@ export function usePlayer(load: PlayerLoad, opts: { speed: Speed; speedLocked?: 
   }));
   let current = st;
   if (st.key !== load.key) {
-    current = { key: load.key, player: loaded(st.player, load, st.player.speed, speedLocked), animate: 'none', seq: st.seq + 1 };
+    current = {
+      key: load.key,
+      player: loaded(st.player, load, st.player.speed, speedLocked),
+      animate: 'none',
+      seq: st.seq + 1,
+    };
     setSt(current);
   }
 

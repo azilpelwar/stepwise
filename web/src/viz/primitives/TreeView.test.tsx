@@ -10,7 +10,12 @@ import { testAxe } from './testAxe';
 import { describeTree, levelOrder, placeTree } from './treeGeometry';
 import { TreeView } from './TreeView';
 
-const node = (id: string, value: number, children: Array<string | null> = [], over: Partial<TreeNodeState> = {}): TreeNodeState => ({
+const node = (
+  id: string,
+  value: number,
+  children: Array<string | null> = [],
+  over: Partial<TreeNodeState> = {},
+): TreeNodeState => ({
   id,
   value,
   state: 'default',
@@ -83,10 +88,15 @@ describe('tree geometry', () => {
 
   it('describes a tree in level order with its tags (NFR-2)', () => {
     expect(levelOrder({ root: 'a', nodes: [node('a', 1, [null, 'b']), node('b', 2)] })).toEqual([1, null, 2]);
-    expect(describeTree('tree', full({ pointers: [{ name: 'root', node: 'b' }] }))).toEqual(['tree = [5, 3, 8, 1, 4, 7, 9]', 'root = 3']);
+    expect(describeTree('tree', full({ pointers: [{ name: 'root', node: 'b' }] }))).toEqual([
+      'tree = [5, 3, 8, 1, 4, 7, 9]',
+      'root = 3',
+    ]);
     expect(describeTree('tree', { kind: 'tree', root: null, nodes: [], pointers: [] })).toEqual(['tree: empty']);
     expect(describeFrame('Hi.', { tree: full() })).toBe('Hi. tree = [5, 3, 8, 1, 4, 7, 9].');
-    expect(describeFrame('Hi.', { queue: { kind: 'queue', items: [{ id: 'a', value: 3, state: 'default' }] } })).toBe('Hi. queue: 3 (front first).');
+    expect(describeFrame('Hi.', { queue: { kind: 'queue', items: [{ id: 'a', value: 3, state: 'default' }] } })).toBe(
+      'Hi. queue: 3 (front first).',
+    );
   });
 });
 
@@ -132,7 +142,10 @@ describe('TreeView', () => {
     const mock = mockAnimate();
     try {
       const t = full();
-      const swapped: TreeViewState = { ...t, nodes: t.nodes.map((n) => (n.id === 'a' ? { ...n, children: ['c', 'b'] } : n)) };
+      const swapped: TreeViewState = {
+        ...t,
+        nodes: t.nodes.map((n) => (n.id === 'a' ? { ...n, children: ['c', 'b'] } : n)),
+      };
       const r = renderInMotion(<TreeView state={t} />, 'forward-one');
       const before = { b: left(at(r.container, 'b')), c: left(at(r.container, 'c')) };
       r.rerenderIn(<TreeView state={swapped} />, 'forward-one');
@@ -145,7 +158,8 @@ describe('TreeView', () => {
       const arcC = moved.find((a) => (a.target as HTMLElement).dataset.node === 'c')!;
       expect(arcB.options.duration).toBe(350);
       // b moves right and arcs down; c moves left and arcs up: the paths do not overlap.
-      const midY = (a: typeof arcB) => Number(/translate\([^,]+, (-?[\d.]+)px\)/.exec(String(a.keyframes[1]?.transform))?.[1]);
+      const midY = (a: typeof arcB) =>
+        Number(/translate\([^,]+, (-?[\d.]+)px\)/.exec(String(a.keyframes[1]?.transform))?.[1]);
       expect(midY(arcB)).toBeGreaterThan(0);
       expect(midY(arcC)).toBeLessThan(0);
       mock.animations.length = 0;
@@ -160,7 +174,8 @@ describe('TreeView', () => {
     const a = renderInMotion(<TreeView state={full()} enter />, 'forward-one');
     const ns = nodes(a.container);
     expect(ns.every((n) => n.classList.contains('viz-m-enter'))).toBe(true);
-    const delay = (id: string) => Number.parseFloat(at(a.container, id)?.style.getPropertyValue('--viz-delay') ?? 'NaN');
+    const delay = (id: string) =>
+      Number.parseFloat(at(a.container, id)?.style.getPropertyValue('--viz-delay') ?? 'NaN');
     expect(delay('a')).toBeLessThan(delay('b'));
     expect(delay('c')).toBeLessThan(delay('d'));
     a.unmount();
@@ -170,9 +185,16 @@ describe('TreeView', () => {
 
   it('draws a mirror axis, a dashed ghost tree beside the real one, and level bands', () => {
     const t = full();
-    const ghost = { root: 'a', label: 'mirrored', nodes: t.nodes.map((n) => ({ ...n, state: 'ghost' as const, children: [...n.children].reverse() })) };
+    const ghost = {
+      root: 'a',
+      label: 'mirrored',
+      nodes: t.nodes.map((n) => ({ ...n, state: 'ghost' as const, children: [...n.children].reverse() })),
+    };
     const { container } = renderInMotion(
-      <TreeView state={{ ...t, axis: true, ghost, levels: [{ depth: 1, label: 'level 1', state: 'range' }] }} panelId="tree" />,
+      <TreeView
+        state={{ ...t, axis: true, ghost, levels: [{ depth: 1, label: 'level 1', state: 'range' }] }}
+        panelId="tree"
+      />,
     );
     expect(container.querySelector('[data-axis]')).toHaveTextContent('mirror');
     const ghosts = [...container.querySelectorAll<HTMLElement>('.viz-tree-ghost')];

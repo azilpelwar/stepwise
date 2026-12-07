@@ -47,7 +47,11 @@ describe('explainer (§9 P05)', () => {
     icon: 'log',
     title: 'Find the 03:00 entry in a night log',
     story: 'x',
-    mapping: [['nums', 'logged hours, in log order'], ['target', 'the hour to find'], ['answer', 'the row']] as Array<[string, string]>,
+    mapping: [
+      ['nums', 'logged hours, in log order'],
+      ['target', 'the hour to find'],
+      ['answer', 'the row'],
+    ] as Array<[string, string]>,
     narration: { goal: 'G', answer: 'A', watchOut: 'W' },
   };
   const frames = problem.explainer({ input: ex1, expected: 4, scenario, watchOut });
@@ -55,7 +59,9 @@ describe('explainer (§9 P05)', () => {
   it('plays Input → Goal → Answer → Watch out in 7 frames, runs described on Input', () => {
     expect(frames.map((f) => f.chapter)).toEqual(['input', 'input', 'input', 'goal', 'answer', 'answer', 'watch-out']);
     expect(frames[0]?.enter).toBe(true);
-    expect(frames[1]?.narration).toBe('They climb from 21 to 23, then restart at 1: two rising runs, split at index 3.');
+    expect(frames[1]?.narration).toBe(
+      'They climb from 21 to 23, then restart at 1: two rising runs, split at index 3.',
+    );
     expect(frames[2]?.badge).toEqual({ label: 'target', value: 3 });
     expect(problem.explainerLayout[0]).toMatchObject({ panel: 'nums', options: { runs: true } });
   });
@@ -84,7 +90,17 @@ describe('binary search trace (signature: keep the half that can hold it)', () =
   const frames = binary(ex1);
 
   it('follows the steps of the code on Example 1', () => {
-    expect(frames.map((f) => f.step)).toEqual(['init', 'loop', 'mid', 'left-sorted', 'go-right', 'loop', 'mid', 'found', 'return']);
+    expect(frames.map((f) => f.step)).toEqual([
+      'init',
+      'loop',
+      'mid',
+      'left-sorted',
+      'go-right',
+      'loop',
+      'mid',
+      'found',
+      'return',
+    ]);
     expect(frames.at(-1)).toMatchObject({ result: 4, counter: { label: 'cells read', value: 2 } });
   });
 
@@ -92,12 +108,20 @@ describe('binary search trace (signature: keep the half that can hold it)', () =
     const sorted = frames[3] as Frame;
     expect(sorted.keyMoment).toEqual({ label: 'Sorted half found' });
     expect(numsOf(sorted).ranges).toEqual([{ from: 0, to: 2, label: 'sorted', state: 'range' }]);
-    expect(halfOf(sorted)).toEqual({ kind: 'need', label: 'left half in order', equation: '21 ≤ 3 < 23 ?', chip: 'no' });
+    expect(halfOf(sorted)).toEqual({
+      kind: 'need',
+      label: 'left half in order',
+      equation: '21 ≤ 3 < 23 ?',
+      chip: 'no',
+    });
     const drop = frames[4] as Frame;
     expect(drop.effects).toEqual([{ kind: 'fold', panel: 'nums', from: '0', to: '2' }]);
     expect(numsOf(drop).folds).toEqual([{ from: 0, to: 2, edge: 'start' }]);
     expect(numsOf(drop).cells.map((c) => c.state)).toEqual(['done', 'done', 'done', 'default', 'default', 'default']);
-    expect(numsOf(drop).pointers).toEqual([{ name: 'lo', index: 3, primary: true }, { name: 'hi', index: 5 }]);
+    expect(numsOf(drop).pointers).toEqual([
+      { name: 'lo', index: 3, primary: true },
+      { name: 'hi', index: 5 },
+    ]);
     expect(frames[7]?.keyMoment).toEqual({ label: 'Found' });
     expect(numsOf(frames[7]).pointers.map((p) => p.name)).toEqual(['lo', 'mid', 'hi']);
   });
@@ -105,11 +129,26 @@ describe('binary search trace (signature: keep the half that can hold it)', () =
   it('Example 2 visits the right-sorted branch and folds both ends', () => {
     const f = binary(ex2);
     expect(f.map((x) => x.step)).toEqual([
-      'init', 'loop', 'mid', 'left-sorted', 'go-left', 'loop', 'mid', 'right-sorted', 'go-right', 'loop', 'mid', 'found', 'return',
+      'init',
+      'loop',
+      'mid',
+      'left-sorted',
+      'go-left',
+      'loop',
+      'mid',
+      'right-sorted',
+      'go-right',
+      'loop',
+      'mid',
+      'found',
+      'return',
     ]);
     const right = f[7] as Frame;
     expect(halfOf(right)).toMatchObject({ label: 'right half in order', equation: '50 < 60 ≤ 60 ?', chip: 'yes' });
-    expect(numsOf(f[8]).folds).toEqual([{ from: 0, to: 1, edge: 'start' }, { from: 3, to: 6, edge: 'end' }]);
+    expect(numsOf(f[8]).folds).toEqual([
+      { from: 0, to: 1, edge: 'start' },
+      { from: 3, to: 6, edge: 'end' },
+    ]);
     expect(f.filter((x) => x.keyMoment?.label === 'Sorted half found')).toHaveLength(1);
   });
 
@@ -131,7 +170,12 @@ describe('linear scan trace (signature: read every cell)', () => {
     expect(f.at(-2)?.keyMoment).toEqual({ label: 'Found' });
     const last = f.at(-1) as Frame;
     expect(last.keyMoment).toEqual({ label: 'Same answer, more work' });
-    expect(last.compare).toEqual({ mine: 5, optimal: 2, mineLabel: 'Linear scan · 5 cells read', optimalLabel: 'Binary search · 2 cells read' });
+    expect(last.compare).toEqual({
+      mine: 5,
+      optimal: 2,
+      mineLabel: 'Linear scan · 5 cells read',
+      optimalLabel: 'Binary search · 2 cells read',
+    });
     expect(last.narration).toBe('Return 4 after 5 cells read; binary search reads 2 here.');
     expect(f.every((x) => !x.effects?.length)).toBe(true);
   });
@@ -150,7 +194,10 @@ describe('inputs (EN-21, EC-7)', () => {
     expect(v({ nums: [8], target: 8 })).toEqual({ ok: true });
     expect(v({ nums: [1, 2, 3], target: 99 })).toEqual({ ok: true });
     expect(v({ nums: [1, 2.5], target: 3 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsFormat } });
-    expect(v({ nums: Array.from({ length: 13 }, (_, k) => k), target: 1 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsLength } });
+    expect(v({ nums: Array.from({ length: 13 }, (_, k) => k), target: 1 })).toEqual({
+      ok: false,
+      errors: { nums: MESSAGES.numsLength },
+    });
     expect(v({ nums: [100, 1], target: 1 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsRange } });
     expect(v({ nums: [1, 2], target: 100 })).toEqual({ ok: false, errors: { target: MESSAGES.target } });
     const rotated = 'Values must be distinct and form a sorted list rotated once';

@@ -26,7 +26,8 @@ export const traceRemovePairs: Tracer = (input) => {
     ['removed', removed],
     ['i', i ?? '—'],
   ];
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: REMOVE_PAIRS_COUNTER, value: scanned } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: REMOVE_PAIRS_COUNTER, value: scanned } });
 
   push({
     step: 'init',
@@ -50,12 +51,18 @@ export const traceRemovePairs: Tracer = (input) => {
       const at = i;
       push({
         step: 'scan',
-        narration: pair ? `${lead}${a}${b} at ${i}: a matching pair, side by side.` : `${lead}${a}${b} at ${i} is not a pair. Move on.`,
+        narration: pair
+          ? `${lead}${a}${b} at ${i}: a matching pair, side by side.`
+          : `${lead}${a}${b} at ${i} is not a pair. Move on.`,
         panels: {
-          s: stringPanel(chars, (k): VisualState => (k === at || k === at + 1 ? (pair ? 'found' : 'compare') : 'default'), {
-            pointers: [{ name: 'i', index: i, primary: true }],
-            ranges: [{ from: i, to: i + 1, state: 'range' }],
-          }),
+          s: stringPanel(
+            chars,
+            (k): VisualState => (k === at || k === at + 1 ? (pair ? 'found' : 'compare') : 'default'),
+            {
+              pointers: [{ name: 'i', index: i, primary: true }],
+              ranges: [{ from: i, to: i + 1, state: 'range' }],
+            },
+          ),
         },
         vars: vars(i),
       });
@@ -71,7 +78,12 @@ export const traceRemovePairs: Tracer = (input) => {
         narration: `Remove ${a}${b}; the rest of the string closes the gap.`,
         panels: {
           // The pair collapses out; `i` now points at the character that slid into place (array index i + 2).
-          s: stringPanel(chars, (k): VisualState => (k === at || k === at + 1 ? 'found' : 'default'), { pointers: [{ name: 'i', index: i + 2, primary: true }] }, (k) => k === at || k === at + 1),
+          s: stringPanel(
+            chars,
+            (k): VisualState => (k === at || k === at + 1 ? 'found' : 'default'),
+            { pointers: [{ name: 'i', index: i + 2, primary: true }] },
+            (k) => k === at || k === at + 1,
+          ),
         },
         vars: [
           ['s', quote(text().slice(0, i) + text().slice(i + 2))],

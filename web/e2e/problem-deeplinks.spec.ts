@@ -10,7 +10,11 @@ test.use({ reducedMotion: 'reduce' });
 const readout = (page: Page) => page.getByTestId('readout').first();
 
 test.describe('Problem deep links (FR-49, Flow C)', () => {
-  test('Flow C: Copy link encodes stage, approach, language, example and frame; the recipient opens the same frame', async ({ page, context, browser }) => {
+  test('Flow C: Copy link encodes stage, approach, language, example and frame; the recipient opens the same frame', async ({
+    page,
+    context,
+    browser,
+  }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/p/two-sum?view=solution&approach=brute-force&lang=typescript&ex=2');
     await expect(page.getByRole('heading', { name: 'Watch the solution' })).toBeVisible();
@@ -25,7 +29,13 @@ test.describe('Problem deep links (FR-49, Flow C)', () => {
     const link = await page.evaluate(() => navigator.clipboard.readText());
     const url = new URL(link);
     expect(url.pathname).toBe('/p/two-sum');
-    expect(Object.fromEntries(url.searchParams)).toEqual({ view: 'solution', approach: 'brute-force', lang: 'typescript', ex: '2', frame: '3' });
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      view: 'solution',
+      approach: 'brute-force',
+      lang: 'typescript',
+      ex: '2',
+      frame: '3',
+    });
 
     // A fresh browser (no stored state) opens the same moment.
     const other = await browser.newContext({ reducedMotion: 'reduce' });
@@ -99,7 +109,12 @@ test.describe('Problem deep links (FR-49, Flow C)', () => {
     await expect(page).toHaveURL(/lang=python/);
     const url = new URL(page.url());
     expect(url.searchParams.has('frame')).toBe(false);
-    expect(Object.fromEntries(url.searchParams)).toEqual({ view: 'problem', approach: 'hash-map', lang: 'python', ex: '1' });
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      view: 'problem',
+      approach: 'hash-map',
+      lang: 'python',
+      ex: '1',
+    });
     // Replaced, not pushed: Back leaves the page.
     await page.goBack();
     await expect(page).toHaveURL('/');
@@ -109,7 +124,9 @@ test.describe('Problem deep links (FR-49, Flow C)', () => {
     expect(new URL(page.url()).search).toBe('');
   });
 
-  test('stage, approach, language and example changes replace the history entry (no frame in the URL)', async ({ page }) => {
+  test('stage, approach, language and example changes replace the history entry (no frame in the URL)', async ({
+    page,
+  }) => {
     await page.goto('/');
     await page.goto('/p/two-sum');
     await page.getByTestId('example-3').click();
@@ -169,7 +186,9 @@ test.describe('Problem page states and header (FR-7, EC-1, EC-12, EC-13, EC-15)'
 
   test('EC-15: without a clipboard, Copy link selects the URL and says "Press Ctrl+C to copy"', async ({ page }) => {
     await page.addInitScript(() => {
-      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } });
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new Error('denied')) },
+      });
       document.execCommand = () => false;
     });
     await page.goto('/p/two-sum');

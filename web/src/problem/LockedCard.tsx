@@ -22,7 +22,10 @@ const SKELETON = [
   { w: '40%', m: '12%' },
 ];
 
-export const LockedCard = forwardRef<HTMLElement, LockedCardProps>(function LockedCard({ hint, hintShown, onHint, onReveal, busy }, ref) {
+export const LockedCard = forwardRef<HTMLElement, LockedCardProps>(function LockedCard(
+  { hint, hintShown, onHint, onReveal, busy },
+  ref,
+) {
   return (
     <section ref={ref} className="sw-card sw-lockc" aria-labelledby="sw-locked-h" data-testid="locked-card">
       <div className="sw-lock">

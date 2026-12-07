@@ -11,10 +11,7 @@ export const explainerLayout: ProblemLayout = [
 export const stackLayout: ProblemLayout = [
   { panel: 's', title: [{ code: 's' }], below: ['result'] },
   {
-    columns: [
-      { panel: 'stack', title: [{ code: 'stack' }, ' · openers still open'] },
-      { below: ['counter'] },
-    ],
+    columns: [{ panel: 'stack', title: [{ code: 'stack' }, ' · openers still open'] }, { below: ['counter'] }],
     template: '3fr 2fr',
   },
 ];

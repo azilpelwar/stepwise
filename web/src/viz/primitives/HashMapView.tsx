@@ -16,7 +16,17 @@ export type HashMapViewProps = {
   showNames?: boolean;
 };
 
-function Row({ row, panelId, isSet, showNames }: { row: HashMapRow; panelId?: string; isSet: boolean; showNames: boolean }) {
+function Row({
+  row,
+  panelId,
+  isSet,
+  showNames,
+}: {
+  row: HashMapRow;
+  panelId?: string;
+  isSet: boolean;
+  showNames: boolean;
+}) {
   const motion = useVizMotion();
   // A new row appears when its `fly` lands (the overlay hides it until then); without a fly it fades in.
   const entering = useMountValue(motion.effects);
@@ -67,7 +77,13 @@ export function HashMapView({ state, panelId, showNames = true }: HashMapViewPro
         <Row key={String(row.key)} row={row} panelId={panelId} isSet={isSet} showNames={showNames} />
       ))}
       {hasMiss ? (
-        <div key={`miss-${String(state.miss)}`} className="viz-mr viz-miss" data-state="miss" {...elementProps(panelId, MISS_ID)} {...{ [APPEAR_ATTR]: '' }}>
+        <div
+          key={`miss-${String(state.miss)}`}
+          className="viz-mr viz-miss"
+          data-state="miss"
+          {...elementProps(panelId, MISS_ID)}
+          {...{ [APPEAR_ATTR]: '' }}
+        >
           {`${String(state.miss)} → not found`}
         </div>
       ) : null}

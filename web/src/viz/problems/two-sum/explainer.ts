@@ -81,9 +81,10 @@ export const explainTwoSum: ProblemExplainer = ({ input, scenario, watchOut }) =
         (twiceAt >= 0
           ? `${v} + ${par(v!)} = ${target}, but that uses position ${w} twice. Not allowed.`
           : `A position can't pair with itself: nums[${w}] + nums[${w}] is not allowed.`),
-      panels: cells((k) => (k === w ? 'rejected' : pairState(k)), [
-        { from: w, to: w, label: `${v} + ${par(v!)}: same position`, state: 'rejected' },
-      ]),
+      panels: cells(
+        (k) => (k === w ? 'rejected' : pairState(k)),
+        [{ from: w, to: w, label: `${v} + ${par(v!)}: same position`, state: 'rejected' }],
+      ),
       badge,
       output: [a, b],
       goal: '',

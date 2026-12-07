@@ -33,9 +33,26 @@ const problem = (over: Partial<ProblemListItem>): ProblemListItem => ({
 });
 
 const twoSum = problem({});
-const topK = problem({ slug: 'top-k-frequent-elements', lcNumber: 347, title: 'Top K Frequent Elements', difficulty: 'medium', sortOrder: 2 });
-const lcs = problem({ slug: 'longest-common-subsequence', lcNumber: 1143, title: 'Longest Common Subsequence', difficulty: 'medium', pattern: 'dynamic-programming' });
-const stock = problem({ slug: 'best-time-to-buy-and-sell-stock', lcNumber: 121, title: 'Best Time to Buy and Sell Stock', pattern: 'two-pointers-window' });
+const topK = problem({
+  slug: 'top-k-frequent-elements',
+  lcNumber: 347,
+  title: 'Top K Frequent Elements',
+  difficulty: 'medium',
+  sortOrder: 2,
+});
+const lcs = problem({
+  slug: 'longest-common-subsequence',
+  lcNumber: 1143,
+  title: 'Longest Common Subsequence',
+  difficulty: 'medium',
+  pattern: 'dynamic-programming',
+});
+const stock = problem({
+  slug: 'best-time-to-buy-and-sell-stock',
+  lcNumber: 121,
+  title: 'Best Time to Buy and Sell Stock',
+  pattern: 'two-pointers-window',
+});
 const all = [twoSum, topK, lcs, stock];
 
 describe('normalizeQuery', () => {
@@ -76,9 +93,16 @@ describe('filterProblems', () => {
 
   it('filters by difficulty, pattern and status', () => {
     expect(filterProblems(all, { ...EMPTY_FILTERS, difficulty: 'medium' }, viewed, bookmarks)).toEqual([topK, lcs]);
-    expect(filterProblems(all, { ...EMPTY_FILTERS, pattern: 'arrays-hashing' }, viewed, bookmarks)).toEqual([twoSum, topK]);
+    expect(filterProblems(all, { ...EMPTY_FILTERS, pattern: 'arrays-hashing' }, viewed, bookmarks)).toEqual([
+      twoSum,
+      topK,
+    ]);
     expect(filterProblems(all, { ...EMPTY_FILTERS, status: 'viewed' }, viewed, bookmarks)).toEqual([twoSum]);
-    expect(filterProblems(all, { ...EMPTY_FILTERS, status: 'not-viewed' }, viewed, bookmarks)).toEqual([topK, lcs, stock]);
+    expect(filterProblems(all, { ...EMPTY_FILTERS, status: 'not-viewed' }, viewed, bookmarks)).toEqual([
+      topK,
+      lcs,
+      stock,
+    ]);
     expect(filterProblems(all, { ...EMPTY_FILTERS, status: 'bookmarked' }, viewed, bookmarks)).toEqual([topK]);
   });
 
@@ -119,9 +143,18 @@ describe('parseFilters / serializeFilters (URL mirror)', () => {
 
 describe('groupByPattern (FR-5, FR-45)', () => {
   it('orders sections by pattern sortOrder and rows by sortOrder, dropping empty patterns', () => {
-    const patterns = [pattern('dynamic-programming', 8), pattern('arrays-hashing', 1), pattern('trees', 5), pattern('two-pointers-window', 2)];
+    const patterns = [
+      pattern('dynamic-programming', 8),
+      pattern('arrays-hashing', 1),
+      pattern('trees', 5),
+      pattern('two-pointers-window', 2),
+    ];
     const sections = groupByPattern(patterns, [lcs, topK, twoSum, stock]);
-    expect(sections.map((s) => s.pattern.slug)).toEqual(['arrays-hashing', 'two-pointers-window', 'dynamic-programming']);
+    expect(sections.map((s) => s.pattern.slug)).toEqual([
+      'arrays-hashing',
+      'two-pointers-window',
+      'dynamic-programming',
+    ]);
     expect(sections[0]?.problems).toEqual([twoSum, topK]);
   });
 });

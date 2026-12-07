@@ -30,7 +30,8 @@ export const callStackStateSchema = z
   .superRefine((s, ctx) => {
     const ids = new Set<string>();
     s.frames.forEach((f, i) => {
-      if (ids.has(f.id)) ctx.addIssue({ code: 'custom', path: ['frames', i, 'id'], message: `duplicate frame id "${f.id}"` });
+      if (ids.has(f.id))
+        ctx.addIssue({ code: 'custom', path: ['frames', i, 'id'], message: `duplicate frame id "${f.id}"` });
       ids.add(f.id);
     });
   });

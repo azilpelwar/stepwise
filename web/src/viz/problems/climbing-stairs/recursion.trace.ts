@@ -63,7 +63,11 @@ export const traceRecursion: Tracer = (input) => {
     const ways = left + right;
     tree.values.set(id, ways);
     push(
-      { step: 'combine', narration: `climb(${k}) = climb(${k - 1}) + climb(${k - 2}) = ${left} + ${right} = ${ways}.`, vars: vars(k, left, right) },
+      {
+        step: 'combine',
+        narration: `climb(${k}) = climb(${k - 1}) + climb(${k - 2}) = ${left} + ${right} = ${ways}.`,
+        vars: vars(k, left, right),
+      },
       id,
     );
     return ways;

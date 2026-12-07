@@ -51,15 +51,32 @@ describe('climbing-stairs explainer (staircase, each way as a path)', () => {
   const frames = climbingStairs.explainer({ input: { n: 4 }, expected: 5, scenario: null, watchOut });
 
   it('plays Input → Goal → Answer (one path per way) → Watch out', () => {
-    expect(frames.map((f) => f.chapter)).toEqual(['input', 'input', 'goal', 'answer', 'answer', 'answer', 'answer', 'answer', 'answer', 'watch-out']);
-    expect(stairsOf(frames[0])).toMatchObject({ kind: 'dp', mode: 'stairs', colLabels: ['ground', '1', '2', '3', '4'] });
+    expect(frames.map((f) => f.chapter)).toEqual([
+      'input',
+      'input',
+      'goal',
+      'answer',
+      'answer',
+      'answer',
+      'answer',
+      'answer',
+      'answer',
+      'watch-out',
+    ]);
+    expect(stairsOf(frames[0])).toMatchObject({
+      kind: 'dp',
+      mode: 'stairs',
+      colLabels: ['ground', '1', '2', '3', '4'],
+    });
     expect(frames[0]?.enter).toBe(true);
     expect(frames[2]?.goal).toBe('1s and 2s that add up to 4');
     expect(frames[2]?.narration).toBe('Count the different sequences of 1-step and 2-step moves that reach the top.');
   });
 
   it('draws each of the 5 sequences as a path of hops, then outputs 5', () => {
-    const paths = frames.filter((f) => f.chapter === 'answer' && stairsOf(f).paths.length).map((f) => stairsOf(f).paths[0]);
+    const paths = frames
+      .filter((f) => f.chapter === 'answer' && stairsOf(f).paths.length)
+      .map((f) => stairsOf(f).paths[0]);
     expect(paths.map((p) => p?.label)).toEqual(['1 + 1 + 1 + 1', '1 + 1 + 2', '1 + 2 + 1', '2 + 1 + 1', '2 + 2']);
     expect(paths[3]?.cells).toEqual(['0,0', '0,2', '0,3', '0,4']);
     expect(frames[3]?.narration).toBe('Way 1 of 5: 1 + 1 + 1 + 1 = 4.');
@@ -88,7 +105,20 @@ describe('climbing-stairs recursion (signature: the call tree explodes)', () => 
   const frames = climbingStairs.approaches.recursion!.trace({ n: 4 });
 
   it('calls, bases and combines in call order', () => {
-    expect(frames.map((f) => f.step)).toEqual(['init', 'call', 'call', 'call', 'base', 'call', 'base', 'combine', 'call', 'base', 'combine', 'return']);
+    expect(frames.map((f) => f.step)).toEqual([
+      'init',
+      'call',
+      'call',
+      'call',
+      'base',
+      'call',
+      'base',
+      'combine',
+      'call',
+      'base',
+      'combine',
+      'return',
+    ]);
     expect(frames[7]?.narration).toBe('climb(3) = climb(2) + climb(1) = 2 + 1 = 3.');
   });
 
@@ -101,13 +131,23 @@ describe('climbing-stairs recursion (signature: the call tree explodes)', () => 
   it('marks the repeated climb(2) with "Same work again" and a shared group letter', () => {
     const again = frames[8] as Frame;
     expect(again.keyMoment).toEqual({ label: 'Same work again' });
-    const groups = visible(again).filter((n) => n.group).map((n) => [n.label, n.group]);
-    expect(groups).toEqual([['2', 'A'], ['2', 'A']]);
+    const groups = visible(again)
+      .filter((n) => n.group)
+      .map((n) => [n.label, n.group]);
+    expect(groups).toEqual([
+      ['2', 'A'],
+      ['2', 'A'],
+    ]);
   });
 
   it('ends on "Same answer, more work" against bottom-up (D-025)', () => {
     const last = frames.at(-1) as Frame;
-    expect(last.compare).toEqual({ mine: 5, optimal: 3, mineLabel: 'Recursion · 5 calls', optimalLabel: 'Bottom-up · 3 steps filled' });
+    expect(last.compare).toEqual({
+      mine: 5,
+      optimal: 3,
+      mineLabel: 'Recursion · 5 calls',
+      optimalLabel: 'Bottom-up · 3 steps filled',
+    });
     expect(visible(last)[0]).toMatchObject({ state: 'found', value: 5 });
     expect(last.result).toBe(5);
   });
@@ -127,7 +167,9 @@ describe('climbing-stairs memo (signature: the tree gets pruned)', () => {
     expect(hit.keyMoment).toEqual({ label: 'Memo hit' });
     const stub = visible(hit).find((n) => n.memo);
     expect(stub).toMatchObject({ label: '2', value: 2, memo: true });
-    expect(hit.effects).toEqual([{ kind: 'fly', from: { panel: 'memo', id: '0,1' }, to: { panel: 'calls', id: stub?.id }, label: '2' }]);
+    expect(hit.effects).toEqual([
+      { kind: 'fly', from: { panel: 'memo', id: '0,1' }, to: { panel: 'calls', id: stub?.id }, label: '2' },
+    ]);
     expect(frames.filter((f) => f.keyMoment?.label === 'Memo hit')).toHaveLength(1);
   });
 
@@ -149,8 +191,23 @@ describe('climbing-stairs bottom-up (signature: each step is the sum of the two 
   const frames = climbingStairs.approaches['bottom-up']!.trace({ n: 4 });
 
   it('loops, combines and shifts with a and b as pointer tags', () => {
-    expect(frames.map((f) => f.step)).toEqual(['init', 'loop', 'combine', 'shift', 'loop', 'combine', 'shift', 'loop', 'combine', 'shift', 'return']);
-    expect(stairsOf(frames[0]).tags).toEqual([{ name: 'a', col: 0 }, { name: 'b', col: 1, primary: true }]);
+    expect(frames.map((f) => f.step)).toEqual([
+      'init',
+      'loop',
+      'combine',
+      'shift',
+      'loop',
+      'combine',
+      'shift',
+      'loop',
+      'combine',
+      'shift',
+      'return',
+    ]);
+    expect(stairsOf(frames[0]).tags).toEqual([
+      { name: 'a', col: 0 },
+      { name: 'b', col: 1, primary: true },
+    ]);
     expect(stairsOf(frames[3]).tags.map((t) => t.col)).toEqual([1, 2]);
   });
 

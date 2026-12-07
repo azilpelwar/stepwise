@@ -52,7 +52,10 @@ describe('registry', () => {
   });
 
   it('rejects an unknown kind, a missing kind and a non-object', () => {
-    expect(validatePanel({ kind: 'mystery' })).toMatchObject({ ok: false, errors: [expect.stringContaining('no schema')] });
+    expect(validatePanel({ kind: 'mystery' })).toMatchObject({
+      ok: false,
+      errors: [expect.stringContaining('no schema')],
+    });
     expect(validatePanel({ cells: [] })).toMatchObject({ ok: false });
     expect(validatePanel(null)).toMatchObject({ ok: false });
     expect(validatePanel([1])).toMatchObject({ ok: false });
@@ -80,7 +83,14 @@ describe('registry', () => {
 
 describe('EN-11 pointer bounds', () => {
   it('accepts −1 and length ("before start" / "past end")', () => {
-    expect(validatePanel(arrayState([{ name: 'lo', index: -1 }, { name: 'hi', index: 2 }])).ok).toBe(true);
+    expect(
+      validatePanel(
+        arrayState([
+          { name: 'lo', index: -1 },
+          { name: 'hi', index: 2 },
+        ]),
+      ).ok,
+    ).toBe(true);
   });
 
   it('rejects −2 and length + 1 with an EN-11 message', () => {
@@ -116,9 +126,20 @@ describe('base schemas', () => {
 
   it('refineSpanBounds rejects ranges outside the cells', () => {
     const schema = z
-      .object({ kind: panelKind('test-span'), cells: z.array(cellSchema), pointers: z.array(pointerSchema), ranges: z.array(rangeSchema) })
+      .object({
+        kind: panelKind('test-span'),
+        cells: z.array(cellSchema),
+        pointers: z.array(pointerSchema),
+        ranges: z.array(rangeSchema),
+      })
       .superRefine(refinePointerBounds((s) => s.cells.length))
-      .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.ranges, 'ranges'));
+      .superRefine(
+        refineSpanBounds(
+          (s) => s.cells.length,
+          (s) => s.ranges,
+          'ranges',
+        ),
+      );
     registerPanelSchema('test-span', schema);
     const base = { kind: 'test-span', cells: [{ value: 1, state: 'default' }], pointers: [] };
     expect(validatePanel({ ...base, ranges: [{ from: 0, to: 0, state: 'range' }] }).ok).toBe(true);
@@ -136,8 +157,21 @@ describe('base schemas', () => {
         ranges: z.array(rangeSchema),
         arcs: z.array(arcSchema),
       })
-      .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.ranges, 'ranges', { ordered: true }))
-      .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.arcs, 'arcs'));
+      .superRefine(
+        refineSpanBounds(
+          (s) => s.cells.length,
+          (s) => s.ranges,
+          'ranges',
+          { ordered: true },
+        ),
+      )
+      .superRefine(
+        refineSpanBounds(
+          (s) => s.cells.length,
+          (s) => s.arcs,
+          'arcs',
+        ),
+      );
     registerPanelSchema('test-order', schema);
     const cells = [1, 2, 3].map((value) => ({ value, state: 'default' }));
     const base = { kind: 'test-order', cells, pointers: [], arcs: [] };
@@ -156,7 +190,15 @@ describe('element ids (EN-7 targets)', () => {
     expect([...defaultElementIds({ kind: 'x', cells: [{}, {}] })]).toEqual(['0', '1']);
     expect([...defaultElementIds({ kind: 'x', rows: [{ key: 5 }, { key: 'a' }] })]).toEqual(['5', 'a']);
     expect([...defaultElementIds({ kind: 'x', nodes: [{ id: 'n1' }] })]).toEqual(['n1']);
-    expect([...defaultElementIds({ kind: 'x', cells: [[0, 1], [2, 3]] })]).toEqual(['0,0', '0,1', '1,0', '1,1']);
+    expect([
+      ...defaultElementIds({
+        kind: 'x',
+        cells: [
+          [0, 1],
+          [2, 3],
+        ],
+      }),
+    ]).toEqual(['0,0', '0,1', '1,0', '1,1']);
     expect(defaultElementIds({ kind: 'x' }).size).toBe(0);
   });
 

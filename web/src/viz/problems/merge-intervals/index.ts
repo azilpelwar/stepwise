@@ -43,7 +43,12 @@ const mergeIntervals: ProblemModule = {
     const groups = mergeGroups(intervals);
     return groups.map((g) => {
       const parts = g.members.map((k) => iv(intervals[k] as number[]));
-      const from = parts.length === 1 ? 'on its own' : parts.length <= 3 ? `from ${parts.join(' + ')}` : `from ${parts.length} intervals`;
+      const from =
+        parts.length === 1
+          ? 'on its own'
+          : parts.length <= 3
+            ? `from ${parts.join(' + ')}`
+            : `from ${parts.length} intervals`;
       return `${iv(g.span)} ${from}`;
     });
   },

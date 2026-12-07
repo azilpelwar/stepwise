@@ -15,7 +15,8 @@ export const MESSAGES = {
 
 export const validateValidParentheses: ProblemInputs['validate'] = (input) => {
   const { s } = (input ?? {}) as { s?: unknown };
-  if (typeof s !== 'string' || [...s].some((c) => !LIMITS.s.chars.includes(c))) return { ok: false, errors: { s: MESSAGES.chars } };
+  if (typeof s !== 'string' || [...s].some((c) => !LIMITS.s.chars.includes(c)))
+    return { ok: false, errors: { s: MESSAGES.chars } };
   if (s.length > LIMITS.s.maxLength) return { ok: false, errors: { s: MESSAGES.length } };
   return { ok: true };
 };
@@ -60,4 +61,8 @@ export function randomValidParentheses(seed: number): ProblemInput {
   return { s: Array.from({ length: n }, () => pick(rng, [...'()[]{}'])).join('') };
 }
 
-export const inputs: ProblemInputs = { limits: LIMITS, validate: validateValidParentheses, randomValid: randomValidParentheses };
+export const inputs: ProblemInputs = {
+  limits: LIMITS,
+  validate: validateValidParentheses,
+  randomValid: randomValidParentheses,
+};

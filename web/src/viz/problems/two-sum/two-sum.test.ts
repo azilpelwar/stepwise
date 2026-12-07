@@ -51,7 +51,11 @@ describe('two-sum explainer (prototype frames)', () => {
       title: 'Spend a gift card exactly',
       story: 'x',
       names: ex1Names,
-      mapping: [['nums', 'item prices'], ['target', 'gift card value'], ['answer', 'the two items to buy']],
+      mapping: [
+        ['nums', 'item prices'],
+        ['target', 'gift card value'],
+        ['answer', 'the two items to buy'],
+      ],
       narration: { goal: 'G', answer: 'A', watchOut: 'W' },
     },
     watchOut: meta.watchOut,
@@ -90,7 +94,12 @@ describe('two-sum explainer (prototype frames)', () => {
   it('custom inputs with the problem watchOut always give 6 frames ending on Watch out (FR-14: 6–20)', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const input = twoSum.inputs.randomValid(seed);
-      const frames = twoSum.explainer({ input, expected: twoSum.reference(input), scenario: null, watchOut: meta.watchOut });
+      const frames = twoSum.explainer({
+        input,
+        expected: twoSum.reference(input),
+        scenario: null,
+        watchOut: meta.watchOut,
+      });
       expect(frames.length).toBeGreaterThanOrEqual(6);
       expect(frames.length).toBeLessThanOrEqual(20);
       expect(frames.at(-1)?.chapter).toBe('watch-out');
@@ -98,7 +107,12 @@ describe('two-sum explainer (prototype frames)', () => {
   });
 
   it('reads correctly without a scenario (custom input)', () => {
-    const custom = twoSum.explainer({ input: { nums: [4, 1, 6], target: 5 }, expected: [0, 1], scenario: null, watchOut: meta.watchOut });
+    const custom = twoSum.explainer({
+      input: { nums: [4, 1, 6], target: 5 },
+      expected: [0, 1],
+      scenario: null,
+      watchOut: meta.watchOut,
+    });
     expect(custom[0]?.narration).toBe('nums is a list of 3 numbers. Each has a position, starting at 0.');
     expect(custom[3]?.narration).toBe('nums[0] + nums[1] = 4 + 1 = 5.');
     expect(custom[5]?.narration).toBe("A position can't pair with itself: nums[1] + nums[1] is not allowed.");
@@ -126,20 +140,34 @@ describe('two-sum hash map trace (signature: remember, then look up in one jump)
 
   it('shows the need row with the probe chip', () => {
     expect(frames[0]?.panels.need).toEqual({ kind: 'need', equation: 'need = target − num', chip: null });
-    expect(frames[1]?.panels.need).toEqual({ kind: 'need', label: 'partner needed', equation: 'need = 13 − 3 =', chip: null });
+    expect(frames[1]?.panels.need).toEqual({
+      kind: 'need',
+      label: 'partner needed',
+      equation: 'need = 13 − 3 =',
+      chip: null,
+    });
     expect(frames[2]?.panels.need).toMatchObject({ chip: 10 });
   });
 
   it('flies the probe to the miss row, the insert into a new row, and links the hit to the partner cell', () => {
-    expect(frames[3]?.effects).toEqual([{ kind: 'fly', from: { panel: 'need', id: 'probe' }, to: { panel: 'seen', id: '~miss' }, label: '10' }]);
+    expect(frames[3]?.effects).toEqual([
+      { kind: 'fly', from: { panel: 'need', id: 'probe' }, to: { panel: 'seen', id: '~miss' }, label: '10' },
+    ]);
     expect(frames[3]?.panels.seen).toMatchObject({ miss: 10 });
-    expect(frames[4]?.effects).toEqual([{ kind: 'fly', from: { panel: 'nums', id: '0' }, to: { panel: 'seen', id: '3' }, label: '3→0' }]);
+    expect(frames[4]?.effects).toEqual([
+      { kind: 'fly', from: { panel: 'nums', id: '0' }, to: { panel: 'seen', id: '3' }, label: '3→0' },
+    ]);
     expect(frames[4]?.panels.seen).toMatchObject({ rows: [{ key: 3, value: 0, state: 'new', name: 'Pens' }] });
     const hit = frames.at(-2) as Frame;
     expect(hit.keyMoment).toEqual({ label: 'Found the pair' });
     expect(hit.narration).toBe('8 is already in seen at index 1 (Notebook). No scanning: one lookup found it.');
     expect(hit.effects?.map((e) => e.kind)).toEqual(['fly', 'link']);
-    expect(hit.effects?.[1]).toEqual({ kind: 'link', from: { panel: 'seen', id: '8' }, to: { panel: 'nums', id: '1' }, state: 'found' });
+    expect(hit.effects?.[1]).toEqual({
+      kind: 'link',
+      from: { panel: 'seen', id: '8' },
+      to: { panel: 'nums', id: '1' },
+      state: 'found',
+    });
     // The link is drawn only on the key moment; the return frame (with the result card) has no effects.
     expect(frames.at(-1)?.effects).toEqual([]);
     expect(frames.filter((f) => f.effects?.some((e) => e.kind === 'link'))).toEqual([hit]);
@@ -150,20 +178,44 @@ describe('two-sum brute force trace (signature: every pair, visibly)', () => {
   const frames = twoSum.approaches['brute-force']!.trace(ex1, { names: ex1Names });
 
   it('checks pairs with arcs and fills the pair grid', () => {
-    expect(frames.map((f) => f.step)).toEqual(['init', 'loop-i', 'check', 'check', 'check', 'loop-i', 'check', 'check', 'return']);
+    expect(frames.map((f) => f.step)).toEqual([
+      'init',
+      'loop-i',
+      'check',
+      'check',
+      'check',
+      'loop-i',
+      'check',
+      'check',
+      'return',
+    ]);
     const first = numsOf(frames[2]);
     expect(first.arcs).toEqual([{ from: 0, to: 1, label: '3 + 8 = 11 ≠ 13', state: 'compare' }]);
-    expect(first.pointers).toEqual([{ name: 'i', index: 0, primary: true }, { name: 'j', index: 1 }]);
+    expect(first.pointers).toEqual([
+      { name: 'i', index: 0, primary: true },
+      { name: 'j', index: 1 },
+    ]);
     expect(frames[2]?.narration).toBe('3 + 8 = 11, not 13. Next pair.');
     const found = frames.at(-2) as Frame;
     expect(found.keyMoment).toEqual({ label: 'Found the pair' });
-    expect((found.panels.pairs as PairGridViewState).cells.map((c) => c.state)).toEqual(['done', 'done', 'done', 'done', 'found']);
+    expect((found.panels.pairs as PairGridViewState).cells.map((c) => c.state)).toEqual([
+      'done',
+      'done',
+      'done',
+      'done',
+      'found',
+    ]);
   });
 
   it('ends on "Same answer, more work" with the comparison bars (D-025)', () => {
     const last = frames.at(-1) as Frame;
     expect(last.keyMoment).toEqual({ label: 'Same answer, more work' });
-    expect(last.compare).toEqual({ mine: 5, optimal: 4, mineLabel: 'Brute force · 5 checks', optimalLabel: 'Hash map · 4 lookups' });
+    expect(last.compare).toEqual({
+      mine: 5,
+      optimal: 4,
+      mineLabel: 'Brute force · 5 checks',
+      optimalLabel: 'Hash map · 4 lookups',
+    });
     expect(last.narration).toBe('Return [1, 3]. That took 5 pair checks; the hash map needs 4 lookups here.');
     expect(last.result).toEqual([1, 3]);
   });
@@ -176,11 +228,17 @@ describe('two-sum inputs (EN-21, EC-7)', () => {
     expect(v({ nums: [1, 2, 3], target: 4 })).toEqual({ ok: true });
     expect(v({ nums: [1, 2.5], target: 3 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsFormat } });
     expect(v({ nums: [1], target: 2 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsLength } });
-    expect(v({ nums: Array.from({ length: 13 }, (_, k) => k), target: 1 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsLength } });
+    expect(v({ nums: Array.from({ length: 13 }, (_, k) => k), target: 1 })).toEqual({
+      ok: false,
+      errors: { nums: MESSAGES.numsLength },
+    });
     expect(v({ nums: [100, 1], target: 101 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsRange } });
     expect(v({ nums: [1, 2], target: 199 })).toEqual({ ok: false, errors: { target: MESSAGES.target } });
     expect(v({ nums: [1, 2], target: 1.5 })).toEqual({ ok: false, errors: { target: MESSAGES.target } });
-    expect(v({ nums: [1, 2], target: 9 })).toEqual({ ok: false, errors: { nums: 'Input must have exactly one pair that adds up to the target' } });
+    expect(v({ nums: [1, 2], target: 9 })).toEqual({
+      ok: false,
+      errors: { nums: 'Input must have exactly one pair that adds up to the target' },
+    });
     expect(v({ nums: [1, 4, 2, 3], target: 5 })).toEqual({ ok: false, errors: { nums: MESSAGES.onePair } });
   });
 
@@ -191,7 +249,10 @@ describe('two-sum inputs (EN-21, EC-7)', () => {
 
   it('tracers still end on `return` with [] when no pair exists', () => {
     for (const a of Object.values(twoSum.approaches)) {
-      for (const input of [{ nums: [], target: 0 }, { nums: [1, 2], target: 9 }]) {
+      for (const input of [
+        { nums: [], target: 0 },
+        { nums: [1, 2], target: 9 },
+      ]) {
         const frames = a.trace(input);
         expect(frames[0]?.step).toBe('init');
         expect(frames.at(-1)).toMatchObject({ step: 'return', result: [] });

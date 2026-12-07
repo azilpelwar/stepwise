@@ -44,7 +44,16 @@ describe('array schema (§7.2, EN-11)', () => {
   });
 
   it('accepts pointers at −1 and length, rejects −2 and length + 1', () => {
-    expect(validatePanel(array({ pointers: [{ name: 'lo', index: -1 }, { name: 'hi', index: 4 }] })).ok).toBe(true);
+    expect(
+      validatePanel(
+        array({
+          pointers: [
+            { name: 'lo', index: -1 },
+            { name: 'hi', index: 4 },
+          ],
+        }),
+      ).ok,
+    ).toBe(true);
     expect(validatePanel(array({ pointers: [{ name: 'lo', index: -2 }] })).ok).toBe(false);
     expect(validatePanel(array({ pointers: [{ name: 'hi', index: 5 }] })).ok).toBe(false);
   });
@@ -86,7 +95,16 @@ describe('hashmap schema (VS-11)', () => {
   });
 
   it('rejects duplicate keys and unknown states', () => {
-    expect(validatePanel(map({ rows: [{ key: 3, value: 0, state: 'default' }, { key: '3', value: 1, state: 'default' }] })).ok).toBe(false);
+    expect(
+      validatePanel(
+        map({
+          rows: [
+            { key: 3, value: 0, state: 'default' },
+            { key: '3', value: 1, state: 'default' },
+          ],
+        }),
+      ).ok,
+    ).toBe(false);
     expect(validatePanel(map({ rows: [{ key: 3, value: 0, state: 'shiny' }] })).ok).toBe(false);
   });
 
@@ -98,7 +116,14 @@ describe('hashmap schema (VS-11)', () => {
 
 describe('pairgrid schema (VS-25)', () => {
   it('accepts upper-triangle pairs and gives i,j ids', () => {
-    const s = { kind: 'pairgrid', n: 4, cells: [{ i: 0, j: 1, value: 11, state: 'done' }, { i: 1, j: 3, value: 13, state: 'found' }] };
+    const s = {
+      kind: 'pairgrid',
+      n: 4,
+      cells: [
+        { i: 0, j: 1, value: 11, state: 'done' },
+        { i: 1, j: 3, value: 13, state: 'found' },
+      ],
+    };
     expect(validatePanel(s).ok).toBe(true);
     expect([...panelElementIds(s as never)]).toEqual(['0,1', '1,3']);
   });

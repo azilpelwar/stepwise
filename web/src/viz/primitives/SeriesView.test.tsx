@@ -11,7 +11,11 @@ import { testAxe } from './testAxe';
 
 const base = (over: Partial<SeriesViewState> = {}): SeriesViewState => ({
   kind: 'series',
-  points: [5, 2, 9, 4, 8].map((value, k) => ({ value, state: 'default' as VisualState, name: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][k] })),
+  points: [5, 2, 9, 4, 8].map((value, k) => ({
+    value,
+    state: 'default' as VisualState,
+    name: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][k],
+  })),
   pointers: [],
   lines: [],
   brackets: [],
@@ -23,7 +27,10 @@ const dots = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.viz-sp-do
 
 describe('series schema (VS-24, EN-11)', () => {
   it('accepts a full state and a minimal one', () => {
-    expect(validatePanel(base({ timeArrow: { label: 'time' }, mode: 'step', domain: { min: 0, max: 10 } }))).toEqual({ ok: true, kind: 'series' });
+    expect(validatePanel(base({ timeArrow: { label: 'time' }, mode: 'step', domain: { min: 0, max: 10 } }))).toEqual({
+      ok: true,
+      kind: 'series',
+    });
     expect(validatePanel({ kind: 'series', points: [] })).toEqual({ ok: true, kind: 'series' });
   });
 
@@ -47,7 +54,16 @@ describe('series schema (VS-24, EN-11)', () => {
     expect(errors).toMatch(/arrows\[0\]\.from -1/);
     expect(errors).toMatch(/duplicate line id "low"/);
     expect(errors).toMatch(/domain/);
-    expect(validatePanel(base({ pointers: [{ name: 'i', index: -1 }, { name: 'j', index: 5 }] })).ok).toBe(true);
+    expect(
+      validatePanel(
+        base({
+          pointers: [
+            { name: 'i', index: -1 },
+            { name: 'j', index: 5 },
+          ],
+        }),
+      ).ok,
+    ).toBe(true);
   });
 });
 
@@ -64,7 +80,13 @@ describe('SeriesView points', () => {
     expect(ds[2]).toHaveAttribute('data-viz-el', '2');
     expect([...container.querySelectorAll('.viz-sp-v')].map((e) => e.textContent)).toEqual(['5', '2', '9', '4', '8']);
     expect([...container.querySelectorAll('.viz-s-ix')].map((e) => e.textContent)).toEqual(['0', '1', '2', '3', '4']);
-    expect([...container.querySelectorAll('.viz-s-name')].map((e) => e.textContent)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
+    expect([...container.querySelectorAll('.viz-s-name')].map((e) => e.textContent)).toEqual([
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+    ]);
   });
 
   it('places higher values higher, on a 62px pitch (44px compact)', () => {
@@ -113,15 +135,24 @@ describe('SeriesView points', () => {
 describe('SeriesView line, step line, pointers', () => {
   it('draws a polyline through the points, or a step line in step mode', () => {
     const g = seriesGeometry(base(), false);
-    expect(seriesPath(g, [5, 2], 'line')).toBe(`M ${seriesX(g, 0)} ${seriesY(g, 5)} L ${seriesX(g, 1)} ${seriesY(g, 2)}`);
-    expect(seriesPath(g, [5, 2], 'step')).toBe(`M ${seriesX(g, 0)} ${seriesY(g, 5)} H ${seriesX(g, 1)} V ${seriesY(g, 2)}`);
+    expect(seriesPath(g, [5, 2], 'line')).toBe(
+      `M ${seriesX(g, 0)} ${seriesY(g, 5)} L ${seriesX(g, 1)} ${seriesY(g, 2)}`,
+    );
+    expect(seriesPath(g, [5, 2], 'step')).toBe(
+      `M ${seriesX(g, 0)} ${seriesY(g, 5)} H ${seriesX(g, 1)} V ${seriesY(g, 2)}`,
+    );
     const { container } = renderInMotion(<SeriesView state={base({ mode: 'step' })} />);
     expect(container.querySelector('.viz-s-line')?.getAttribute('d')).toContain(' H ');
     expect(container.querySelector('[data-panel-kind="series"]')).toHaveAttribute('data-mode', 'step');
   });
 
   it('places pointer tags over their point and stacks two on one point (VS-3)', () => {
-    const s = base({ pointers: [{ name: 'buy', index: 1, primary: true }, { name: 'sell', index: 1 }] });
+    const s = base({
+      pointers: [
+        { name: 'buy', index: 1, primary: true },
+        { name: 'sell', index: 1 },
+      ],
+    });
     const { container } = renderInMotion(<SeriesView state={s} />);
     const tags = [...container.querySelectorAll<HTMLElement>('.viz-ptr')];
     expect(tags.map((t) => t.textContent)).toEqual(['buy', 'sell']);
@@ -138,7 +169,8 @@ describe('SeriesView line, step line, pointers', () => {
 
 describe('SeriesView lines, brackets, arrows, time arrow', () => {
   it('draws a labelled reference line that keeps its element when it moves', () => {
-    const at = (value: number) => base({ lines: [{ id: 'low', kind: 'reference', value, label: `min so far = ${value}` }] });
+    const at = (value: number) =>
+      base({ lines: [{ id: 'low', kind: 'reference', value, label: `min so far = ${value}` }] });
     const { container, rerenderIn } = renderInMotion(<SeriesView state={at(5)} />, 'forward-one');
     const line = container.querySelector<HTMLElement>('[data-line="low"]')!;
     expect(line).toHaveAttribute('data-kind', 'reference');
@@ -150,7 +182,9 @@ describe('SeriesView lines, brackets, arrows, time arrow', () => {
   });
 
   it('draws a dashed guide line', () => {
-    const { container } = renderInMotion(<SeriesView state={base({ lines: [{ id: 'buy', kind: 'guide', value: 5, label: 'buy at 5' }] })} />);
+    const { container } = renderInMotion(
+      <SeriesView state={base({ lines: [{ id: 'buy', kind: 'guide', value: 5, label: 'buy at 5' }] })} />,
+    );
     expect(container.querySelector('[data-line="buy"]')).toHaveAttribute('data-kind', 'guide');
   });
 
@@ -174,7 +208,9 @@ describe('SeriesView lines, brackets, arrows, time arrow', () => {
   });
 
   it('draws a rejected back-arrow with its label', () => {
-    const { container } = renderInMotion(<SeriesView state={base({ arrows: [{ from: 3, to: 2, label: '+5: sell before buy', state: 'rejected' }] })} />);
+    const { container } = renderInMotion(
+      <SeriesView state={base({ arrows: [{ from: 3, to: 2, label: '+5: sell before buy', state: 'rejected' }] })} />,
+    );
     expect(container.querySelector('[data-arrow="3-2"]')).toHaveAttribute('data-state', 'rejected');
     expect(container.querySelector('.viz-s-al')).toHaveTextContent('+5: sell before buy');
   });

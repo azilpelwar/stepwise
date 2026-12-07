@@ -24,10 +24,13 @@ const queueOf = (f: WithPanels) => f?.panels.queue as QueueViewState;
 /** node value → [left value, right value] (null for none). */
 const shape = (s: TreeViewState) => {
   const byId = new Map(s.nodes.map((n) => [n.id, n]));
-  return Object.fromEntries(s.nodes.map((n) => [n.value, n.children.map((c) => (c === null ? null : byId.get(c)?.value ?? '?'))]));
+  return Object.fromEntries(
+    s.nodes.map((n) => [n.value, n.children.map((c) => (c === null ? null : (byId.get(c)?.value ?? '?')))]),
+  );
 };
 const states = (s: TreeViewState) => Object.fromEntries(s.nodes.map((n) => [n.value, n.state]));
-const tags = (s: TreeViewState) => Object.fromEntries(s.pointers.map((p) => [p.name, s.nodes.find((n) => n.id === p.node)?.value]));
+const tags = (s: TreeViewState) =>
+  Object.fromEntries(s.pointers.map((p) => [p.name, s.nodes.find((n) => n.id === p.node)?.value]));
 const approaches = Object.entries(problem.approaches).map(([key, a]) => ({ key, ...a }));
 const recursive = problem.approaches['recursive-dfs']!;
 const bfs = problem.approaches['bfs-queue']!;
@@ -60,7 +63,10 @@ describe('invert-binary-tree explainer', () => {
     title: 'Mirror an org chart',
     story: 'x',
     names: ex1Names,
-    mapping: [['root', 'the CEO at the top of the chart'], ['answer', 'the chart laid out right to left']],
+    mapping: [
+      ['root', 'the CEO at the top of the chart'],
+      ['answer', 'the chart laid out right to left'],
+    ],
     narration: { goal: 'G', answer: 'A', watchOut: 'W' },
   };
   const frames = problem.explainer({ input: ex1, expected: ex1Out, scenario, watchOut });
@@ -71,7 +77,9 @@ describe('invert-binary-tree explainer', () => {
     expect(frames[0]?.narration).toBe('root is the CEO at the top of the chart: a tree of 7 nodes on 3 levels.');
     expect(treeOf(frames[0]).nodes.map((n) => n.name)).toEqual(ex1Names.root);
     expect(shape(treeOf(frames[0]))[5]).toEqual([3, 8]);
-    expect(frames[1]?.narration).toBe('Each node has a left and a right child, or null. CEO (5) has Ops (3) on the left and Tech (8) on the right.');
+    expect(frames[1]?.narration).toBe(
+      'Each node has a left and a right child, or null. CEO (5) has Ops (3) on the left and Tech (8) on the right.',
+    );
     expect(states(treeOf(frames[1]))).toMatchObject({ 3: 'compare', 8: 'compare', 5: 'default' });
   });
 
@@ -89,24 +97,47 @@ describe('invert-binary-tree explainer', () => {
   });
 
   it('answers with the mirrored tree and the output, then warns that every level flips', () => {
-    expect(shape(treeOf(frames[3]))).toEqual({ 5: [8, 3], 3: [4, 1], 8: [9, 7], 1: [null, null], 4: [null, null], 7: [null, null], 9: [null, null] });
-    expect(frames[3]?.narration).toBe("Every node's children traded places: the tree now reads [5, 8, 3, 9, 7, 4, 1] level by level.");
+    expect(shape(treeOf(frames[3]))).toEqual({
+      5: [8, 3],
+      3: [4, 1],
+      8: [9, 7],
+      1: [null, null],
+      4: [null, null],
+      7: [null, null],
+      9: [null, null],
+    });
+    expect(frames[3]?.narration).toBe(
+      "Every node's children traded places: the tree now reads [5, 8, 3, 9, 7, 4, 1] level by level.",
+    );
     expect(frames[4]?.output).toEqual(ex1Out);
     expect(frames[4]?.narration).toBe('A');
     const w = treeOf(frames[5]);
     expect(frames[5]?.narration).toBe('W');
     expect(shape(w)[5]).toEqual([8, 3]);
     expect(shape(w)[8]).toEqual([7, 9]);
-    expect(states(w)).toEqual({ 5: 'found', 3: 'default', 8: 'default', 1: 'rejected', 4: 'rejected', 7: 'rejected', 9: 'rejected' });
+    expect(states(w)).toEqual({
+      5: 'found',
+      3: 'default',
+      8: 'default',
+      1: 'rejected',
+      4: 'rejected',
+      7: 'rejected',
+      9: 'rejected',
+    });
     expect(frames[5]?.goal).toBe('only the top level flipped');
-    expect(problem.resultDetails(ex1, ex1Out, ex1Names)).toEqual(['level order: [5, 8, 3, 9, 7, 4, 1]', 'CEO → Tech, Ops']);
+    expect(problem.resultDetails(ex1, ex1Out, ex1Names)).toEqual([
+      'level order: [5, 8, 3, 9, 7, 4, 1]',
+      'CEO → Tech, Ops',
+    ]);
     expect(problem.resultDetails({ root: [] }, [], undefined)).toEqual(['root is null']);
   });
 
   it('reads correctly without a scenario and uses the §9 watch-out line', () => {
     const custom = problem.explainer({ input: { root: [2, 1, 3] }, expected: [2, 3, 1], scenario: null, watchOut });
     expect(custom[0]?.narration).toBe('root is the top of a binary tree of 3 nodes on 2 levels.');
-    expect(custom[1]?.narration).toBe('Each node has a left and a right child, or null. node 2 has node 1 on the left and node 3 on the right.');
+    expect(custom[1]?.narration).toBe(
+      'Each node has a left and a right child, or null. node 2 has node 1 on the left and node 3 on the right.',
+    );
     expect(custom.at(-1)?.narration).toBe("Every level flips, not just the root's children.");
   });
 
@@ -127,17 +158,37 @@ describe('invert-binary-tree recursive trace (signature: mirror from the bottom 
     expect(frames.map((f) => f.step)).toEqual([
       'init',
       'call', // Ops (3)
-      'call', 'null', 'null', 'swap', 'return-up', // Supply (1)
-      'call', 'null', 'null', 'swap', 'return-up', // Support (4)
-      'swap', 'return-up', // Ops
+      'call',
+      'null',
+      'null',
+      'swap',
+      'return-up', // Supply (1)
+      'call',
+      'null',
+      'null',
+      'swap',
+      'return-up', // Support (4)
+      'swap',
+      'return-up', // Ops
       'call', // Tech (8)
-      'call', 'null', 'null', 'swap', 'return-up', // Web (7)
-      'call', 'null', 'null', 'swap', 'return-up', // Data (9)
-      'swap', 'return-up', // Tech
+      'call',
+      'null',
+      'null',
+      'swap',
+      'return-up', // Web (7)
+      'call',
+      'null',
+      'null',
+      'swap',
+      'return-up', // Data (9)
+      'swap',
+      'return-up', // Tech
       'swap', // root
       'return',
     ]);
-    expect(frames[0]?.narration).toBe('Call invertTree on the root, CEO (5). Each call mirrors the subtree under its node.');
+    expect(frames[0]?.narration).toBe(
+      'Call invertTree on the root, CEO (5). Each call mirrors the subtree under its node.',
+    );
     expect(frames[1]?.narration).toBe('CEO (5) first mirrors its left subtree: call invertTree on Ops (3).');
     expect(callsOf(frames[3]).frames.map((f) => f.args)).toEqual(['5', '3', '1', 'null']);
     expect(callsOf(frames[3]).frames.at(-1)).toMatchObject({ returns: 'null', state: 'active' });
@@ -153,8 +204,14 @@ describe('invert-binary-tree recursive trace (signature: mirror from the bottom 
     expect(states(treeOf(opsSwap))).toMatchObject({ 3: 'active', 1: 'done', 4: 'done', 5: 'range', 8: 'default' });
     expect(shape(treeOf(opsSwap))[3]).toEqual([4, 1]);
     expect(opsSwap.keyMoment).toEqual({ label: 'First swap' });
-    expect(opsSwap.narration).toBe('Both subtrees of Ops (3) are mirrored. Swap them: Supply (1) goes right, Support (4) goes left.');
-    expect(opsSwap.vars).toEqual([['root', 3], ['left', 1], ['right', 4]]);
+    expect(opsSwap.narration).toBe(
+      'Both subtrees of Ops (3) are mirrored. Swap them: Supply (1) goes right, Support (4) goes left.',
+    );
+    expect(opsSwap.vars).toEqual([
+      ['root', 3],
+      ['left', 1],
+      ['right', 4],
+    ]);
     expect(frames[5]?.narration).toBe('Supply (1) is a leaf: swapping two empty children changes nothing.');
     expect(frames[5]?.keyMoment).toBeUndefined();
   });
@@ -176,7 +233,11 @@ describe('invert-binary-tree recursive trace (signature: mirror from the bottom 
     expect(last.counter).toEqual({ label: 'nodes visited', value: 7 });
     expect(last.compare).toBeUndefined();
     expect(Object.values(states(treeOf(last)))).toEqual(Array(7).fill('found'));
-    expect(last.vars).toEqual([['root', 5], ['left', 3], ['right', 8]]);
+    expect(last.vars).toEqual([
+      ['root', 5],
+      ['left', 3],
+      ['right', 8],
+    ]);
     expect(Math.max(...frames.map((f) => callsOf(f).frames.length))).toBe(4);
   });
 
@@ -193,21 +254,41 @@ describe('invert-binary-tree BFS trace (signature: mirror level by level, top do
   it('dequeues, swaps at once, then enqueues the children (new left first)', () => {
     expect(frames.map((f) => f.step)).toEqual([
       'init',
-      'dequeue', 'swap', 'enqueue', 'enqueue', // CEO
-      'dequeue', 'swap', 'enqueue', 'enqueue', // Tech
-      'dequeue', 'swap', 'enqueue', 'enqueue', // Ops
-      'dequeue', 'swap', 'dequeue', 'swap', 'dequeue', 'swap', 'dequeue', 'swap', // leaves
+      'dequeue',
+      'swap',
+      'enqueue',
+      'enqueue', // CEO
+      'dequeue',
+      'swap',
+      'enqueue',
+      'enqueue', // Tech
+      'dequeue',
+      'swap',
+      'enqueue',
+      'enqueue', // Ops
+      'dequeue',
+      'swap',
+      'dequeue',
+      'swap',
+      'dequeue',
+      'swap',
+      'dequeue',
+      'swap', // leaves
       'return',
     ]);
     expect(queueOf(frames[0]).items.map((i) => i.value)).toEqual([5]);
     expect(frames[2]?.keyMoment).toEqual({ label: 'Root swapped' });
-    expect(frames[2]?.narration).toBe("Swap CEO (5)'s children now: Ops (3) goes right, Tech (8) goes left. Their own children swap later.");
+    expect(frames[2]?.narration).toBe(
+      "Swap CEO (5)'s children now: Ops (3) goes right, Tech (8) goes left. Their own children swap later.",
+    );
     expect(queueOf(frames[4]).items.map((i) => i.value)).toEqual([8, 3]);
   });
 
   it('flies each child from the tree into the back of the queue', () => {
     const enq = frames[3]!;
-    expect(enq.effects).toEqual([{ kind: 'fly', from: { panel: 'tree', id: 't2' }, to: { panel: 'queue', id: 't2' }, label: '8' }]);
+    expect(enq.effects).toEqual([
+      { kind: 'fly', from: { panel: 'tree', id: 't2' }, to: { panel: 'queue', id: 't2' }, label: '8' },
+    ]);
     expect(queueOf(enq).items.at(-1)).toMatchObject({ id: 't2', state: 'new', name: 'Tech' });
     expect(states(treeOf(enq))).toMatchObject({ 8: 'new', 5: 'active' });
     expect(enq.narration).toBe('Queue Tech (8), now on the left, so its own children get swapped on a later turn.');
@@ -217,8 +298,14 @@ describe('invert-binary-tree BFS trace (signature: mirror level by level, top do
     const deq = frames[5]!;
     expect(queueOf(deq).items[0]).toMatchObject({ id: 't2', exit: true });
     expect(tags(treeOf(deq))).toEqual({ node: 8 });
-    expect(treeOf(deq).levels).toEqual([{ depth: 0, state: 'done' }, { depth: 1, label: 'level 1', state: 'range' }]);
-    expect(deq.vars).toEqual([['node', 8], ['queue', [3]]]);
+    expect(treeOf(deq).levels).toEqual([
+      { depth: 0, state: 'done' },
+      { depth: 1, label: 'level 1', state: 'range' },
+    ]);
+    expect(deq.vars).toEqual([
+      ['node', 8],
+      ['queue', [3]],
+    ]);
     expect(deq.counter.value).toBe(2);
   });
 
@@ -227,12 +314,22 @@ describe('invert-binary-tree BFS trace (signature: mirror level by level, top do
     const last = frames.at(-1) as Frame;
     expect(last.result).toEqual(ex1Out);
     expect(last.counter).toEqual({ label: 'nodes visited', value: 7 });
-    expect(last.compare).toEqual({ mine: 4, optimal: 4, mineLabel: 'Queue · 4 nodes at most', optimalLabel: 'Recursive · 4 calls deep' });
+    expect(last.compare).toEqual({
+      mine: 4,
+      optimal: 4,
+      mineLabel: 'Queue · 4 nodes at most',
+      optimalLabel: 'Recursive · 4 calls deep',
+    });
     expect(last.keyMoment).toEqual({ label: 'Same answer, same memory' });
   });
 
   it('the recursive depth it compares with is the recursive trace’s real peak stack', () => {
-    for (const root of [[1, null, 2, null, 3], [42], [50, 25, 75, 12, 37, 62, 87, 6, 18, 31, 43, 56, 68, 81, 93], [6, 2, null, 1, 4]]) {
+    for (const root of [
+      [1, null, 2, null, 3],
+      [42],
+      [50, 25, 75, 12, 37, 62, 87, 6, 18, 31, 43, 56, 68, 81, 93],
+      [6, 2, null, 1, 4],
+    ]) {
       const peak = Math.max(...recursive.trace({ root }).map((f) => callsOf(f).frames.length));
       expect(bfs.trace({ root }).at(-1)?.compare?.optimal).toBe(peak);
     }
@@ -254,7 +351,9 @@ describe('invert-binary-tree empty input (EC-7)', () => {
     expect(q.map((f) => f.step)).toEqual(['init', 'return']);
     expect(q[0]?.narration).toBe('root is null: there is no tree to mirror, so no queue is needed.');
     expect(q.at(-1)?.compare).toMatchObject({ mine: 0, optimal: 1 });
-    expect(checkTrace(q, { declaredPanels: { tree: 'tree', queue: 'queue' }, expected: [], requireCompare: true })).toEqual([]);
+    expect(
+      checkTrace(q, { declaredPanels: { tree: 'tree', queue: 'queue' }, expected: [], requireCompare: true }),
+    ).toEqual([]);
     expect(treeOf(q[0]).root).toBeNull();
   });
 
@@ -272,7 +371,10 @@ describe('invert-binary-tree inputs (EN-21)', () => {
     expect(v({ root: [1, 2.5] })).toEqual({ ok: false, errors: { root: MESSAGES.rootFormat } });
     expect(v({ root: 'abc' })).toEqual({ ok: false, errors: { root: MESSAGES.rootFormat } });
     expect(v({ root: [null, 1] })).toEqual({ ok: false, errors: { root: MESSAGES.rootFormat } });
-    expect(v({ root: Array.from({ length: 16 }, (_, k) => k) })).toEqual({ ok: false, errors: { root: MESSAGES.rootSize } });
+    expect(v({ root: Array.from({ length: 16 }, (_, k) => k) })).toEqual({
+      ok: false,
+      errors: { root: MESSAGES.rootSize },
+    });
     expect(v({ root: [100] })).toEqual({ ok: false, errors: { root: MESSAGES.rootRange } });
     expect(v({ root: [5, -1] })).toEqual({ ok: false, errors: { root: MESSAGES.rootRange } });
     expect(v({ root: [1, null, null, 2] })).toEqual({ ok: false, errors: { root: MESSAGES.rootShape } });

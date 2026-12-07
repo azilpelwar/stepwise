@@ -16,7 +16,8 @@ import { STACK_COUNTER, traceStack } from './stack.trace';
 /** Lines beside the result: why the string is or is not balanced. */
 export function validParenthesesDetails(s: string): string[] {
   const { pairs, broken } = analyze(s);
-  if (!broken) return [s.length === 0 ? 'empty string: nothing to match' : `all ${plural(pairs.length, 'pair', 'pairs')} matched`];
+  if (!broken)
+    return [s.length === 0 ? 'empty string: nothing to match' : `all ${plural(pairs.length, 'pair', 'pairs')} matched`];
   if (broken.kind === 'mismatch') return [`index ${broken.close}: ${s[broken.close]} can't close ${s[broken.open]}`];
   if (broken.kind === 'stray') return [`index ${broken.close}: ${s[broken.close]} has nothing to close`];
   return [`never closed: ${listAt(s, broken.opens)}`];

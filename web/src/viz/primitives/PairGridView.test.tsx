@@ -23,7 +23,15 @@ describe('PairGridView (VS-25)', () => {
     expect(all).toHaveLength(6);
     expect(container.querySelector<HTMLElement>('.viz-pairs')?.style.gridTemplateColumns).toContain('repeat(4');
     expect(getByText('3 of 6 pairs checked')).toBeInTheDocument();
-    expect([...container.querySelectorAll('.viz-ph')].map((h) => h.textContent)).toEqual(['i \\ j', '1', '2', '3', '0', '1', '2']);
+    expect([...container.querySelectorAll('.viz-ph')].map((h) => h.textContent)).toEqual([
+      'i \\ j',
+      '1',
+      '2',
+      '3',
+      '0',
+      '1',
+      '2',
+    ]);
   });
 
   it('fills checked pairs with their value and state, addressable as i,j', () => {

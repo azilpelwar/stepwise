@@ -19,7 +19,9 @@ export function describeLcsStrings(_id: string, state: LcsStringsState): string[
   for (const p of [...state.top.pointers, ...state.bottom.pointers]) parts.push(`${p.name} = ${p.index}`);
   const verb = { found: 'matched', compare: 'compared', rejected: 'not allowed' } as const;
   for (const l of state.links) {
-    parts.push(`text1[${l.from}] ${state.top.cells[l.from]?.value ?? ''} ↔ text2[${l.to}] ${state.bottom.cells[l.to]?.value ?? ''} ${verb[l.state]}${l.label ? ` (${l.label})` : ''}`);
+    parts.push(
+      `text1[${l.from}] ${state.top.cells[l.from]?.value ?? ''} ↔ text2[${l.to}] ${state.bottom.cells[l.to]?.value ?? ''} ${verb[l.state]}${l.label ? ` (${l.label})` : ''}`,
+    );
   }
   return parts;
 }

@@ -79,7 +79,9 @@ describe('RecursionTreeView (VS-20)', () => {
   });
 
   it('hidden calls keep their place but are not drawn or counted', () => {
-    const { container } = renderInMotion(<RecursionTreeView state={tree(nodes({ c4: { hidden: true, state: 'default' } }))} />);
+    const { container } = renderInMotion(
+      <RecursionTreeView state={tree(nodes({ c4: { hidden: true, state: 'default' } }))} />,
+    );
     expect(container.querySelectorAll('.viz-rt-node')).toHaveLength(4);
     expect(container.querySelector('[data-calls]')).toHaveTextContent('4 calls');
   });
@@ -92,7 +94,9 @@ describe('RecursionTreeView (VS-20)', () => {
   });
 
   it('a memo hit is a small "memo" stub with its value', () => {
-    const { container } = renderInMotion(<RecursionTreeView state={tree(nodes({ c4: { memo: true, value: 2, state: 'done', group: undefined } }))} />);
+    const { container } = renderInMotion(
+      <RecursionTreeView state={tree(nodes({ c4: { memo: true, value: 2, state: 'done', group: undefined } }))} />,
+    );
     const stub = container.querySelector('[data-viz-el="c4"]');
     expect(stub).toHaveAttribute('data-memo', 'true');
     expect(stub).toHaveTextContent('memo');
@@ -109,12 +113,26 @@ describe('RecursionTreeView (VS-20)', () => {
   });
 
   it('found root carries the check cue', () => {
-    const { container } = renderInMotion(<RecursionTreeView state={tree(nodes({ c0: { state: 'found', value: 5 } }))} />);
+    const { container } = renderInMotion(
+      <RecursionTreeView state={tree(nodes({ c0: { state: 'found', value: 5 } }))} />,
+    );
     expect(container.querySelector('[data-viz-el="c0"] [data-cue="check"]')).not.toBeNull();
   });
 
   it('no calls yet: "empty" outline and 0 calls (VS-53)', () => {
-    const { container } = renderInMotion(<RecursionTreeView state={tree(nodes({ c0: { hidden: true }, c1: { hidden: true }, c2: { hidden: true }, c3: { hidden: true }, c4: { hidden: true } }))} />);
+    const { container } = renderInMotion(
+      <RecursionTreeView
+        state={tree(
+          nodes({
+            c0: { hidden: true },
+            c1: { hidden: true },
+            c2: { hidden: true },
+            c3: { hidden: true },
+            c4: { hidden: true },
+          }),
+        )}
+      />,
+    );
     expect(container.querySelector('[data-empty]')).toHaveTextContent('empty');
     expect(container.querySelector('[data-calls]')).toHaveTextContent('0 calls');
   });

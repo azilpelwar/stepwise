@@ -40,7 +40,8 @@ describe('best-time-to-buy-and-sell-stock problem checks (EN-8, EN-13–EN-15, E
     for (let seed = 1; seed <= 300; seed++) {
       const prices = stock.inputs.randomValid(seed).prices as number[];
       let best = 0;
-      for (let b = 0; b < prices.length; b++) for (let s = b + 1; s < prices.length; s++) best = Math.max(best, prices[s]! - prices[b]!);
+      for (let b = 0; b < prices.length; b++)
+        for (let s = b + 1; s < prices.length; s++) best = Math.max(best, prices[s]! - prices[b]!);
       expect(stock.reference({ prices })).toBe(best);
     }
   });
@@ -55,7 +56,10 @@ describe('explainer (§9 P03)', () => {
       title: 'Resell a pair of sneakers',
       story: 'x',
       names: ex1Names,
-      mapping: [['prices', 'resale price each day'], ['answer', 'most profit']],
+      mapping: [
+        ['prices', 'resale price each day'],
+        ['answer', 'most profit'],
+      ],
       narration: { goal: 'G', answer: 'A', watchOut: 'W' },
     },
     watchOut,
@@ -120,11 +124,17 @@ describe('one pass (signature: a falling floor)', () => {
   it('follows the code steps with key moments "New low" and "New best profit"', () => {
     expect(frames.map((f) => f.step)).toEqual([
       'init',
-      'loop', 'profit',
-      'loop', 'new-min',
-      'loop', 'profit', 'update-best',
-      'loop', 'profit',
-      'loop', 'profit',
+      'loop',
+      'profit',
+      'loop',
+      'new-min',
+      'loop',
+      'profit',
+      'update-best',
+      'loop',
+      'profit',
+      'loop',
+      'profit',
       'return',
     ]);
     expect(frames[4]?.keyMoment).toEqual({ label: 'New low' });
@@ -135,7 +145,9 @@ describe('one pass (signature: a falling floor)', () => {
   it('drops the "min so far" reference line on a new low (same line id, so it slides)', () => {
     expect(seriesOf(frames[3]).lines).toEqual([{ id: 'low', kind: 'reference', value: 5, label: 'min so far = 5' }]);
     expect(seriesOf(frames[4]).lines).toEqual([{ id: 'low', kind: 'reference', value: 2, label: 'min so far = 2' }]);
-    expect(frames[4]?.narration).toBe('2 is below the old low of 5, so the floor drops to 2. Any later sale is best bought here.');
+    expect(frames[4]?.narration).toBe(
+      '2 is below the old low of 5, so the floor drops to 2. Any later sale is best bought here.',
+    );
   });
 
   it("brackets today's profit from the floor and keeps the best as a ghost", () => {
@@ -171,8 +183,16 @@ describe('brute force (signature: every buy, every sell)', () => {
     const s = seriesOf(first);
     expect(s.lines).toEqual([{ id: 'buy', kind: 'guide', value: 5, label: 'buy at 5' }]);
     expect(s.brackets).toEqual([{ from: 0, to: 1, label: '−3', state: 'rejected' }]);
-    expect(s.pointers).toEqual([{ name: 'buy', index: 0, primary: true }, { name: 'sell', index: 1 }]);
-    expect(first.panels.pairs).toEqual({ kind: 'pairgrid', n: 5, muteNegative: true, cells: [{ i: 0, j: 1, value: -3, state: 'active' }] });
+    expect(s.pointers).toEqual([
+      { name: 'buy', index: 0, primary: true },
+      { name: 'sell', index: 1 },
+    ]);
+    expect(first.panels.pairs).toEqual({
+      kind: 'pairgrid',
+      n: 5,
+      muteNegative: true,
+      cells: [{ i: 0, j: 1, value: -3, state: 'active' }],
+    });
     expect(first.narration).toBe('Sell on Tue at 2: 2 − 5 = -3, a loss.');
   });
 
@@ -180,7 +200,12 @@ describe('brute force (signature: every buy, every sell)', () => {
     expect(frames.filter((f) => f.keyMoment?.label === 'New best').length).toBeGreaterThan(0);
     const last = frames.at(-1) as Frame;
     expect(last.keyMoment).toEqual({ label: 'Same answer, more work' });
-    expect(last.compare).toEqual({ mine: 10, optimal: 5, mineLabel: 'Brute force · 10 pairs', optimalLabel: 'One pass · 5 days' });
+    expect(last.compare).toEqual({
+      mine: 10,
+      optimal: 5,
+      mineLabel: 'Brute force · 10 pairs',
+      optimalLabel: 'One pass · 5 days',
+    });
     expect(last.result).toBe(7);
     const grid = last.panels.pairs as PairGridViewState;
     expect(grid.cells).toHaveLength(10);
@@ -197,7 +222,10 @@ describe('inputs (EN-21, EC-7, §9 limits)', () => {
     expect(v({ prices: [0] })).toEqual({ ok: true });
     expect(v({ prices: Array.from({ length: 12 }, () => 99) })).toEqual({ ok: true });
     expect(v({ prices: [1, 2.5] })).toEqual({ ok: false, errors: { prices: MESSAGES.pricesFormat } });
-    expect(v({ prices: Array.from({ length: 13 }, () => 1) })).toEqual({ ok: false, errors: { prices: MESSAGES.pricesLength } });
+    expect(v({ prices: Array.from({ length: 13 }, () => 1) })).toEqual({
+      ok: false,
+      errors: { prices: MESSAGES.pricesLength },
+    });
     expect(v({ prices: [100] })).toEqual({ ok: false, errors: { prices: MESSAGES.pricesRange } });
     expect(v({ prices: [-1, 3] })).toEqual({ ok: false, errors: { prices: MESSAGES.pricesRange } });
     expect(v(null)).toMatchObject({ ok: false });

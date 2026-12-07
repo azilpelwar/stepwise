@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * Smoke test of every registered problem on the real Problem screen against the real API (FR-7..FR-42, NFR-2,
@@ -17,8 +17,12 @@ type Custom = {
   /** Text in the problem bar after the valid run. */
   validBar: string;
   invalid: Record<string, string>;
-  /** Field-error text (exact §9 text where SPEC.md gives one). */
+  /** Field-error text (exact §9 text where SPEC.md gives one); '' skips the invalid run (an editor that can't make one). */
   message: string;
+  /** Buttons pressed before the valid run (the grid editor's cell toggles). */
+  clicks?: string[];
+  /** Failure path for an editor that can't make an invalid input (run on the custom-input panel after the valid run). */
+  failure?: (panel: Locator) => Promise<void>;
 };
 
 type Case = { slug: string; title: RegExp; approaches: string[]; defaultApproach: string; custom: Custom };
@@ -139,7 +143,8 @@ const CASES: Case[] = [
     defaultApproach: 'Sort and sweep',
     custom: {
       valid: { 'intervals row 1, first': '1', 'intervals row 1, second': '11' },
-      validBar: 'Custom · intervals = [[1, 11], [14, 16], [10, 12], [15, 17], [18, 19]] → [[1, 12], [14, 17], [18, 19]]',
+      validBar:
+        'Custom · intervals = [[1, 11], [14, 16], [10, 12], [15, 17], [18, 19]] → [[1, 12], [14, 17], [18, 19]]',
       invalid: { 'intervals row 1, first': '12', 'intervals row 1, second': '11' },
       message: 'Each interval must start before or at its end.',
     },
@@ -156,6 +161,42 @@ const CASES: Case[] = [
       message: 'The top k values must be clear: no tie at position k',
     },
   },
+  {
+    slug: 'number-of-islands',
+    title: /Number of Islands/,
+    approaches: ['Depth-first flood fill', 'Breadth-first flood fill'],
+    defaultApproach: 'Depth-first flood fill',
+    custom: {
+      // The grid editor only makes valid grids (0/1 toggles, 1–8 steppers), so there is no invalid run.
+      valid: {},
+      clicks: ['Row 2, column 3: water'],
+      validBar: 'Custom · grid = ["11000", "11110", "00100", "00011"] → 2',
+      invalid: {},
+      message: '',
+      // Failure path: the row stepper stops at 8 rows (§9 limit): "Add a row" is disabled and a 9th row can't be added.
+      failure: async (panel) => {
+        const add = panel.getByRole('button', { name: 'Add a row' });
+        for (let k = 4; k < 8; k++) await add.click();
+        await expect(panel.getByText('Rows 8', { exact: true })).toBeVisible();
+        await expect(add).toBeDisabled();
+        await add.click({ force: true });
+        await expect(panel.getByText('Rows 8', { exact: true })).toBeVisible();
+        await expect(panel.getByRole('button', { name: /^Row 9, column 1/ })).toHaveCount(0);
+      },
+    },
+  },
+  {
+    slug: 'course-schedule',
+    title: /Course Schedule/,
+    approaches: ["Kahn's BFS", 'DFS cycle check'],
+    defaultApproach: "Kahn's BFS",
+    custom: {
+      valid: { 'prerequisites row 1, first': '0', 'prerequisites row 1, second': '3' },
+      validBar: 'Custom · numCourses = 4, prerequisites = [[0, 3], [2, 0], [3, 1], [3, 2]] → false',
+      invalid: { 'prerequisites row 1, first': '1', 'prerequisites row 1, second': '1' },
+      message: 'A course cannot be its own prerequisite.',
+    },
+  },
 ];
 
 async function expectAxeClean(page: Page) {
@@ -165,7 +206,9 @@ async function expectAxeClean(page: Page) {
 }
 
 async function noHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
@@ -183,11 +226,30 @@ async function vizFitsCard(page: Page) {
   expect(out).toEqual([]);
 }
 
+/** At phone width the complexity table stacks: no sideways scroll, every row's why text visible, full width, below. */
+async function complexityStacks(page: Page) {
+  const region = page.getByRole('region', { name: 'Complexity table' });
+  await expect(region).toBeVisible();
+  expect(await region.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  const rows = region.locator('tbody tr');
+  const n = await rows.count();
+  expect(n).toBeGreaterThan(0);
+  for (let k = 0; k < n; k++) {
+    const cells = rows.nth(k).locator('td');
+    const time = (await cells.nth(1).boundingBox())!;
+    const why = (await cells.nth(3).boundingBox())!;
+    expect(why.height).toBeGreaterThan(0);
+    expect(why.y).toBeGreaterThanOrEqual(time.y + time.height - 1);
+    expect(why.width).toBeGreaterThan(250);
+  }
+}
+
 /** Console errors and uncaught exceptions while the test runs. */
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (m) => {
-    if (m.type() === 'error' && !m.location().url.endsWith('/favicon.ico')) errors.push(`${m.text()} @ ${m.location().url}`);
+    if (m.type() === 'error' && !m.location().url.endsWith('/favicon.ico'))
+      errors.push(`${m.text()} @ ${m.location().url}`);
   });
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;
@@ -210,7 +272,12 @@ async function stepToEnd(page: Page): Promise<number> {
 /** The first key moment of the current approach (first "Jump to …" marker of the moments player). */
 async function toFirstKeyMoment(page: Page) {
   await page.keyboard.press('Home');
-  await page.getByTestId('player').first().getByRole('button', { name: /^Jump to (?!start$|end$)/ }).first().click();
+  await page
+    .getByTestId('player')
+    .first()
+    .getByRole('button', { name: /^Jump to (?!start$|end$)/ })
+    .first()
+    .click();
   await expect(page.getByTestId('narration')).toBeVisible();
 }
 
@@ -234,7 +301,9 @@ async function prepare(page: Page, theme: 'light' | 'dark', slug: string, played
 
 for (const c of CASES) {
   test.describe(`Problem smoke: ${c.slug}`, () => {
-    test('explainer autoplays and steps through, reveal, every approach to its last frame, language, custom input', async ({ page }) => {
+    test('explainer autoplays and steps through, reveal, every approach to its last frame, language, custom input', async ({
+      page,
+    }) => {
       const errors = watchErrors(page);
       await prepare(page, 'light', c.slug, false);
       await page.setViewportSize({ width: 1280, height: 900 });
@@ -264,7 +333,9 @@ for (const c of CASES) {
       for (const name of c.approaches) {
         if (c.approaches.length > 1) {
           await page.getByRole('group', { name: 'Approach' }).getByRole('button', { name, exact: true }).click();
-          await expect(page.getByRole('group', { name: 'Approach' }).getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+          await expect(
+            page.getByRole('group', { name: 'Approach' }).getByRole('button', { name, exact: true }),
+          ).toHaveAttribute('aria-pressed', 'true');
         }
         await expect(readout(page)).toHaveText(/^Step 1 of/);
         await stepToEnd(page);
@@ -288,15 +359,21 @@ for (const c of CASES) {
       // Custom input: invalid shows the message and does not run; valid runs without a scenario.
       const panel = page.getByTestId('input-panel');
       await panel.getByRole('button', { name: 'Custom' }).click();
-      for (const [name, value] of Object.entries(c.custom.invalid)) await panel.getByRole('textbox', { name }).fill(value);
-      await panel.getByRole('button', { name: 'Run' }).click();
-      await expect(panel.getByRole('alert').first()).toHaveText(c.custom.message);
-      await expect(page.getByTestId('problem-bar')).toContainText('Example 1');
-      for (const [name, value] of Object.entries(c.custom.valid)) await panel.getByRole('textbox', { name }).fill(value);
+      if (c.custom.message) {
+        for (const [name, value] of Object.entries(c.custom.invalid))
+          await panel.getByRole('textbox', { name }).fill(value);
+        await panel.getByRole('button', { name: 'Run' }).click();
+        await expect(panel.getByRole('alert').first()).toHaveText(c.custom.message);
+        await expect(page.getByTestId('problem-bar')).toContainText('Example 1');
+      }
+      for (const [name, value] of Object.entries(c.custom.valid))
+        await panel.getByRole('textbox', { name }).fill(value);
+      for (const name of c.custom.clicks ?? []) await panel.getByRole('button', { name }).click();
       await panel.getByRole('button', { name: 'Run' }).click();
       await expect(page.getByTestId('problem-bar')).toContainText(c.custom.validBar);
       await expect(readout(page)).toHaveText(/^Step 1 of/);
       await stepToEnd(page);
+      if (c.custom.failure) await c.custom.failure(panel);
 
       expect(errors).toEqual([]);
     });
@@ -315,10 +392,9 @@ for (const c of CASES) {
 
         await page.goto(`/p/${c.slug}?view=solution`);
         await expect(page.getByRole('heading', { name: 'Watch the solution' })).toBeVisible();
-        await expect(page.getByRole('group', { name: 'Approach' }).getByRole('button', { name: c.defaultApproach, exact: true })).toHaveAttribute(
-          'aria-pressed',
-          'true',
-        );
+        await expect(
+          page.getByRole('group', { name: 'Approach' }).getByRole('button', { name: c.defaultApproach, exact: true }),
+        ).toHaveAttribute('aria-pressed', 'true');
         await toFirstKeyMoment(page);
         await expectAxeClean(page);
         // FR-7: two header rows at 1280: the title, then the stages with the approach switch and actions on one line.
@@ -354,7 +430,8 @@ for (const c of CASES) {
           await page.goto(`/p/${c.slug}?view=solution`);
           await expect(page.getByRole('heading', { name: 'Watch the solution' })).toBeVisible();
           for (const name of c.approaches) {
-            if (c.approaches.length > 1) await page.getByRole('group', { name: 'Approach' }).getByRole('button', { name, exact: true }).click();
+            if (c.approaches.length > 1)
+              await page.getByRole('group', { name: 'Approach' }).getByRole('button', { name, exact: true }).click();
             await page.keyboard.press('Home');
             const m = /Step 1 of (\d+)/.exec(await readout(page).innerText());
             expect(m).not.toBeNull();
@@ -362,7 +439,9 @@ for (const c of CASES) {
             for (let k = 1; k <= total; k++) {
               if (k > 1) await page.keyboard.press('ArrowRight');
               await expect(readout(page)).toHaveText(new RegExp(`^Step ${k} of ${total}`));
-              const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+              const over = await page.evaluate(
+                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              );
               if (over > 0) wide.push(`${width}px · ${name} · step ${k}/${total}: ${over}px`);
             }
           }
@@ -386,8 +465,10 @@ for (const c of CASES) {
 
         await page.goto(`/p/${c.slug}?view=solution`);
         await expect(page.getByRole('heading', { name: 'Watch the solution' })).toBeVisible();
+        await complexityStacks(page);
         for (const name of c.approaches) {
-          if (c.approaches.length > 1) await page.getByRole('group', { name: 'Approach' }).getByRole('button', { name, exact: true }).click();
+          if (c.approaches.length > 1)
+            await page.getByRole('group', { name: 'Approach' }).getByRole('button', { name, exact: true }).click();
           await toFirstKeyMoment(page);
           await noHorizontalScroll(page);
           await vizFitsCard(page);
@@ -402,3 +483,35 @@ for (const c of CASES) {
     });
   });
 }
+
+test.describe('P08 island labels and ring indices (contrast)', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`breadth-first frame after island 1 is sealed passes axe in ${theme}`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await prepare(page, theme, 'number-of-islands');
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto('/p/number-of-islands?view=solution');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const bfs = page
+        .getByRole('group', { name: 'Approach' })
+        .getByRole('button', { name: 'Breadth-first flood fill', exact: true });
+      await bfs.click();
+      await expect(bfs).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Home');
+      await page
+        .getByTestId('player')
+        .first()
+        .getByRole('button', { name: /^Jump to Island sealed/ })
+        .first()
+        .click();
+      await expect(page.getByTestId('narration')).toContainText('island 1 is sealed');
+      // Island 1's cells carry their number and ring index over the tinted fills.
+      await expect(page.getByTestId('grid-label').first()).toBeVisible();
+      await expect(page.getByTestId('grid-ring').first()).toBeVisible();
+      await expectAxeClean(page);
+      expect(errors).toEqual([]);
+    });
+  }
+});

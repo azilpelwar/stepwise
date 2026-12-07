@@ -8,13 +8,17 @@
 import { useEffect, useEffectEvent } from 'react';
 import type { PlayerAction } from '@/viz/engine/player';
 
-const FIELD = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], [role="tablist"], [role="slider"]';
+const FIELD =
+  'input, textarea, select, [contenteditable="true"], [contenteditable=""], [role="tablist"], [role="slider"]';
 const PRESSABLE = 'button, a, summary, [role="button"], [role="tab"]';
 /** Horizontally scrollable regions where the arrows, Home and End keep their native meaning. */
 const SCROLLER = '.sw-pre, [role="region"][tabindex], [data-native-keys]';
 const SCROLL_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
-export function keyToAction(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'ctrlKey' | 'metaKey'>, target: Element | null): PlayerAction | null {
+export function keyToAction(
+  e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'ctrlKey' | 'metaKey'>,
+  target: Element | null,
+): PlayerAction | null {
   if (e.altKey || e.ctrlKey || e.metaKey) return null;
   if (target?.closest(FIELD)) return null;
   if (SCROLL_KEYS.has(e.key) && target?.closest(SCROLLER)) return null;

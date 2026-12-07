@@ -21,7 +21,8 @@ export const traceLinearScan: Tracer = (input) => {
     ['i', i ?? '—'],
     ['nums[i]', i !== undefined && i < n ? nums[i]! : '—'],
   ];
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: LINEAR_SCAN_COUNTER, value: reads } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: LINEAR_SCAN_COUNTER, value: reads } });
   const panel = (i: number | undefined, state: (k: number) => VisualState) =>
     numsPanel(nums, state, { pointers: i === undefined ? [] : [{ name: 'i', index: i, primary: true }] });
 
@@ -77,7 +78,9 @@ export const traceLinearScan: Tracer = (input) => {
     const last = i === n - 1;
     push({
       step: 'check',
-      narration: last ? `nums[${i}] = ${v}, not ${target}, and that was the last cell. Not here.` : `nums[${i}] = ${v}, not ${target}. Move on.`,
+      narration: last
+        ? `nums[${i}] = ${v}, not ${target}, and that was the last cell. Not here.`
+        : `nums[${i}] = ${v}, not ${target}. Move on.`,
       panels: { nums: panel(i, (k) => (k === i ? 'compare' : before(k))) },
       vars: vars(i),
       ...(last ? { keyMoment: { label: 'Not here' } } : {}),

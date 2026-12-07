@@ -95,7 +95,12 @@ export function ProblemHeader(p: ProblemHeaderProps) {
                 <Icon name="bookmark" size={18} />
                 <span className="sw-btn-t">Bookmark</span>
               </button>
-              <button type="button" className="sw-btn" onClick={p.onCopyLink} data-copied={p.copyState === 'copied' ? 'true' : undefined}>
+              <button
+                type="button"
+                className="sw-btn"
+                onClick={p.onCopyLink}
+                data-copied={p.copyState === 'copied' ? 'true' : undefined}
+              >
                 <Icon name="link" size={18} />
                 <span className="sw-btn-t">{p.copyState === 'copied' ? 'Copied' : 'Copy link'}</span>
               </button>

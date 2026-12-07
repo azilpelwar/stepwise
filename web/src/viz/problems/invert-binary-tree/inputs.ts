@@ -40,7 +40,8 @@ function orphanAt(values: ReadonlyArray<number | null>): number {
 export const validateInvert: ProblemInputs['validate'] = (input) => {
   const { root } = (input ?? {}) as { root?: unknown };
   let error: string | null = null;
-  if (!Array.isArray(root) || !root.every(isEntry) || (root.length > 0 && root[0] === null)) error = MESSAGES.rootFormat;
+  if (!Array.isArray(root) || !root.every(isEntry) || (root.length > 0 && root[0] === null))
+    error = MESSAGES.rootFormat;
   else {
     const values = root as Array<number | null>;
     const count = values.filter((v) => v !== null).length;
@@ -70,7 +71,10 @@ function randomTree(rng: Rng, n: number): Shape | null {
   if (n === 0) return null;
   const val = () => randInt(rng, LIMITS.root.min, LIMITS.root.max);
   const root: Shape = { value: val(), kids: [null, null] };
-  const free: Array<[Shape, 0 | 1]> = [[root, 0], [root, 1]];
+  const free: Array<[Shape, 0 | 1]> = [
+    [root, 0],
+    [root, 1],
+  ];
   for (let k = 1; k < n; k++) {
     const [parent, side] = free.splice(randInt(rng, 0, free.length - 1), 1)[0] as [Shape, 0 | 1];
     const node: Shape = { value: val(), kids: [null, null] };

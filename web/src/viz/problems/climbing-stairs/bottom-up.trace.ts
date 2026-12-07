@@ -30,7 +30,8 @@ export const traceBottomUp: Tracer = (input) => {
     { name: 'a', col: ai },
     { name: 'b', col: bi, primary: true },
   ];
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: BOTTOM_UP_COUNTER, value: filled } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: BOTTOM_UP_COUNTER, value: filled } });
   const panel = (state: (s: number) => VisualState, t: DPTag[], arrows: DPArrow[] = []) =>
     stairsPanel(n, (s) => ways[s] ?? null, state, { tags: t, arrows });
 

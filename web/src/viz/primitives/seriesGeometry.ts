@@ -69,7 +69,22 @@ export function seriesGeometry(state: SeriesViewState, compact: boolean): Series
   const nameTop = indexTop + 18;
   const timeTop = (hasNames ? nameTop + 18 : nameTop) + 4;
   const height = state.timeArrow ? timeTop + 26 : timeTop;
-  return { S, padL, n, lo, hi, ptrTop, plotTop, plotH, axisY, indexTop, nameTop, timeTop, width: padL + n * S + RIGHT_GUTTER, height };
+  return {
+    S,
+    padL,
+    n,
+    lo,
+    hi,
+    ptrTop,
+    plotTop,
+    plotH,
+    axisY,
+    indexTop,
+    nameTop,
+    timeTop,
+    width: padL + n * S + RIGHT_GUTTER,
+    height,
+  };
 }
 
 /** Centre x of point `index` (−1 and n are the "before start" / "past end" slots, EN-11). */
@@ -105,7 +120,14 @@ export function bracketBox(g: SeriesGeometry, b: SeriesBracket, values: readonly
   const yTo = seriesY(g, values[b.to] ?? 0);
   const top = Math.min(yFrom, yTo);
   const height = Math.max(2, Math.round(Math.abs(yFrom - yTo) * 10) / 10);
-  return { x: seriesX(g, b.to) + 14 + slot * 12, top, height, fromX: seriesX(g, b.from), fromY: yFrom, midY: top + height / 2 };
+  return {
+    x: seriesX(g, b.to) + 14 + slot * 12,
+    top,
+    height,
+    fromX: seriesX(g, b.from),
+    fromY: yFrom,
+    midY: top + height / 2,
+  };
 }
 
 /** Slot index of each bracket among the brackets standing beside the same point. */

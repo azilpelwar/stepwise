@@ -28,6 +28,9 @@ services:
       DB_POOL_MAX: '20'
       LOG_LEVEL: info
       RATE_LIMIT_MAX: '300'
+      # Only nginx (the web service's fixed address below) may set X-Forwarded-For; nginx overwrites it with its own
+      # peer address. Any other caller, including one on the Docker network or the host, is keyed on its own address.
+      TRUST_PROXY: 172.30.240.10
     depends_on:
       db:
         condition: service_healthy
@@ -56,10 +59,20 @@ services:
         VITE_REPO_URL: ${VITE_REPO_URL-https://github.com/azilpelwar/stepwise}
     ports:
       - '8080:80'
+    networks:
+      default:
+        # Fixed so the API can trust exactly this address (TRUST_PROXY above).
+        ipv4_address: 172.30.240.10
     depends_on:
       app:
         condition: service_healthy
     restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.240.0/24
 
 volumes:
   db-data:

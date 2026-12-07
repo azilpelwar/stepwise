@@ -39,7 +39,8 @@ export const validateTopK: ProblemInputs['validate'] = (input) => {
   const { nums, k } = (input ?? {}) as { nums?: unknown; k?: unknown };
   let numsOk = false;
   if (!Array.isArray(nums) || !nums.every(isInt)) errors.nums = MESSAGES.numsFormat;
-  else if (nums.length < LIMITS.nums.minLength || nums.length > LIMITS.nums.maxLength) errors.nums = MESSAGES.numsLength;
+  else if (nums.length < LIMITS.nums.minLength || nums.length > LIMITS.nums.maxLength)
+    errors.nums = MESSAGES.numsLength;
   else if (nums.some((v) => v < LIMITS.nums.min || v > LIMITS.nums.max)) errors.nums = MESSAGES.numsRange;
   else numsOk = true;
   const distinct = numsOk ? new Set(nums as number[]).size : LIMITS.k.max;

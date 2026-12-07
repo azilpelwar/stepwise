@@ -13,7 +13,10 @@ export function asIntervals(input: ProblemInput): Interval[] {
   });
 }
 
-export function intervalNames(names: Scenario['names'] | undefined, intervals: readonly Interval[]): Array<string | undefined> {
+export function intervalNames(
+  names: Scenario['names'] | undefined,
+  intervals: readonly Interval[],
+): Array<string | undefined> {
   return namesFor(names, 'intervals', intervals as unknown as Json[]);
 }
 
@@ -32,7 +35,8 @@ export const iv = ([s, e]: readonly [number, number] | readonly number[]): strin
 export const ivList = (list: ReadonlyArray<readonly number[]>): string => `[${list.map((x) => iv(x)).join(', ')}]`;
 
 /** Intervals as plain JSON (copies). */
-export const toJson = (list: ReadonlyArray<readonly number[]>): number[][] => list.map((x) => [x[0] as number, x[1] as number]);
+export const toJson = (list: ReadonlyArray<readonly number[]>): number[][] =>
+  list.map((x) => [x[0] as number, x[1] as number]);
 
 /** The long narration when it fits in 140 characters, else the short one (FR-42). */
 export const fit = (long: string, short: string): string => (long.length <= 140 ? long : short);
@@ -55,7 +59,10 @@ export function barsOf(
 
 export const outputId = (g: number): string => `m${g}`;
 
-export function outputOf(merged: ReadonlyArray<readonly number[]>, state: (g: number) => VisualState): TimelineOutputBar[] {
+export function outputOf(
+  merged: ReadonlyArray<readonly number[]>,
+  state: (g: number) => VisualState,
+): TimelineOutputBar[] {
   return merged.map((m, g) => ({ id: outputId(g), start: m[0] as number, end: m[1] as number, state: state(g) }));
 }
 
@@ -77,7 +84,9 @@ export function timelinePanel(
 
 /** Indices of `intervals` in order of start (stable, as Python's and JavaScript's sorts). */
 export function startOrder(intervals: readonly Interval[]): number[] {
-  return intervals.map((_, k) => k).sort((a, b) => (intervals[a]?.[0] as number) - (intervals[b]?.[0] as number) || a - b);
+  return intervals
+    .map((_, k) => k)
+    .sort((a, b) => (intervals[a]?.[0] as number) - (intervals[b]?.[0] as number) || a - b);
 }
 
 /** Groups of input indices that merge together, in output order, with the merged interval of each. */

@@ -246,7 +246,10 @@
   background: var(--ds-canvas);
   border-radius: var(--ds-radius);
   padding: 6px 10px;
-  font: 13px 'JetBrains Mono', ui-monospace, monospace;
+  font:
+    13px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
   color: var(--ds-text);
 }
 
@@ -462,7 +465,10 @@
   border-radius: 4px;
   display: grid;
   place-items: center;
-  font: 500 10px 'JetBrains Mono', ui-monospace, monospace;
+  font:
+    500 10px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
 }
 .sw-mini i[data-found='true'] {
   background: var(--ds-success-soft);
@@ -724,7 +730,12 @@
   position: relative;
   margin: 0;
   padding: 12px 0;
-  font: 13px/1.75 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  font:
+    13px/1.75 'JetBrains Mono',
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
   font-variant-ligatures: none;
   overflow: auto;
   max-height: 420px;
@@ -768,11 +779,16 @@
 }
 .sw-codeblock {
   border-bottom: 1px solid var(--ds-border);
-  font: 13px/1.75 'JetBrains Mono', ui-monospace, monospace;
+  font:
+    13px/1.75 'JetBrains Mono',
+    ui-monospace,
+    monospace;
   white-space: pre;
 }
 .sw-codeblock summary {
-  font: 500 13px Inter, sans-serif;
+  font:
+    500 13px Inter,
+    sans-serif;
   color: var(--ds-text-muted);
   padding: 8px 20px;
   cursor: pointer;
@@ -848,7 +864,10 @@
   background: var(--ds-canvas);
   border-radius: var(--ds-radius);
   padding: 10px 12px;
-  font: 16px 'JetBrains Mono', ui-monospace, monospace;
+  font:
+    16px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
   color: var(--ds-text);
 }
 .sw-input:focus {
@@ -868,7 +887,10 @@
   flex-wrap: wrap;
   gap: 3px;
   align-items: center;
-  font: 500 11px 'JetBrains Mono', ui-monospace, monospace;
+  font:
+    500 11px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
   color: var(--ds-text-muted);
 }
 .sw-preview i {
@@ -919,7 +941,10 @@
   border-radius: 6px;
   background: var(--ds-card);
   color: var(--ds-text-muted);
-  font: 500 12px 'JetBrains Mono', ui-monospace, monospace;
+  font:
+    500 12px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
   cursor: pointer;
 }
 .sw-gridedit button[data-land='true'] {
@@ -979,9 +1004,54 @@
 
 /* ---------- below 640px: compact (spec; prototype 600px) ---------- */
 @media (max-width: 639.98px) {
-  /* The complexity table keeps readable columns and scrolls inside its region instead of squeezing. */
-  .sw-cx table {
-    min-width: 560px;
+  /* The complexity table stacks each approach: its name, then time and space side by side, then the why text on a
+     row below, so nothing scrolls sideways and no row is a tall empty column. The header row stays for screen
+     readers; each time / space cell shows its own small label. */
+  .sw-cx table,
+  .sw-cx tbody {
+    display: block;
+  }
+  .sw-cx thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .sw-cx tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 6px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--ds-border);
+  }
+  .sw-cx td {
+    padding: 0;
+    border-top: 0;
+  }
+  .sw-cx td:first-child,
+  .sw-cx td.sw-cx-why {
+    grid-column: 1 / -1;
+  }
+  .sw-cx td[data-label]::before {
+    content: attr(data-label) ' ';
+    font:
+      500 11px/1 'Inter',
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ds-text-muted);
+    margin-right: 6px;
+  }
+  .sw-cx tr[data-on='true'] {
+    box-shadow: inset 3px 0 0 var(--ds-accent);
+  }
+  .sw-cx tr[data-on='true'] td:first-child {
+    box-shadow: none;
   }
   .sw-wrap {
     padding-left: 16px;
@@ -1117,7 +1187,10 @@
 }
 .sw-mini-list b,
 .sw-mini-table b {
-  font: 500 10px 'JetBrains Mono', ui-monospace, monospace;
+  font:
+    500 10px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
   color: var(--ds-text-muted);
 }
 .sw-mini-tree line {
@@ -1133,7 +1206,10 @@
   stroke: var(--ds-success);
 }
 .sw-mini-tree text {
-  font: 500 8px 'JetBrains Mono', ui-monospace, monospace;
+  font:
+    500 8px 'JetBrains Mono',
+    ui-monospace,
+    monospace;
   fill: var(--ds-text);
 }
 .sw-mini-timeline rect {

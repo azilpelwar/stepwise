@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { SHARED_INPUT_NOTICE, decodeInput, encodeInput, linkParams, parseDeepLink, pickInput, shareUrl, type DeepLinkContext } from './deepLink';
+import {
+  SHARED_INPUT_NOTICE,
+  decodeInput,
+  encodeInput,
+  linkParams,
+  parseDeepLink,
+  pickInput,
+  shareUrl,
+  type DeepLinkContext,
+} from './deepLink';
 
 const ctx: DeepLinkContext = {
   approaches: [
@@ -12,16 +21,31 @@ const ctx: DeepLinkContext = {
   inputNames: ['nums', 'target'],
   acceptInput: (i: Record<string, unknown>) => Array.isArray(i.nums),
 };
-const parse = (q: string, over: Partial<DeepLinkContext> = {}) => parseDeepLink(new URLSearchParams(q), { ...ctx, ...over });
+const parse = (q: string, over: Partial<DeepLinkContext> = {}) =>
+  parseDeepLink(new URLSearchParams(q), { ...ctx, ...over });
 
 describe('parseDeepLink (FR-49, EC-2)', () => {
   it('reads every parameter', () => {
     const s = parse('view=solution&approach=brute-force&lang=typescript&ex=3&frame=7');
-    expect(s).toMatchObject({ stage: 2, markRevealed: true, approach: 'brute-force', lang: 'typescript', selection: { kind: 'example', idx: 2 }, frame: '7', notice: null });
+    expect(s).toMatchObject({
+      stage: 2,
+      markRevealed: true,
+      approach: 'brute-force',
+      lang: 'typescript',
+      selection: { kind: 'example', idx: 2 },
+      frame: '7',
+      notice: null,
+    });
   });
 
   it('falls back: unknown view → revealed state, approach → default, lang → stored else Python, ex → 1', () => {
-    expect(parse('view=x&approach=nope&lang=java&ex=4')).toMatchObject({ stage: 1, markRevealed: false, approach: 'hash-map', lang: 'python', selection: { kind: 'example', idx: 0 } });
+    expect(parse('view=x&approach=nope&lang=java&ex=4')).toMatchObject({
+      stage: 1,
+      markRevealed: false,
+      approach: 'hash-map',
+      lang: 'python',
+      selection: { kind: 'example', idx: 0 },
+    });
     expect(parse('', { revealed: true }).stage).toBe(2);
     expect(parse('view=problem', { revealed: true }).stage).toBe(1);
     expect(parse('', { storedLang: 'javascript' }).lang).toBe('javascript');
@@ -41,7 +65,12 @@ describe('parseDeepLink (FR-49, EC-2)', () => {
   });
 
   it('rebuilds a decoded `in` from the io input names only', () => {
-    const raw = encodeInput({ nums: [2, 7], target: 9, extra: 'x', ['__proto__' as string]: { polluted: true } } as never);
+    const raw = encodeInput({
+      nums: [2, 7],
+      target: 9,
+      extra: 'x',
+      ['__proto__' as string]: { polluted: true },
+    } as never);
     const s = parse(`in=${raw}`);
     expect(s.selection).toEqual({ kind: 'custom', input: { nums: [2, 7], target: 9 } });
     expect(Object.keys((s.selection as { input: object }).input)).toEqual(['nums', 'target']);
@@ -58,7 +87,9 @@ describe('parseDeepLink (FR-49, EC-2)', () => {
 describe('linkParams / shareUrl', () => {
   it('writes view, approach, lang and ex or in; the share URL adds the frame', () => {
     const base = { stage: 2 as const, approach: 'hash-map', lang: 'python' as const };
-    expect(linkParams({ ...base, selection: { kind: 'example', idx: 1 } }).toString()).toBe('view=solution&approach=hash-map&lang=python&ex=2');
+    expect(linkParams({ ...base, selection: { kind: 'example', idx: 1 } }).toString()).toBe(
+      'view=solution&approach=hash-map&lang=python&ex=2',
+    );
     const custom = linkParams({ ...base, stage: 1, selection: { kind: 'custom', input: { nums: [1, 2], target: 3 } } });
     expect(custom.get('view')).toBe('problem');
     expect(decodeInput(custom.get('in')!)).toEqual({ nums: [1, 2], target: 3 });

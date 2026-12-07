@@ -67,7 +67,11 @@ export function gridValue(cells: ReadonlyArray<ReadonlyArray<0 | 1>>): Json {
 export function gridFromValue(value: Json | undefined): Array<Array<0 | 1>> {
   if (!Array.isArray(value)) return [[0]];
   const rows = value.map((r) =>
-    typeof r === 'string' ? [...r].map((c) => (c === '1' ? 1 : 0)) : Array.isArray(r) ? r.map((c) => (c === 1 || c === '1' ? 1 : 0)) : [],
+    typeof r === 'string'
+      ? [...r].map((c) => (c === '1' ? 1 : 0))
+      : Array.isArray(r)
+        ? r.map((c) => (c === 1 || c === '1' ? 1 : 0))
+        : [],
   ) as Array<Array<0 | 1>>;
   return rows.length && rows[0]!.length ? rows : [[0]];
 }
@@ -77,7 +81,8 @@ export function textOf(type: InputType, value: Json | undefined): string {
   if (value === undefined || value === null) return '';
   if (type === 'string') return typeof value === 'string' ? value : '';
   if (type === 'int') return String(value);
-  if (type === 'tree') return Array.isArray(value) ? `[${value.map((v) => (v === null ? 'null' : String(v))).join(', ')}]` : '';
+  if (type === 'tree')
+    return Array.isArray(value) ? `[${value.map((v) => (v === null ? 'null' : String(v))).join(', ')}]` : '';
   if (Array.isArray(value)) return value.map(String).join(', ');
   return String(value);
 }

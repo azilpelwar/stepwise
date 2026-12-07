@@ -206,7 +206,9 @@ export function TreeView({ state, panelId, enter = false, levelGutter = false }:
   const axisX = state.axis ? (ghostPlacement ? g.gutter + treeW + (GHOST_GAP * g.slot) / 2 : (rootAt?.cx ?? 0)) : null;
   const byId = new Map(state.nodes.map((n) => [n.id, n]));
   // Level-order index for the staggered `enter`, so nodes arrive level by level.
-  const order = new Map([...placement.pos.entries()].sort((a, b) => a[1].depth - b[1].depth || a[1].x - b[1].x).map(([id], k) => [id, k]));
+  const order = new Map(
+    [...placement.pos.entries()].sort((a, b) => a[1].depth - b[1].depth || a[1].x - b[1].x).map(([id], k) => [id, k]),
+  );
   const stacked = new Map<string, number>();
 
   return (
@@ -264,7 +266,11 @@ export function TreeView({ state, panelId, enter = false, levelGutter = false }:
             ? state.nodes.map((n) => {
                 const c = at.get(n.id);
                 return n.name && c ? (
-                  <span key={`name-${n.id}`} className="viz-tree-name" style={{ left: c.cx, top: c.cy + g.node / 2 + 4 }}>
+                  <span
+                    key={`name-${n.id}`}
+                    className="viz-tree-name"
+                    style={{ left: c.cx, top: c.cy + g.node / 2 + 4 }}
+                  >
                     {n.name}
                   </span>
                 ) : null;
@@ -282,7 +288,10 @@ export function TreeView({ state, panelId, enter = false, levelGutter = false }:
                 data-primary={p.primary ? 'true' : undefined}
                 data-node={p.node}
                 data-level={row}
-                style={{ top: c.cy - g.node / 2 - TREE_TAG_H - row * TREE_TAG_H, transform: `translateX(${c.cx}px) translateX(-50%)` }}
+                style={{
+                  top: c.cy - g.node / 2 - TREE_TAG_H - row * TREE_TAG_H,
+                  transform: `translateX(${c.cx}px) translateX(-50%)`,
+                }}
               >
                 {p.name}
               </div>

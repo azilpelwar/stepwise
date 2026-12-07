@@ -8,7 +8,18 @@
 import type { QueueItem, QueueViewState } from '../../engine/schemas/queue';
 import type { TreeLevel } from '../../engine/schemas/tree';
 import type { Effect, Frame, Json, Tracer, VisualState } from '../../engine/types';
-import { asInvert, buildTree, byLevel, height, label, levelOrder, nodeName, plural, treePanel, type TNode } from './model';
+import {
+  asInvert,
+  buildTree,
+  byLevel,
+  height,
+  label,
+  levelOrder,
+  nodeName,
+  plural,
+  treePanel,
+  type TNode,
+} from './model';
 
 export const BFS_COUNTER = 'nodes visited';
 
@@ -58,8 +69,10 @@ export const traceBfs: Tracer = (input, options) => {
     out.push({ depth, label: `level ${depth}`, state: 'range' });
     return out;
   };
-  const states = (current: string | null, entering?: string, final = false) => (id: string): VisualState =>
-    final ? 'found' : id === current ? 'active' : id === entering ? 'new' : done.has(id) ? 'done' : 'default';
+  const states =
+    (current: string | null, entering?: string, final = false) =>
+    (id: string): VisualState =>
+      final ? 'found' : id === current ? 'active' : id === entering ? 'new' : done.has(id) ? 'done' : 'default';
   const push = (
     f: Omit<Frame, 'counter' | 'panels' | 'vars'>,
     current: string | null,
@@ -115,18 +128,22 @@ export const traceBfs: Tracer = (input, options) => {
   }
 
   queue.push(tree.root);
-  push({ step: 'init', narration: `Start a queue holding only the root, ${lbl(tree.root)}. Nodes leave it in level order.` }, null);
+  push(
+    {
+      step: 'init',
+      narration: `Start a queue holding only the root, ${lbl(tree.root)}. Nodes leave it in level order.`,
+    },
+    null,
+  );
 
   while (queue.length > 0) {
     const id = queue.shift() as string;
     const node = get(id) as TNode;
     visited++;
     const depth = depthOf.get(id) ?? 0;
-    push(
-      { step: 'dequeue', narration: `Take ${lbl(id)} from the front of the queue (level ${depth}).` },
-      id,
-      { leaving: id },
-    );
+    push({ step: 'dequeue', narration: `Take ${lbl(id)} from the front of the queue (level ${depth}).` }, id, {
+      leaving: id,
+    });
 
     const [a, b] = [node.left, node.right];
     node.left = b;
@@ -152,7 +169,11 @@ export const traceBfs: Tracer = (input, options) => {
         { kind: 'fly', from: { panel: 'tree', id: child }, to: { panel: 'queue', id: child }, label: String(c.value) },
       ];
       push(
-        { step: 'enqueue', narration: `Queue ${lbl(child)}, now on the ${side}, so its own children get swapped on a later turn.`, effects },
+        {
+          step: 'enqueue',
+          narration: `Queue ${lbl(child)}, now on the ${side}, so its own children get swapped on a later turn.`,
+          effects,
+        },
         id,
         { entering: child },
       );

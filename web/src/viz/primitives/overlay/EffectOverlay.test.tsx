@@ -32,7 +32,11 @@ const panels: Record<string, PanelState> = {
   },
 };
 
-const layout: VizRow[] = [{ panel: 'nums' }, { content: <NeedRow equation="need = 13 − 5 =" chip={8} /> }, { columns: [{ panel: 'seen' }] }];
+const layout: VizRow[] = [
+  { panel: 'nums' },
+  { content: <NeedRow equation="need = 13 − 5 =" chip={8} /> },
+  { columns: [{ panel: 'seen' }] },
+];
 
 const lookup: Effect[] = [
   { kind: 'fly', from: { panel: 'need', id: 'probe' }, to: { panel: 'seen', id: '8' }, label: '8' },
@@ -46,7 +50,10 @@ beforeEach(() => {
 afterEach(() => anim.restore());
 
 function stage(effects: Effect[], frameKey: number, animate: Animate, settings: Partial<VizSettings> = {}) {
-  return renderWithSettings(<VizStage panels={panels} layout={layout} label="x" animate={animate} effects={effects} frameKey={frameKey} />, settings);
+  return renderWithSettings(
+    <VizStage panels={panels} layout={layout} label="x" animate={animate} effects={effects} frameKey={frameKey} />,
+    settings,
+  );
 }
 
 const chips = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('[data-viz-fly]')];
@@ -88,8 +95,12 @@ describe('EffectOverlay fly (§6.3, VS-32)', () => {
 
   it('rapid forward steps never stack chips (EC-16)', () => {
     const r = stage(lookup, 1, 'forward-one');
-    r.rerenderWith(<VizStage panels={panels} layout={layout} label="x" animate="forward-one" effects={lookup} frameKey={2} />);
-    r.rerenderWith(<VizStage panels={panels} layout={layout} label="x" animate="forward-one" effects={lookup} frameKey={3} />);
+    r.rerenderWith(
+      <VizStage panels={panels} layout={layout} label="x" animate="forward-one" effects={lookup} frameKey={2} />,
+    );
+    r.rerenderWith(
+      <VizStage panels={panels} layout={layout} label="x" animate="forward-one" effects={lookup} frameKey={3} />,
+    );
     expect(chips(r.container)).toHaveLength(1);
   });
 
@@ -100,12 +111,16 @@ describe('EffectOverlay fly (§6.3, VS-32)', () => {
   });
 
   it('a target marked to appear (new row, miss row) is hidden until the chip lands', () => {
-    const insert: Effect[] = [{ kind: 'fly', from: { panel: 'nums', id: '2' }, to: { panel: 'seen', id: '11' }, label: '11→2' }];
+    const insert: Effect[] = [
+      { kind: 'fly', from: { panel: 'nums', id: '2' }, to: { panel: 'seen', id: '11' }, label: '11→2' },
+    ];
     stage(insert, 1, 'forward-one');
     const appear = anim.animations.find((a) => on(a, '[data-viz-el="11"]'));
     expect(appear?.keyframes[0]).toMatchObject({ opacity: 0 });
     anim.animations.length = 0;
-    const miss: Effect[] = [{ kind: 'fly', from: { panel: 'need', id: 'probe' }, to: { panel: 'seen', id: MISS_ID }, label: '4' }];
+    const miss: Effect[] = [
+      { kind: 'fly', from: { panel: 'need', id: 'probe' }, to: { panel: 'seen', id: MISS_ID }, label: '4' },
+    ];
     stage(miss, 2, 'forward-one');
     expect(anim.animations.some((a) => on(a, '.viz-miss'))).toBe(true);
   });
@@ -132,7 +147,9 @@ describe('EffectOverlay link (§6.3, EC-5)', () => {
     const r = stage(lookup, 1, 'forward-one');
     anim.animations.length = 0;
     const link = lookup.filter((e) => e.kind === 'link');
-    r.rerenderWith(<VizStage panels={panels} layout={layout} label="x" animate="forward-one" effects={link} frameKey={2} />);
+    r.rerenderWith(
+      <VizStage panels={panels} layout={layout} label="x" animate="forward-one" effects={link} frameKey={2} />,
+    );
     expect(anim.animations.some((a) => on(a, 'path'))).toBe(false);
     expect(r.container.querySelector('[data-testid="effect-links"] path')).not.toBeNull();
   });
@@ -166,7 +183,9 @@ describe('EffectOverlay fold and reduced motion (VS-36)', () => {
   });
 
   it('reduced motion: no chips, no animations, links drawn instantly', () => {
-    const { container } = stage([...lookup, { kind: 'fold', panel: 'nums', from: '0', to: '1' }], 1, 'forward-one', { reducedMotion: true });
+    const { container } = stage([...lookup, { kind: 'fold', panel: 'nums', from: '0', to: '1' }], 1, 'forward-one', {
+      reducedMotion: true,
+    });
     expect(chips(container)).toHaveLength(0);
     expect(anim.animations).toHaveLength(0);
     expect(container.querySelector('[data-testid="effect-links"] path')).not.toBeNull();

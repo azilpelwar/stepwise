@@ -34,7 +34,12 @@ export const traceRecursive: Tracer = (input, options) => {
     frames: stack.map((c, d): CallFrame => {
       const top = d === stack.length - 1;
       const n = get(c.node);
-      const frame: CallFrame = { id: c.id, fn: FN, args: n ? String(n.value) : 'null', state: top ? 'active' : 'default' };
+      const frame: CallFrame = {
+        id: c.id,
+        fn: FN,
+        args: n ? String(n.value) : 'null',
+        state: top ? 'active' : 'default',
+      };
       const name = nodeName(names, values, n);
       if (name) frame.note = name;
       if (top && returns !== undefined) frame.returns = returns;
@@ -52,10 +57,16 @@ export const traceRecursive: Tracer = (input, options) => {
   };
   const panelNow = (final = false) => {
     const cur = current();
-    return treePanel(tree, values, names, state(final), { pointers: cur === null ? [] : [{ name: 'root', node: cur, primary: true }] });
+    return treePanel(tree, values, names, state(final), {
+      pointers: cur === null ? [] : [{ name: 'root', node: cur, primary: true }],
+    });
   };
   const push = (f: Omit<Frame, 'counter' | 'panels'>, returns?: string, final = false) =>
-    frames.push({ ...f, panels: { tree: panelNow(final), calls: callsPanel(returns) }, counter: { label: RECURSIVE_COUNTER, value: visited } });
+    frames.push({
+      ...f,
+      panels: { tree: panelNow(final), calls: callsPanel(returns) },
+      counter: { label: RECURSIVE_COUNTER, value: visited },
+    });
   const call = (node: string | null) => {
     stack.push({ id: `c${calls}`, node });
     calls++;
@@ -79,7 +90,11 @@ export const traceRecursive: Tracer = (input, options) => {
           {
             step: 'null',
             narration: `${lbl(id)} has no ${side} child: ${FN}(null) returns null at once.`,
-            vars: [['root', null], ['left', '—'], ['right', '—']],
+            vars: [
+              ['root', null],
+              ['left', '—'],
+              ['right', '—'],
+            ],
           },
           'null',
         );
@@ -90,7 +105,11 @@ export const traceRecursive: Tracer = (input, options) => {
         push({
           step: 'call',
           narration: `${lbl(id)} first mirrors its ${side} subtree: call ${FN} on ${lbl(child)}.`,
-          vars: [['root', (get(child) as TNode).value], ['left', '—'], ['right', '—']],
+          vars: [
+            ['root', (get(child) as TNode).value],
+            ['left', '—'],
+            ['right', '—'],
+          ],
         });
         visit(child);
         results[side] = (get(child) as TNode).value;
@@ -131,13 +150,39 @@ export const traceRecursive: Tracer = (input, options) => {
 
   call(tree.root);
   if (tree.root === null) {
-    push({ step: 'init', narration: `Call ${FN} on root, which is null: the tree is empty.`, vars: [['root', null], ['left', '—'], ['right', '—']] });
+    push({
+      step: 'init',
+      narration: `Call ${FN} on root, which is null: the tree is empty.`,
+      vars: [
+        ['root', null],
+        ['left', '—'],
+        ['right', '—'],
+      ],
+    });
     push(
-      { step: 'null', narration: 'root is null: there is nothing to mirror. Return null.', vars: [['root', null], ['left', '—'], ['right', '—']], keyMoment: { label: 'Nothing to mirror' } },
+      {
+        step: 'null',
+        narration: 'root is null: there is nothing to mirror. Return null.',
+        vars: [
+          ['root', null],
+          ['left', '—'],
+          ['right', '—'],
+        ],
+        keyMoment: { label: 'Nothing to mirror' },
+      },
       'null',
     );
     push(
-      { step: 'return', narration: `Return null, the empty tree. ${plural(visited, 'node', 'nodes')} visited.`, vars: [['root', null], ['left', '—'], ['right', '—']], result: [] },
+      {
+        step: 'return',
+        narration: `Return null, the empty tree. ${plural(visited, 'node', 'nodes')} visited.`,
+        vars: [
+          ['root', null],
+          ['left', '—'],
+          ['right', '—'],
+        ],
+        result: [],
+      },
       'null',
       true,
     );
@@ -148,7 +193,11 @@ export const traceRecursive: Tracer = (input, options) => {
   push({
     step: 'init',
     narration: `Call ${FN} on the root, ${lbl(root.id)}. Each call mirrors the subtree under its node.`,
-    vars: [['root', root.value], ['left', '—'], ['right', '—']],
+    vars: [
+      ['root', root.value],
+      ['left', '—'],
+      ['right', '—'],
+    ],
   });
   visit(root.id);
 
@@ -170,4 +219,3 @@ export const traceRecursive: Tracer = (input, options) => {
   );
   return frames;
 };
-

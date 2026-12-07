@@ -16,7 +16,13 @@ export const ProblemBar = forwardRef<
         <span className="sw-label">Problem</span>
         <span className="sw-mono sw-pbtxt">{text}</span>
         <span className="sw-pbar-actions">
-          <button type="button" className="sw-btn sw-sm" aria-expanded={showProblem} aria-controls="sw-problem-card" onClick={onToggleProblem}>
+          <button
+            type="button"
+            className="sw-btn sw-sm"
+            aria-expanded={showProblem}
+            aria-controls="sw-problem-card"
+            onClick={onToggleProblem}
+          >
             {showProblem ? 'Hide problem' : 'Show problem'}
           </button>
           <button type="button" className="sw-btn sw-sm sw-ghost" onClick={onHide}>
@@ -65,15 +71,23 @@ export function ComplexityCard({ approaches, selected }: { approaches: readonly 
           </thead>
           <tbody>
             {approaches.map((a) => (
-              <tr key={a.key} data-on={a.key === selected ? 'true' : undefined} aria-current={a.key === selected ? 'true' : undefined}>
+              <tr
+                key={a.key}
+                data-on={a.key === selected ? 'true' : undefined}
+                aria-current={a.key === selected ? 'true' : undefined}
+              >
                 <td>
                   {a.name}
                   {a.isDefault ? <span className="sw-chip sw-chip-in">optimal</span> : null}
                   {a.key === selected ? <span className="sr-only"> (shown)</span> : null}
                 </td>
-                <td className="sw-mono sw-nowrap">{a.time}</td>
-                <td className="sw-mono sw-nowrap">{a.space}</td>
-                <td className="sw-muted-c">
+                <td className="sw-mono sw-nowrap" data-label="Time">
+                  {a.time}
+                </td>
+                <td className="sw-mono sw-nowrap" data-label="Space">
+                  {a.space}
+                </td>
+                <td className="sw-muted-c sw-cx-why">
                   {a.timeWhy} {a.spaceWhy}
                 </td>
               </tr>
@@ -131,7 +145,13 @@ export function PanelCard({
       <div className="sw-ch">
         <h2 id={`${id}-h`}>
           {collapsible ? (
-            <button type="button" className="sw-disclose" aria-expanded={expanded} aria-controls={`${id}-body`} onClick={() => setOpen((o) => !o)}>
+            <button
+              type="button"
+              className="sw-disclose"
+              aria-expanded={expanded}
+              aria-controls={`${id}-body`}
+              onClick={() => setOpen((o) => !o)}
+            >
               {title}
               <Icon name="chevron-down" size={16} className={expanded ? 'sw-rot' : ''} />
             </button>

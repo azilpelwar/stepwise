@@ -49,7 +49,10 @@ describe('reverse-linked-list explainer', () => {
     title: 'Replay edits newest first',
     story: 'x',
     names: ex1Names,
-    mapping: [['head', 'edits, oldest first'], ['answer', 'the undo order, newest first']],
+    mapping: [
+      ['head', 'edits, oldest first'],
+      ['answer', 'the undo order, newest first'],
+    ],
     narration: { goal: 'G', answer: 'A', watchOut: 'W' },
   };
   const frames = problem.explainer({ input: ex1, expected: [4, 3, 2, 1], scenario, watchOut });
@@ -85,7 +88,10 @@ describe('reverse-linked-list explainer', () => {
     expect(frames[5]?.narration).toBe('W');
     expect(tags(w)).toEqual({ 'new head': 3, 'old head': 0 });
     expect(w.nodes.map((n) => n.state)).toEqual(['rejected', 'default', 'default', 'found']);
-    expect(problem.resultDetails(ex1, [4, 3, 2, 1], ex1Names)).toEqual(['4 → 3 → 2 → 1 → null', 'Deleted → Moved → Bolded → Typed']);
+    expect(problem.resultDetails(ex1, [4, 3, 2, 1], ex1Names)).toEqual([
+      '4 → 3 → 2 → 1 → null',
+      'Deleted → Moved → Bolded → Typed',
+    ]);
   });
 
   it('reads correctly without a scenario and uses the §9 watch-out line', () => {
@@ -160,8 +166,17 @@ describe('reverse-linked-list recursive trace (signature: dive to the end, flip 
 
   it('pushes a call per node down to the tail, then flips and returns on the way back', () => {
     expect(frames.map((f) => f.step)).toEqual([
-      'init', 'call', 'call', 'call', 'base',
-      'flip', 'return-up', 'flip', 'return-up', 'flip', 'return',
+      'init',
+      'call',
+      'call',
+      'call',
+      'base',
+      'flip',
+      'return-up',
+      'flip',
+      'return-up',
+      'flip',
+      'return',
     ]);
     expect(callsOf(frames[3]).frames.map((f) => f.args)).toEqual(['1', '2', '3', '4']);
     expect(frames[3]?.counter).toEqual({ label: 'calls', value: 4 });
@@ -187,17 +202,26 @@ describe('reverse-linked-list recursive trace (signature: dive to the end, flip 
       [null, 0, 1, 2],
     ]);
     expect(flips[0]?.keyMoment).toEqual({ label: 'Unwinding' });
-    expect(flips[0]?.narration).toBe("Back in reverseList(3): point Deleted (4) back at Moved (3), then cut Moved (3)'s old arrow.");
+    expect(flips[0]?.narration).toBe(
+      "Back in reverseList(3): point Deleted (4) back at Moved (3), then cut Moved (3)'s old arrow.",
+    );
     expect(tags(listOf(flips[0]))).toEqual({ head: 2, newHead: 3 });
   });
 
   it('ends on "Same answer, more work" comparing call depth (D-025)', () => {
     const last = frames.at(-1) as Frame;
     expect(last.keyMoment).toEqual({ label: 'Same answer, more work' });
-    expect(last.compare).toEqual({ mine: 4, optimal: 1, mineLabel: 'Recursive · 4 calls deep', optimalLabel: 'Iterative · 1 call deep' });
+    expect(last.compare).toEqual({
+      mine: 4,
+      optimal: 1,
+      mineLabel: 'Recursive · 4 calls deep',
+      optimalLabel: 'Iterative · 1 call deep',
+    });
     expect(last.result).toEqual([4, 3, 2, 1]);
     expect(last.counter.value).toBe(4);
-    expect(callsOf(last).frames).toEqual([{ id: 'c0', fn: 'reverseList', args: '1', state: 'active', note: 'Typed', returns: '4' }]);
+    expect(callsOf(last).frames).toEqual([
+      { id: 'c0', fn: 'reverseList', args: '1', state: 'active', note: 'Typed', returns: '4' },
+    ]);
   });
 
   it('a one-node list is one call deep', () => {
@@ -232,7 +256,10 @@ describe('reverse-linked-list inputs (EN-21)', () => {
     expect(v({ head: [0, 99, 50, 1, 2, 3, 4, 5] })).toEqual({ ok: true });
     expect(v({ head: [1, 2.5] })).toEqual({ ok: false, errors: { head: MESSAGES.headFormat } });
     expect(v({ head: 'abc' })).toEqual({ ok: false, errors: { head: MESSAGES.headFormat } });
-    expect(v({ head: Array.from({ length: 9 }, (_, k) => k) })).toEqual({ ok: false, errors: { head: MESSAGES.headLength } });
+    expect(v({ head: Array.from({ length: 9 }, (_, k) => k) })).toEqual({
+      ok: false,
+      errors: { head: MESSAGES.headLength },
+    });
     expect(v({ head: [100] })).toEqual({ ok: false, errors: { head: MESSAGES.headRange } });
     expect(v({ head: [-1] })).toEqual({ ok: false, errors: { head: MESSAGES.headRange } });
     expect(v(null)).toMatchObject({ ok: false });

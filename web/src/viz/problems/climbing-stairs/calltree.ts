@@ -81,7 +81,12 @@ export class CallTree {
     }
     // Letters only for the subproblems that are outlined, in the order they first repeated.
     const shown = new Set(marked.values());
-    const letterOf = new Map(order.filter((k) => shown.has(k)).slice(0, LETTERS.length).map((k, i) => [k, LETTERS[i]!] as const));
+    const letterOf = new Map(
+      order
+        .filter((k) => shown.has(k))
+        .slice(0, LETTERS.length)
+        .map((k, i) => [k, LETTERS[i]!] as const),
+    );
     const out = new Map<string, string>();
     for (const [id, k] of marked) {
       const letter = letterOf.get(k);
@@ -90,7 +95,14 @@ export class CallTree {
     return out;
   }
 
-  panel(opts: { fn: string; active?: string | null; stack?: readonly string[]; groups?: boolean; rootFound?: boolean; compare?: string }): RecursionTreeViewState {
+  panel(opts: {
+    fn: string;
+    active?: string | null;
+    stack?: readonly string[];
+    groups?: boolean;
+    rootFound?: boolean;
+    compare?: string;
+  }): RecursionTreeViewState {
     const stack = new Set(opts.stack ?? []);
     const groups = opts.groups ? this.groups() : new Map<string, string>();
     const nodes: RTreeNode[] = this.calls.map((c, i) => {

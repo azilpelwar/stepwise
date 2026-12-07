@@ -40,7 +40,9 @@ export const explainLongestRun: ProblemExplainer = ({ input, scenario, watchOut 
   const len = run ? run.to - run.from + 1 : 0;
   const inRun = (k: number) => !!run && k >= run.from && k <= run.to;
   const frames: ProblemExplainerFrame[] = [];
-  const panel = (state: (k: number) => VisualState, extras: Parameters<typeof textPanel>[3] = {}) => ({ s: textPanel(s, names, state, extras) });
+  const panel = (state: (k: number) => VisualState, extras: Parameters<typeof textPanel>[3] = {}) => ({
+    s: textPanel(s, names, state, extras),
+  });
   const runBand = run ? [{ from: run.from, to: run.to, state: 'found' as const }] : [];
 
   frames.push({
@@ -61,7 +63,12 @@ export const explainLongestRun: ProblemExplainer = ({ input, scenario, watchOut 
   for (const c of s) counts.set(c, (counts.get(c) ?? 0) + 1);
   frames.push({
     chapter: 'input',
-    narration: n === 0 ? 'With no characters, nothing can repeat.' : repeats ? `Some characters repeat: ${repeats}.` : 'No character appears twice in s.',
+    narration:
+      n === 0
+        ? 'With no characters, nothing can repeat.'
+        : repeats
+          ? `Some characters repeat: ${repeats}.`
+          : 'No character appears twice in s.',
     panels: panel((k) => ((counts.get(s[k]!) ?? 0) > 1 ? 'range' : 'default')),
     goal: '',
   });
@@ -74,12 +81,20 @@ export const explainLongestRun: ProblemExplainer = ({ input, scenario, watchOut 
   });
 
   if (!run) {
-    frames.push({ chapter: 'answer', narration: 'There are no characters, so there is no stretch to mark.', panels: panel(() => 'default'), goal: '' });
+    frames.push({
+      chapter: 'answer',
+      narration: 'There are no characters, so there is no stretch to mark.',
+      panels: panel(() => 'default'),
+      goal: '',
+    });
   } else {
     const text = quote(s.slice(run.from, run.to + 1));
     frames.push({
       chapter: 'answer',
-      narration: run.from === run.to ? `${text} at ${run.from} has no repeats.` : `${text}, from ${run.from} to ${run.to}, has no repeats.`,
+      narration:
+        run.from === run.to
+          ? `${text} at ${run.from} has no repeats.`
+          : `${text}, from ${run.from} to ${run.to}, has no repeats.`,
       panels: panel((k) => (inRun(k) ? 'found' : 'default'), { ranges: runBand }),
       goal: '',
     });
@@ -97,7 +112,9 @@ export const explainLongestRun: ProblemExplainer = ({ input, scenario, watchOut 
       frames.push({
         chapter: 'answer',
         narration: `Adding ${quote(s[next]!)} at ${next} would repeat the ${quote(s[copy]!)} at ${copy}, so it can't grow.`,
-        panels: panel((k) => (k === next || k === copy ? 'rejected' : inRun(k) ? 'found' : 'default'), { ranges: runBand }),
+        panels: panel((k) => (k === next || k === copy ? 'rejected' : inRun(k) ? 'found' : 'default'), {
+          ranges: runBand,
+        }),
         goal: '',
       });
     }
@@ -107,7 +124,9 @@ export const explainLongestRun: ProblemExplainer = ({ input, scenario, watchOut 
     chapter: 'answer',
     narration:
       scenario?.narration.answer ??
-      (run ? `The longest run has ${plural(len, 'character', 'characters')}: return ${len}.` : 'No characters means no run: return 0.'),
+      (run
+        ? `The longest run has ${plural(len, 'character', 'characters')}: return ${len}.`
+        : 'No characters means no run: return 0.'),
     panels: panel((k) => (inRun(k) ? 'found' : 'default'), { ranges: runBand }),
     output: len,
     goal: '',
@@ -117,7 +136,9 @@ export const explainLongestRun: ProblemExplainer = ({ input, scenario, watchOut 
     const pick = skippingPick(s);
     const chosen = new Set(pick.picked);
     const gap = pick.picked.findIndex((k, i) => i > 0 && k !== pick.picked[i - 1]! + 1);
-    const arcs: StringArc[] = [{ from: pick.picked[gap - 1]!, to: pick.picked[gap]!, label: 'must be consecutive', state: 'rejected' }];
+    const arcs: StringArc[] = [
+      { from: pick.picked[gap - 1]!, to: pick.picked[gap]!, label: 'must be consecutive', state: 'rejected' },
+    ];
     const letters = pick.picked.map((k) => pick.text[k]!).join(', ');
     frames.push({
       chapter: 'watch-out',

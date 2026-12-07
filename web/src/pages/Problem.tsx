@@ -77,9 +77,17 @@ export function Problem() {
 
   if (problem.error) {
     if (problem.error instanceof ApiError && problem.error.status === 404) {
-      return <NotFound description="There is no problem at this address. Check the link, or pick a problem from the list." />;
+      return (
+        <NotFound description="There is no problem at this address. Check the link, or pick a problem from the list." />
+      );
     }
-    return <ProblemError message={problem.error.message} onRetry={() => void problem.refetch()} retrying={problem.isFetching} />;
+    return (
+      <ProblemError
+        message={problem.error.message}
+        onRetry={() => void problem.refetch()}
+        retrying={problem.isFetching}
+      />
+    );
   }
   if (mod.error) {
     return (

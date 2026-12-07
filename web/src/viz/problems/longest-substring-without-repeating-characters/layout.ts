@@ -5,11 +5,18 @@
  */
 import type { ProblemLayout } from '../types';
 
-export const explainerLayout: ProblemLayout = [{ panel: 's', title: [{ code: 's' }], below: ['goal', 'result'], options: { noPointerRow: true } }];
+export const explainerLayout: ProblemLayout = [
+  { panel: 's', title: [{ code: 's' }], below: ['goal', 'result'], options: { noPointerRow: true } },
+];
 
 export const windowJumpLayout: ProblemLayout = [
   // Room for the jump arc on every frame, so the cells don't shift when it appears.
-  { panel: 's', title: [{ code: 's' }, ' · window ', { code: 'left' }, '…', { code: 'right' }], below: ['result'], options: { arcRoom: 1 } },
+  {
+    panel: 's',
+    title: [{ code: 's' }, ' · window ', { code: 'left' }, '…', { code: 'right' }],
+    below: ['result'],
+    options: { arcRoom: 1 },
+  },
   { panel: 'jump' },
   {
     columns: [
@@ -23,10 +30,7 @@ export const windowJumpLayout: ProblemLayout = [
 export const windowSetLayout: ProblemLayout = [
   { panel: 's', title: [{ code: 's' }, ' · window ', { code: 'left' }, '…', { code: 'right' }], below: ['result'] },
   {
-    columns: [
-      { panel: 'window', title: [{ code: 'window' }, ' · characters inside'] },
-      { below: ['counter'] },
-    ],
+    columns: [{ panel: 'window', title: [{ code: 'window' }, ' · characters inside'] }, { below: ['counter'] }],
     template: '3fr 2fr',
   },
 ];

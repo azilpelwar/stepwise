@@ -35,7 +35,12 @@ export function panelElements(root: ParentNode | null | undefined, panel: string
 }
 
 /** Ids from `from` to `to` inclusive for index-addressed panels; for other ids, the DOM-order span between them. */
-export function spanElements(root: ParentNode | null | undefined, panel: string, from: string, to: string): HTMLElement[] {
+export function spanElements(
+  root: ParentNode | null | undefined,
+  panel: string,
+  from: string,
+  to: string,
+): HTMLElement[] {
   const all = [...panelElements(root, panel).entries()];
   const a = all.findIndex(([id]) => id === from);
   const b = all.findIndex(([id]) => id === to);

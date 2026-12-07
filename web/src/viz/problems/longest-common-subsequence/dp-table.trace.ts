@@ -7,7 +7,19 @@
  */
 import type { DPArrow, DPRow } from '../../engine/schemas/dp';
 import type { Frame, Tracer, VisualState } from '../../engine/types';
-import { asLcs, cellId, ch, lcsTable, plural, stringsPanel, tablePanel, tableRow, walkBack, type StringsOptions, type TableExtras } from './model';
+import {
+  asLcs,
+  cellId,
+  ch,
+  lcsTable,
+  plural,
+  stringsPanel,
+  tablePanel,
+  tableRow,
+  walkBack,
+  type StringsOptions,
+  type TableExtras,
+} from './model';
 import type { LcsLink } from './schemas';
 
 export const DP_TABLE_COUNTER = 'cells filled';
@@ -24,11 +36,20 @@ export const traceDpTable: Tracer = (input) => {
   let filled = 0;
   let firstMatch = true;
 
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: DP_TABLE_COUNTER, value: filled } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: DP_TABLE_COUNTER, value: filled } });
   const edge = (i: number, j: number) => i === 0 || j === 0;
   const rows = (state: (i: number, j: number) => VisualState): DPRow[] =>
-    Array.from({ length: m + 1 }, (_, i) => tableRow(n, (j) => dp[i]![j] ?? null, (j) => state(i, j), i === 0 ? undefined : text1[i - 1]));
-  const table = (state: (i: number, j: number) => VisualState, extras: TableExtras = {}) => tablePanel(rows(state), text2, extras);
+    Array.from({ length: m + 1 }, (_, i) =>
+      tableRow(
+        n,
+        (j) => dp[i]![j] ?? null,
+        (j) => state(i, j),
+        i === 0 ? undefined : text1[i - 1],
+      ),
+    );
+  const table = (state: (i: number, j: number) => VisualState, extras: TableExtras = {}) =>
+    tablePanel(rows(state), text2, extras);
   const base = (i: number, j: number): VisualState => (edge(i, j) ? 'done' : 'default');
   const strings = (o: StringsOptions = {}) => stringsPanel(text1, text2, o);
 
@@ -50,7 +71,10 @@ export const traceDpTable: Tracer = (input) => {
     const topPointers = [{ name: 'i - 1', index: i - 1, primary: true }];
     push({
       step: 'loop',
-      narration: n > 0 ? `Row ${i}: compare ${ch(a)} with each character of text2, left to right.` : `Row ${i}: text2 is empty, so there is nothing to compare ${ch(a)} with.`,
+      narration:
+        n > 0
+          ? `Row ${i}: compare ${ch(a)} with each character of text2, left to right.`
+          : `Row ${i}: text2 is empty, so there is nothing to compare ${ch(a)} with.`,
       panels: {
         strings: strings({ top: (k) => (k === i - 1 ? 'active' : 'default'), topPointers }),
         dp: table((r, c) => (r === i && c > 0 ? 'range' : base(r, c))),
@@ -126,13 +150,15 @@ export const traceDpTable: Tracer = (input) => {
       bottomPointers: o.bottomPointers,
       links: [...pairs.map(([p, q]): LcsLink => ({ from: p, to: q, state: 'found' })), ...(o.links ?? [])],
     });
-  const walked = (current: string) => (r: number, c: number): VisualState => {
-    const id = cellId(r, c);
-    if (matchedCells.has(id)) return 'found';
-    if (id === current) return 'active';
-    if (path.includes(id)) return 'done';
-    return base(r, c);
-  };
+  const walked =
+    (current: string) =>
+    (r: number, c: number): VisualState => {
+      const id = cellId(r, c);
+      if (matchedCells.has(id)) return 'found';
+      if (id === current) return 'active';
+      if (path.includes(id)) return 'done';
+      return base(r, c);
+    };
   const paths = () => (path.length > 1 ? [{ cells: [...path], state: 'found' as const }] : []);
 
   push({
@@ -155,7 +181,8 @@ export const traceDpTable: Tracer = (input) => {
   for (const s of walk) {
     const a = text1[s.i - 1]!;
     const b = text2[s.j - 1]!;
-    const next = s.move === 'match' ? cellId(s.i - 1, s.j - 1) : s.move === 'up' ? cellId(s.i - 1, s.j) : cellId(s.i, s.j - 1);
+    const next =
+      s.move === 'match' ? cellId(s.i - 1, s.j - 1) : s.move === 'up' ? cellId(s.i - 1, s.j) : cellId(s.i, s.j - 1);
     if (s.move === 'match') {
       common.push(a);
       matchedCells.add(cellId(s.i, s.j));
@@ -208,9 +235,17 @@ export const traceDpTable: Tracer = (input) => {
         : `Nothing is shared: return 0. ${plural(filled, 'cell', 'cells')} filled.`,
     panels: {
       strings: found(),
-      dp: table((r, c) => (matchedCells.has(cellId(r, c)) || (r === m && c === n) ? 'found' : path.includes(cellId(r, c)) ? 'done' : base(r, c)), {
-        paths: paths(),
-      }),
+      dp: table(
+        (r, c) =>
+          matchedCells.has(cellId(r, c)) || (r === m && c === n)
+            ? 'found'
+            : path.includes(cellId(r, c))
+              ? 'done'
+              : base(r, c),
+        {
+          paths: paths(),
+        },
+      ),
     },
     vars: [
       ['m', m],

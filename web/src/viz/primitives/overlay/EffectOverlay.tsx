@@ -139,7 +139,12 @@ export function EffectOverlay({ effects = [], frameKey }: EffectOverlayProps) {
     };
     anim?.finished.then(done, done);
     if (toEl.hasAttribute(APPEAR_ATTR) && canAnimate(toEl)) {
-      track(toEl.animate([{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 1 }], { duration: ms * 1.15, fill: 'backwards' }));
+      track(
+        toEl.animate([{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 1 }], {
+          duration: ms * 1.15,
+          fill: 'backwards',
+        }),
+      );
     }
   };
 

@@ -34,13 +34,20 @@ export const traceBucketSort: Tracer = (input, options) => {
     kind: 'bucket',
     bins: Array.from({ length: n }, (_, b) => {
       const f = b + 1;
-      const binState: VisualState = m.scan === undefined ? 'default' : f === m.scan ? 'range' : f > m.scan ? 'done' : 'default';
+      const binState: VisualState =
+        m.scan === undefined ? 'default' : f === m.scan ? 'range' : f > m.scan ? 'done' : 'default';
       return {
         id: String(f),
         label: `×${f}`,
         state: binState,
         items: (shelves[f] ?? []).map((v) => {
-          const state: VisualState = top.includes(v) ? 'found' : v === m.fresh ? 'new' : m.scan !== undefined && f > m.scan ? 'done' : 'default';
+          const state: VisualState = top.includes(v)
+            ? 'found'
+            : v === m.fresh
+              ? 'new'
+              : m.scan !== undefined && f > m.scan
+                ? 'done'
+                : 'default';
           const name = named(v);
           return name ? { id: String(v), value: v, state, name } : { id: String(v), value: v, state };
         }),
@@ -56,11 +63,22 @@ export const traceBucketSort: Tracer = (input, options) => {
   push({
     step: 'init',
     narration: `Count each value, then shelve it by its count. A count is 1 to ${n}, so ${plural(n, 'shelf', 'shelves')} suffice.`,
-    panels: { nums: numsPanel(nums, () => 'default', names), count: countPanel(count, () => 'default', named), buckets: bucketsPanel() },
+    panels: {
+      nums: numsPanel(nums, () => 'default', names),
+      count: countPanel(count, () => 'default', named),
+      buckets: bucketsPanel(),
+    },
     vars: vars(),
   });
 
-  pushCountFrames({ nums, names, count, extraPanels: () => ({ buckets: bucketsPanel() }), vars: (num) => vars(num), push });
+  pushCountFrames({
+    nums,
+    names,
+    count,
+    extraPanels: () => ({ buckets: bucketsPanel() }),
+    vars: (num) => vars(num),
+    push,
+  });
 
   const entries = [...count];
   entries.forEach(([num, freq], e) => {
@@ -71,11 +89,22 @@ export const traceBucketSort: Tracer = (input, options) => {
       narration: `${num}${tagName(named(num))} appears ${times(freq)}: put it on shelf ${freq}.`,
       panels: {
         nums: numsPanel(nums, () => 'done', names),
-        count: countPanel(count, (v) => (v === num ? 'active' : entries.findIndex(([x]) => x === v) < e ? 'done' : 'default'), named),
+        count: countPanel(
+          count,
+          (v) => (v === num ? 'active' : entries.findIndex(([x]) => x === v) < e ? 'done' : 'default'),
+          named,
+        ),
         buckets: bucketsPanel({ fresh: num }),
       },
       vars: vars(num, freq),
-      effects: [{ kind: 'fly', from: { panel: 'count', id: String(num) }, to: { panel: 'buckets', id: String(num) }, label: String(num) }],
+      effects: [
+        {
+          kind: 'fly',
+          from: { panel: 'count', id: String(num) },
+          to: { panel: 'buckets', id: String(num) },
+          label: String(num),
+        },
+      ],
     });
   });
 

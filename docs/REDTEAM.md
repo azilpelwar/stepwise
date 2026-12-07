@@ -40,8 +40,8 @@ data identical, no 5xx served after RT-3.
 
 | Id | Probe | Expected (SPEC line) | Before | After (fix, regression test) |
 |---|---|---|---|---|
-| RT-1 | Forged `X-Forwarded-For` entries vs the rate limit, on the API port and via nginx | 429 once the 300/min limit is used up, whatever the client puts in XFF (no SPEC line; harness security.md "Abuse") | never limited: `trustProxy: true` keyed on the left-most, client-chosen XFF entry | 429 after 300. `TRUST_PROXY` (default `loopback,linklocal,uniquelocal`): only private/loopback peers may add XFF entries, so the key is the right-most address not added by one (nginx's own entry). `src/config.ts`, `src/app.ts`; `test/redteam.test.ts` "rate-limit key" |
-| RT-2 | `GET /api/problems/%C0%AF`, `%ff%fe` (invalid percent-encoding) | FR-57 404 `{"error":"not_found","message":"Problem not found"}` (220) | 400 Fastify default body `{"error":"Bad Request","code":"FST_ERR_BAD_URL","message":"'/api/problems/%C0%AF' is not a valid url component"}` (off-shape, echoes the URL) | 404 FR-57 body; elsewhere 400 `bad_request` in the API shape. `frameworkErrorHandler` in `src/plugins/error-handler.ts`; `test/redteam.test.ts` "URLs with invalid percent-encoding" |
+| RT-1 | Forged `X-Forwarded-For` entries vs the rate limit, on the API port and via nginx | 429 once the 300/min limit is used up, whatever the client puts in XFF (no SPEC line; harness security.md "Abuse") | never limited: `trustProxy: true` keyed on the left-most, client-chosen XFF entry | 429 after 300. nginx overwrites XFF with `$remote_addr` (`web/nginx.conf`); compose gives the web service the fixed address `172.30.240.10` and sets `TRUST_PROXY` to it, so only nginx may set XFF and any other peer (incl. a private Docker NAT address) is keyed on itself. Default without compose: `loopback,linklocal,uniquelocal`. `src/config.ts`, `src/app.ts`, `docker-compose.yml`; `test/redteam.test.ts` "rate-limit key", "deployment config" (re-review fix; not re-probed on the docker stack) |
+| RT-2 | `GET /api/problems/%C0%AF`, `%ff%fe` (invalid percent-encoding) | FR-57 404 `{"error":"not_found","message":"Problem not found"}` (220) | 400 Fastify default body `{"error":"Bad Request","code":"FST_ERR_BAD_URL","message":"'/api/problems/%C0%AF' is not a valid url component"}` (off-shape, echoes the URL) | 404 FR-57 body; elsewhere the unknown-route 404. Re-review fix: `rewriteBadUrl` (Fastify `rewriteUrl`) sends such URLs to a sentinel path through the normal pipeline, so they carry Cache-Control, helmet headers and `x-request-id` and are rate limited (the not-found handler is now rate limited too); `frameworkErrorHandler` is only a fallback (other framework errors → logged 500 `internal`, `no-store`). `src/plugins/error-handler.ts`; `test/redteam.test.ts` "URLs with invalid percent-encoding", "frameworkErrors fallback" |
 | RT-3 | Requests during `docker compose restart app` | only complete 200s or refused connections; errors in the spec shape (220) | 12–17 × `503 {"error":"Service Unavailable","message":"Service Unavailable","statusCode":503}` (Fastify's own body, no `no-store`) | 0 × 5xx: `return503OnClosing: false`, requests arriving while closing are served with `Connection: close`. `test/redteam.test.ts` "shutdown" (fails with the old setting) |
 | RT-4 | `Content-Security-Policy` on `/`, `/p/two-sum`, `/about`, unknown routes | same-origin scripts and styles plus the theme pre-paint script by hash (NFR-5, 670; D-019) | header absent | `default-src 'self'; script-src 'self' 'sha256-…'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'`. The hash is computed from the built `index.html` by `web/vite-csp.ts` (Vite plugin) into `dist-nginx/csp.conf`; `web/Dockerfile` copies it to `/etc/nginx/stepwise-csp.conf`; `web/nginx.conf` includes it in `location /`. Probe recomputes the hash from the served HTML. `web/src/test/csp.test.ts` |
 | RT-5 | Fresh boot: build the web image | `docker compose up --build` starts db, app and web with no manual steps (NFR-7, 672) | `npm run build` failed in Docker: `tsc -b` typechecked `Icon.test.tsx`, which imports `../content/icons.json` from outside the `web/` build context | `npm run build` runs `tsc -p tsconfig.app.json` (tests excluded); tests are typechecked by the new `tsconfig.test.json`, still part of `npm run typecheck` (`tsc -b`). `web/src/test/build-context.test.ts` |
@@ -83,13 +83,19 @@ target; the probe uses a 200 ms p95 budget (NFR-1, line 666). `make load` (k6) w
 
 - **A-1** `/p/..%2F..%2Fabout`: nginx refuses a path that escapes the web root with its own `400 Bad Request` page
   before the app loads. No crash, no leak; a traversal attempt is not a deep link. The probe accepts 400 or Not found.
-- **A-2** Clients that reach the API from a private or loopback address (the Docker host itself, a LAN, another
-  container) are treated like proxies and can still choose their rate-limit key with a forged `X-Forwarded-For`.
-  Public clients cannot. Tighten with `TRUST_PROXY=<nginx address or subnet>` where the deployment allows it.
+- **A-2** (corrected after review) The earlier fix trusted every private/loopback peer, so behind Docker NAT a client
+  whose address looked private could still pick its rate-limit key with a forged `X-Forwarded-For`. Now nginx
+  overwrites the header and compose trusts only nginx's fixed address. What remains: nginx keys on its own peer
+  address. If a host reverse proxy (or Docker's userland proxy) sits in front of nginx, that peer is the same for
+  every visitor, so all visitors share one 300/min bucket; trusting the host proxy's `X-Forwarded-For` would need
+  nginx `real_ip` configured for that proxy's address, which depends on the deployment. (For README Known limitations.)
 - **A-3** The rate limit is in memory, per app instance (one instance here).
 - **A-4** The stack was proven with images built through the B-1 workaround and on host ports 3100/8180; the committed
   `docker compose up --build` on 3000/8080 from a fresh clone is unproven in this sandbox (NFR-7, NFR-8, AC-6 rows
   stay `worked-around` / `partial`).
+- **A-5** nginx `error_page 414 /index.html` is server-wide (nginx cannot choose an error page per location for a 414,
+  which is raised before location matching), so an over-long `/api/...` URL gets the SPA's HTML with status 414 rather
+  than a JSON error. Only URLs past nginx's header buffers (8 KB lines) are affected; no route takes such a URL.
 
 ## Skipped probes
 

@@ -7,7 +7,14 @@
  * Element ids: item ids, plus `bucketBinId(id)` for each bin. Pointer indices are bin indices (EN-11).
  */
 import { z } from 'zod';
-import { cellValueSchema, panelKind, pointerSchema, refinePointerBounds, scenarioNameSchema, visualStateSchema } from './base';
+import {
+  cellValueSchema,
+  panelKind,
+  pointerSchema,
+  refinePointerBounds,
+  scenarioNameSchema,
+  visualStateSchema,
+} from './base';
 import { registerPanelSchema } from './registry';
 
 /** Element id of a bin (shelf or column) with id `id`. */
@@ -42,11 +49,16 @@ export const bucketStateSchema = z
     const bins = new Set<string>();
     const items = new Set<string>();
     s.bins.forEach((bin, b) => {
-      if (bins.has(bin.id)) ctx.addIssue({ code: 'custom', path: ['bins', b, 'id'], message: `duplicate bin id "${bin.id}"` });
+      if (bins.has(bin.id))
+        ctx.addIssue({ code: 'custom', path: ['bins', b, 'id'], message: `duplicate bin id "${bin.id}"` });
       bins.add(bin.id);
       bin.items.forEach((item, i) => {
         if (items.has(item.id) || item.id.startsWith('bin:')) {
-          ctx.addIssue({ code: 'custom', path: ['bins', b, 'items', i, 'id'], message: `duplicate or reserved item id "${item.id}"` });
+          ctx.addIssue({
+            code: 'custom',
+            path: ['bins', b, 'items', i, 'id'],
+            message: `duplicate or reserved item id "${item.id}"`,
+          });
         }
         items.add(item.id);
       });

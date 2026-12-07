@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { FORMAT, gridFromValue, gridValue, pairsOf, parseInt1, parseIntList, parsePairs, parseTree, textOf } from './parse';
+import {
+  FORMAT,
+  gridFromValue,
+  gridValue,
+  pairsOf,
+  parseInt1,
+  parseIntList,
+  parsePairs,
+  parseTree,
+  textOf,
+} from './parse';
 
 describe('custom input parsing (§7.5)', () => {
   it('int', () => {
@@ -21,13 +31,32 @@ describe('custom input parsing (§7.5)', () => {
     expect(parseTree('[1, nil]')).toEqual({ ok: false, error: FORMAT.tree });
   });
   it('int[][] rows', () => {
-    expect(parsePairs([['1', '0'], ['2', ' 3']])).toEqual({ ok: true, value: [[1, 0], [2, 3]] });
+    expect(
+      parsePairs([
+        ['1', '0'],
+        ['2', ' 3'],
+      ]),
+    ).toEqual({
+      ok: true,
+      value: [
+        [1, 0],
+        [2, 3],
+      ],
+    });
     expect(parsePairs([['1', '']])).toEqual({ ok: false, error: FORMAT.pairs });
     expect(pairsOf([[9, 11]])).toEqual([['9', '11']]);
   });
   it('grid as row strings', () => {
-    expect(gridValue([[1, 0], [0, 1]])).toEqual(['10', '01']);
-    expect(gridFromValue(['110', '001'])).toEqual([[1, 1, 0], [0, 0, 1]]);
+    expect(
+      gridValue([
+        [1, 0],
+        [0, 1],
+      ]),
+    ).toEqual(['10', '01']);
+    expect(gridFromValue(['110', '001'])).toEqual([
+      [1, 1, 0],
+      [0, 0, 1],
+    ]);
     expect(gridFromValue(undefined)).toEqual([[0]]);
   });
   it('text of a value', () => {

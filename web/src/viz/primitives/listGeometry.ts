@@ -23,7 +23,12 @@ export type ListGeometry = {
 };
 
 /** VS-51/VS-55: 40px nodes (tree/graph node size) so 8 nodes and both null slots fit a 1024px page; 34px compact. */
-export function listGeometry(state: LinkedListViewState, compact: boolean, levels: readonly number[], rangeLane = false): ListGeometry {
+export function listGeometry(
+  state: LinkedListViewState,
+  compact: boolean,
+  levels: readonly number[],
+  rangeLane = false,
+): ListGeometry {
   const C = compact ? 34 : 40;
   const G = compact ? 10 : 14;
   const NW = compact ? 30 : 34;
@@ -98,7 +103,9 @@ export function describeList(id: string, state: PanelState): string[] {
   const s = state as LinkedListViewState;
   const nodes = s.nodes ?? [];
   const byId = new Map(nodes.map((x) => [x.id, x]));
-  const parts = [`${id}: ${nodes.length === 0 ? 'empty' : nodes.map((x) => `${formatValue(x.value)} → ${x.next === null ? 'null' : formatValue(byId.get(x.next)?.value ?? '?')}`).join(', ')}`];
+  const parts = [
+    `${id}: ${nodes.length === 0 ? 'empty' : nodes.map((x) => `${formatValue(x.value)} → ${x.next === null ? 'null' : formatValue(byId.get(x.next)?.value ?? '?')}`).join(', ')}`,
+  ];
   for (const p of s.pointers ?? []) {
     const at = p.index < 0 || p.index >= nodes.length ? 'null' : formatValue(nodes[p.index]?.value ?? null);
     parts.push(`${p.name} = ${at}`);
@@ -109,6 +116,9 @@ export function describeList(id: string, state: PanelState): string[] {
 export { tagWidth } from './pointerTags';
 
 /** Pointer stacking (VS-3) by overlap: the shared rule in pointerTags.ts. */
-export function listPointerLevels(pointers: ReadonlyArray<{ name: string; index: number }>, centerOf: (index: number) => number): number[] {
+export function listPointerLevels(
+  pointers: ReadonlyArray<{ name: string; index: number }>,
+  centerOf: (index: number) => number,
+): number[] {
   return stackPointerTags(pointers, centerOf);
 }

@@ -17,7 +17,8 @@ export const MESSAGES = {
 
 export const validateLongestRun: ProblemInputs['validate'] = (input) => {
   const { s } = (input ?? {}) as { s?: unknown };
-  if (typeof s !== 'string' || [...s].some((c) => !ALPHABET.includes(c))) return { ok: false, errors: { s: MESSAGES.chars } };
+  if (typeof s !== 'string' || [...s].some((c) => !ALPHABET.includes(c)))
+    return { ok: false, errors: { s: MESSAGES.chars } };
   if (s.length > LIMITS.s.maxLength) return { ok: false, errors: { s: MESSAGES.length } };
   return { ok: true };
 };

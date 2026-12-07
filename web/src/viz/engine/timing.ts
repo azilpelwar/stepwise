@@ -18,18 +18,7 @@ export const KEY_MOMENT_HOLD = 2.5;
 export const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 
 export type MotionName =
-  | 'enter'
-  | 'exit'
-  | 'move'
-  | 'swap'
-  | 'connect'
-  | 'emphasize'
-  | 'value'
-  | 'rise'
-  | 'fly'
-  | 'link'
-  | 'fold'
-  | 'fill';
+  'enter' | 'exit' | 'move' | 'swap' | 'connect' | 'emphasize' | 'value' | 'rise' | 'fly' | 'link' | 'fold' | 'fill';
 
 /** 1× durations in ms from the §6.3 table. `fly` is 380–420 ms in the spec: 400 is used. `link` includes its delay. */
 export const MOTION_MS: Record<MotionName, number> = {

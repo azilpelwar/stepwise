@@ -30,21 +30,33 @@ export const traceBruteForce: Tracer = (input, options) => {
     ['sell', sell ?? '—'],
     ['profit', profit ?? '—'],
   ];
-  const pairs = (): PairGridViewState => ({ kind: 'pairgrid', n, muteNegative: true, cells: grid.map((c) => ({ ...c })) });
+  const pairs = (): PairGridViewState => ({
+    kind: 'pairgrid',
+    n,
+    muteNegative: true,
+    cells: grid.map((c) => ({ ...c })),
+  });
   const settle = () => {
     for (const c of grid) if (c.state === 'active') c.state = 'done';
   };
   const ghost = (): SeriesBracket[] =>
     best > 0 ? [{ from: bestBuy, to: bestSell, label: `best ${signed(best)}`, state: 'ghost' }] : [];
-  const series = (buy: number, sell: number | null, current: SeriesBracket[] = [], keepGhost = true): SeriesViewState => {
-    const state = (d: number): VisualState => (d === buy ? 'active' : d === sell ? 'compare' : d < buy ? 'done' : 'default');
+  const series = (
+    buy: number,
+    sell: number | null,
+    current: SeriesBracket[] = [],
+    keepGhost = true,
+  ): SeriesViewState => {
+    const state = (d: number): VisualState =>
+      d === buy ? 'active' : d === sell ? 'compare' : d < buy ? 'done' : 'default';
     return pricesPanel(prices, state, names, {
       pointers: [{ name: 'buy', index: buy, primary: true }, ...(sell === null ? [] : [{ name: 'sell', index: sell }])],
       lines: [{ id: 'buy', kind: 'guide', value: prices[buy]!, label: `buy at ${prices[buy]}` }],
       brackets: [...(keepGhost ? ghost() : []), ...current],
     });
   };
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: BRUTE_FORCE_COUNTER, value: checks } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: BRUTE_FORCE_COUNTER, value: checks } });
 
   push({
     step: 'init',
@@ -69,7 +81,12 @@ export const traceBruteForce: Tracer = (input, options) => {
       const profit = prices[sell]! - prices[buy]!;
       settle();
       grid.push({ i: buy, j: sell, value: profit, state: 'active' });
-      const bracket: SeriesBracket = { from: buy, to: sell, label: signed(profit), state: profit < 0 ? 'rejected' : 'compare' };
+      const bracket: SeriesBracket = {
+        from: buy,
+        to: sell,
+        label: signed(profit),
+        state: profit < 0 ? 'rejected' : 'compare',
+      };
       push({
         step: 'check-sell',
         narration: `Sell on ${day(sell)} at ${prices[sell]}: ${prices[sell]} − ${prices[buy]} = ${profit}${profit < 0 ? ', a loss' : ''}.`,

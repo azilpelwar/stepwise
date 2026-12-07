@@ -40,11 +40,21 @@ import '@/problem/problem.css';
 const MAX_FRAMES = 2000;
 const TOO_LARGE = 'This input is too large to animate. Try a smaller one.';
 
-const CHAPTER_LABEL: Record<string, string> = { input: 'Input', goal: 'Goal', answer: 'Answer', 'watch-out': 'Watch out' };
+const CHAPTER_LABEL: Record<string, string> = {
+  input: 'Input',
+  goal: 'Goal',
+  answer: 'Answer',
+  'watch-out': 'Watch out',
+};
 
-/** A value as the problem bar and example cards show it: strings quoted (`s = "(]"`, `s = ""`), else formatValue. */
+/**
+ * A value as the problem bar and example cards show it: strings quoted (`s = "(]"`, `s = ""`), also inside lists
+ * (P08 `grid = ["11000", "11010"]`, as §9 writes it), else formatValue.
+ */
 function showValue(value: Json): string {
-  return typeof value === 'string' ? JSON.stringify(value) : formatValue(value);
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((v) => showValue(v)).join(', ')}]`;
+  return formatValue(value);
 }
 
 /** "nums = [3, 8, 11, 5], target = 13" in io order. */
@@ -105,7 +115,10 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   const [ioFocus, setIoFocus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [announce, setAnnounce] = useState('');
-  const [copyState, setCopyState] = useState<{ state: 'idle' | 'copied' | 'fallback'; url: string | null }>({ state: 'idle', url: null });
+  const [copyState, setCopyState] = useState<{ state: 'idle' | 'copied' | 'fallback'; url: string | null }>({
+    state: 'idle',
+    url: null,
+  });
   const bookmarks = useStoredSet(STORAGE_KEYS.bookmarks);
 
   // ---- inputs and frames
@@ -114,7 +127,10 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   const scenario = example?.scenario ?? null;
   const names = scenario?.names as EngineScenario['names'] | undefined;
   const selKey = selectionKey(selection);
-  const expected = useMemo<Json>(() => (example ? (example.expected as Json) : module.reference(input)), [example, module, input]);
+  const expected = useMemo<Json>(
+    () => (example ? (example.expected as Json) : module.reference(input)),
+    [example, module, input],
+  );
 
   const explFrames = useMemo<ProblemExplainerFrame[]>(
     () =>
@@ -170,17 +186,39 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   const explMarkers = useMemo(() => chapterStartIndices(explFrames), [explFrames]);
   // Arc room for a string lead panel, from the whole explainer sequence: no empty gutter when it never draws arcs,
   // and no layout jump when it does (VS-26).
-  const leadArcRoom = useMemo(() => sequenceArcRoom(explFrames.map((f) => f.panels[module.leadPanel])), [explFrames, module.leadPanel]);
+  const leadArcRoom = useMemo(
+    () => sequenceArcRoom(explFrames.map((f) => f.panels[module.leadPanel])),
+    [explFrames, module.leadPanel],
+  );
   // Range-label lane for an array / list lead panel, reserved for the whole sequence when any frame has a label.
-  const explRangeLabels = useMemo(() => sequenceRangeLabels(explFrames.map((f) => f.panels[module.leadPanel])), [explFrames, module.leadPanel]);
-  const traceRangeLabels = useMemo(() => sequenceRangeLabels(traceFrames.map((f) => f.panels[module.leadPanel])), [traceFrames, module.leadPanel]);
+  const explRangeLabels = useMemo(
+    () => sequenceRangeLabels(explFrames.map((f) => f.panels[module.leadPanel])),
+    [explFrames, module.leadPanel],
+  );
+  const traceRangeLabels = useMemo(
+    () => sequenceRangeLabels(traceFrames.map((f) => f.panels[module.leadPanel])),
+    [traceFrames, module.leadPanel],
+  );
   const keyMoments = useMemo(() => keyMomentIndices(traceFrames), [traceFrames]);
   const p1 = usePlayer(
-    { key: `${selKey}|${explLoad.nonce}`, frameCount: explFrames.length, markers: explMarkers, holds: [], index: explLoad.index, autoplay: explLoad.autoplay },
+    {
+      key: `${selKey}|${explLoad.nonce}`,
+      frameCount: explFrames.length,
+      markers: explMarkers,
+      holds: [],
+      index: explLoad.index,
+      autoplay: explLoad.autoplay,
+    },
     { speed: 1, speedLocked: true },
   );
   const p2 = usePlayer(
-    { key: `${selKey}|${approach}|${traceLoad.nonce}`, frameCount: traceFrames.length, markers: keyMoments, holds: keyMoments, index: traceLoad.index },
+    {
+      key: `${selKey}|${approach}|${traceLoad.nonce}`,
+      frameCount: traceFrames.length,
+      markers: keyMoments,
+      holds: keyMoments,
+      index: traceLoad.index,
+    },
     { speed: initialSpeed },
   );
   const active = stage === 1 ? p1 : p2;
@@ -209,7 +247,13 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
     if (link.markRevealed) addToSet(STORAGE_KEYS.revealed, slug);
     document.title = `${problem.title} · Stepwise`;
     // FR-16: the explainer autoplays once per problem per browser, 400 ms after opening; never with reduced motion.
-    if (link.stage !== 1 || link.frame !== null || matches(REDUCED_MOTION_QUERY) || hasInSet(STORAGE_KEYS.explainerPlayed, slug)) return;
+    if (
+      link.stage !== 1 ||
+      link.frame !== null ||
+      matches(REDUCED_MOTION_QUERY) ||
+      hasInSet(STORAGE_KEYS.explainerPlayed, slug)
+    )
+      return;
     const id = window.setTimeout(() => {
       if (stageRef.current !== 1) return;
       addToSet(STORAGE_KEYS.explainerPlayed, slug);
@@ -229,8 +273,14 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   // every bad value is replaced by the one the page fell back to. A bare /p/:slug stays bare.
   useEffect(() => {
     if (searchParams.toString() === '') return;
-    const canonical = linkParams({ stage: link.stage, approach: link.approach, lang: link.lang, selection: link.selection });
-    if (canonical.toString() !== searchParams.toString()) setSearchParams(canonical, { replace: true, preventScrollReset: true });
+    const canonical = linkParams({
+      stage: link.stage,
+      approach: link.approach,
+      lang: link.lang,
+      selection: link.selection,
+    });
+    if (canonical.toString() !== searchParams.toString())
+      setSearchParams(canonical, { replace: true, preventScrollReset: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -324,10 +374,17 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
     if (card) {
       card.style.overflow = 'hidden';
       pin(
-        animate(card, [{ height: `${card.offsetHeight}px`, opacity: 1 }, { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px' }], {
-          duration: REVEAL.collapse,
-          fill: 'forwards',
-        }),
+        animate(
+          card,
+          [
+            { height: `${card.offsetHeight}px`, opacity: 1 },
+            { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px' },
+          ],
+          {
+            duration: REVEAL.collapse,
+            fill: 'forwards',
+          },
+        ),
         t0,
         0,
       );
@@ -339,11 +396,28 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
     const grid = gridRef.current;
     const fromSide = matches(WIDE_QUERY) ? 'translateX(24px)' : 'translateY(12px)';
     grid?.querySelectorAll('[data-reveal="slide"]').forEach((el) =>
-      pin(animate(el, [{ opacity: 0, transform: fromSide }, { opacity: 1, transform: 'none' }], { duration: REVEAL.glide, fill: 'backwards' }), t0, REVEAL.collapse),
+      pin(
+        animate(
+          el,
+          [
+            { opacity: 0, transform: fromSide },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: REVEAL.glide, fill: 'backwards' },
+        ),
+        t0,
+        REVEAL.collapse,
+      ),
     );
-    grid?.querySelectorAll('[data-reveal="fade"]').forEach((el) =>
-      pin(animate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: REVEAL.glide, fill: 'backwards' }), t0, REVEAL.fadeInAt),
-    );
+    grid
+      ?.querySelectorAll('[data-reveal="fade"]')
+      .forEach((el) =>
+        pin(
+          animate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: REVEAL.glide, fill: 'backwards' }),
+          t0,
+          REVEAL.fadeInAt,
+        ),
+      );
     solutionHeadingRef.current?.focus({ preventScroll: true });
     setAnnounce('Solution revealed');
   };
@@ -358,7 +432,8 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
         setRevealed(false);
         toStage1AtEnd();
       });
-    const focusReveal = () => lockRef.current?.querySelector<HTMLButtonElement>('.sw-pri')?.focus({ preventScroll: true });
+    const focusReveal = () =>
+      lockRef.current?.querySelector<HTMLButtonElement>('.sw-pri')?.focus({ preventScroll: true });
     if (reduced) {
       switchTo1();
       focusReveal();
@@ -366,13 +441,16 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
       return;
     }
     setBusy(true);
-    gridRef.current?.querySelectorAll('[data-reveal]').forEach((el) => animate(el, [{ opacity: 1 }, { opacity: 0 }], { duration: REVEAL.fade, fill: 'forwards' }));
+    gridRef.current
+      ?.querySelectorAll('[data-reveal]')
+      .forEach((el) => animate(el, [{ opacity: 1 }, { opacity: 0 }], { duration: REVEAL.fade, fill: 'forwards' }));
     await wait(REVEAL.fade);
     const before = vizRef.current?.getBoundingClientRect() ?? null;
     switchTo1();
     setBusy(false);
     glide(vizRef.current as HTMLElement | null, before, REVEAL.glide);
-    for (const el of [problemCardRef.current, lockRef.current]) animate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: REVEAL.glide });
+    for (const el of [problemCardRef.current, lockRef.current])
+      animate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: REVEAL.glide });
     focusReveal();
     setAnnounce('Solution hidden');
   };
@@ -387,7 +465,8 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
     });
     const ok = await copyText(url);
     setCopyState({ state: ok ? 'copied' : 'fallback', url });
-    if (ok) window.setTimeout(() => setCopyState((c) => (c.state === 'copied' ? { state: 'idle', url: null } : c)), 1400);
+    if (ok)
+      window.setTimeout(() => setCopyState((c) => (c.state === 'copied' ? { state: 'idle', url: null } : c)), 1400);
   };
 
   // ---- view data
@@ -395,9 +474,8 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   const exampleLabel = example ? example.label : 'Custom input';
   const layout1 = module.explainerLayout;
   const approachModule = module.approaches[approach]!;
-  const badgeInput = approachModule.layout
-    .flatMap((r) => ('columns' in r ? r.columns : [r]))
-    .find((s) => s.badge)?.badge?.input;
+  const badgeInput = approachModule.layout.flatMap((r) => ('columns' in r ? r.columns : [r])).find((s) => s.badge)
+    ?.badge?.input;
   const ioTargets = Object.fromEntries(problem.io.inputs.map((f) => [f.name, f.name]));
   const resultLines = (value: Json) => module.resultDetails(input, value, names);
 
@@ -427,7 +505,9 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
       frameKey={`${slug}|1|${selKey}|${explIndex}`}
       scenario={scenario}
       pieces={{
-        badge: ef.badge ? { value: ef.badge.value, emphasized: ef.badge.emphasized, visible: true } : { value: null, visible: false },
+        badge: ef.badge
+          ? { value: ef.badge.value, emphasized: ef.badge.emphasized, visible: true }
+          : { value: null, visible: false },
         goal: ef.goal ?? '',
         result: ef.output !== undefined ? { value: ef.output, label: 'Output', details: resultLines(ef.output) } : null,
         leadOptions: { enter: !!ef.enter, arcRoom: leadArcRoom, rangeLabels: explRangeLabels },
@@ -438,7 +518,10 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
           player={p1.player}
           dispatch={p1.dispatch}
           variant="chapters"
-          markers={explMarkers.map<PlayerMarker>((i) => ({ index: i, label: CHAPTER_LABEL[explFrames[i]!.chapter] ?? explFrames[i]!.chapter }))}
+          markers={explMarkers.map<PlayerMarker>((i) => ({
+            index: i,
+            label: CHAPTER_LABEL[explFrames[i]!.chapter] ?? explFrames[i]!.chapter,
+          }))}
         />
       }
     />
@@ -462,7 +545,8 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
       compactScenario
       pieces={{
         badge: badgeInput ? { value: input[badgeInput] as Json, visible: true } : null,
-        result: tf.result !== undefined ? { value: tf.result, label: 'Returned', details: resultLines(tf.result) } : null,
+        result:
+          tf.result !== undefined ? { value: tf.result, label: 'Returned', details: resultLines(tf.result) } : null,
         counter: tf.counter,
         compare: tf.compare ? { ...tf.compare, title: tf.keyMoment?.label } : null,
         leadOptions: { rangeLabels: traceRangeLabels },
@@ -472,7 +556,10 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
           player={p2.player}
           dispatch={p2.dispatch}
           variant="moments"
-          markers={keyMoments.map<PlayerMarker>((i) => ({ index: i, label: traceFrames[i]!.keyMoment?.label ?? 'Key moment' }))}
+          markers={keyMoments.map<PlayerMarker>((i) => ({
+            index: i,
+            label: traceFrames[i]!.keyMoment?.label ?? 'Key moment',
+          }))}
           onSpeed={chooseSpeed}
           fixed={phone}
         />
@@ -483,7 +570,10 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   // Page-wide viz settings (VS-36): reduced motion makes every viz transition and effect instant; Stage 1 runs at 1×.
   const theme = useSyncExternalStore(subscribeTheme, getAppliedTheme, () => 'light' as const);
   const vizSpeed = stage === 1 ? 1 : p2.player.speed;
-  const vizSettings = useMemo<VizSettings>(() => ({ speed: vizSpeed, reducedMotion: reduced, theme }), [vizSpeed, reduced, theme]);
+  const vizSettings = useMemo<VizSettings>(
+    () => ({ speed: vizSpeed, reducedMotion: reduced, theme }),
+    [vizSpeed, reduced, theme],
+  );
 
   const approachObj = knownApproaches.find((a) => a.key === approach)!;
   const resultText = formatValue(expected);
@@ -491,93 +581,100 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
 
   return (
     <VizSettingsContext.Provider value={vizSettings}>
-    <div className={`animate-fade-in sw-page${phone && stage === 2 ? ' sw-has-player' : ''}${phone && stage === 1 ? ' sw-has-lockbar' : ''}`}>
-      <ProblemHeader
-        lcNumber={problem.lcNumber}
-        title={problem.title}
-        difficulty={problem.difficulty}
-        patternName={problem.pattern.name}
-        leetcodeUrl={problem.leetcodeUrl}
-        bookmarked={bookmarks.items.has(slug)}
-        onBookmark={() => bookmarks.toggle(slug)}
-        onCopyLink={() => void copyLink()}
-        copyState={copyState.state}
-        fallbackUrl={copyState.url}
-        stage={stage}
-        revealed={revealed}
-        onStage={onStage}
-        approachSelector={
-          stage === 2 && knownApproaches.length > 1 ? (
-            <ApproachSelector approaches={knownApproaches} selected={approach} onSelect={chooseApproach} />
-          ) : null
-        }
-      />
-      <div className="sw-wrap sw-main">
-        {notice ? (
-          <div className="sw-notice">
-            <Alert tone="info">{notice}</Alert>
-          </div>
-        ) : null}
-        {stage === 1 ? (
-          <div className="sw-grid" data-stage="1" ref={gridRef}>
-            <div className="sw-col">{problemCard}</div>
-            <div className="sw-col">{explainerCard}</div>
-            <div className="sw-full">
-              <LockedCard
-                ref={lockRef}
-                hint={problem.hint}
-                hintShown={hintShown}
-                onHint={() => setHintShown(true)}
-                onReveal={(e) => void reveal(e.timeStamp)}
-                busy={busy}
-              />
+      <div
+        className={`animate-fade-in sw-page${phone && stage === 2 ? ' sw-has-player' : ''}${phone && stage === 1 ? ' sw-has-lockbar' : ''}`}
+      >
+        <ProblemHeader
+          lcNumber={problem.lcNumber}
+          title={problem.title}
+          difficulty={problem.difficulty}
+          patternName={problem.pattern.name}
+          leetcodeUrl={problem.leetcodeUrl}
+          bookmarked={bookmarks.items.has(slug)}
+          onBookmark={() => bookmarks.toggle(slug)}
+          onCopyLink={() => void copyLink()}
+          copyState={copyState.state}
+          fallbackUrl={copyState.url}
+          stage={stage}
+          revealed={revealed}
+          onStage={onStage}
+          approachSelector={
+            stage === 2 && knownApproaches.length > 1 ? (
+              <ApproachSelector approaches={knownApproaches} selected={approach} onSelect={chooseApproach} />
+            ) : null
+          }
+        />
+        <div className="sw-wrap sw-main">
+          {notice ? (
+            <div className="sw-notice">
+              <Alert tone="info">{notice}</Alert>
             </div>
-          </div>
-        ) : (
-          <div className="sw-grid" data-stage="2" ref={gridRef}>
-            <div className="sw-full">
-              <ProblemBar text={barText} showProblem={showProblem} onToggleProblem={() => setShowProblem((s) => !s)} onHide={() => void hide()} />
-              {showProblem ? <div id="sw-problem-card">{problemCard}</div> : null}
+          ) : null}
+          {stage === 1 ? (
+            <div className="sw-grid" data-stage="1" ref={gridRef}>
+              <div className="sw-col">{problemCard}</div>
+              <div className="sw-col">{explainerCard}</div>
+              <div className="sw-full">
+                <LockedCard
+                  ref={lockRef}
+                  hint={problem.hint}
+                  hintShown={hintShown}
+                  onHint={() => setHintShown(true)}
+                  onReveal={(e) => void reveal(e.timeStamp)}
+                  busy={busy}
+                />
+              </div>
             </div>
-            <div className="sw-col">
-              <InsightCard text={approachObj.insight} />
-              {solutionCard}
+          ) : (
+            <div className="sw-grid" data-stage="2" ref={gridRef}>
+              <div className="sw-full">
+                <ProblemBar
+                  text={barText}
+                  showProblem={showProblem}
+                  onToggleProblem={() => setShowProblem((s) => !s)}
+                  onHide={() => void hide()}
+                />
+                {showProblem ? <div id="sw-problem-card">{problemCard}</div> : null}
+              </div>
+              <div className="sw-col">
+                <InsightCard text={approachObj.insight} />
+                {solutionCard}
+              </div>
+              <div className="sw-col">
+                <CodePanel
+                  ref={solutionHeadingRef}
+                  snippets={approachObj.snippets}
+                  lang={lang}
+                  onLang={chooseLang}
+                  step={tf.step}
+                  prevStep={prevTf?.step ?? null}
+                  compact={phone}
+                  approachKey={approach}
+                />
+                <PanelCard title="Variables" id="sw-vars" collapsible={phone} testId="variables">
+                  <VariablesPanel vars={tf.vars} previous={prevTf?.vars ?? null} />
+                </PanelCard>
+                <InputPanel
+                  labels={problem.examples.map((e) => e.label)}
+                  active={activeIdx}
+                  onExample={(k) => chooseExample(k, false)}
+                  fields={problem.io.inputs}
+                  inputs={module.inputs}
+                  current={input}
+                  onRun={runCustom}
+                  collapsible={phone}
+                />
+              </div>
+              <div className="sw-full">
+                <ComplexityCard approaches={knownApproaches} selected={approach} />
+              </div>
             </div>
-            <div className="sw-col">
-              <CodePanel
-                ref={solutionHeadingRef}
-                snippets={approachObj.snippets}
-                lang={lang}
-                onLang={chooseLang}
-                step={tf.step}
-                prevStep={prevTf?.step ?? null}
-                compact={phone}
-                approachKey={approach}
-              />
-              <PanelCard title="Variables" id="sw-vars" collapsible={phone} testId="variables">
-                <VariablesPanel vars={tf.vars} previous={prevTf?.vars ?? null} />
-              </PanelCard>
-              <InputPanel
-                labels={problem.examples.map((e) => e.label)}
-                active={activeIdx}
-                onExample={(k) => chooseExample(k, false)}
-                fields={problem.io.inputs}
-                inputs={module.inputs}
-                current={input}
-                onRun={runCustom}
-                collapsible={phone}
-              />
-            </div>
-            <div className="sw-full">
-              <ComplexityCard approaches={knownApproaches} selected={approach} />
-            </div>
-          </div>
-        )}
+          )}
+        </div>
+        <div className="sr-only" aria-live="polite" data-testid="announce">
+          {announce}
+        </div>
       </div>
-      <div className="sr-only" aria-live="polite" data-testid="announce">
-        {announce}
-      </div>
-    </div>
     </VizSettingsContext.Provider>
   );
 }

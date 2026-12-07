@@ -46,7 +46,9 @@ const invertBinaryTree: ProblemModule = {
     const tree = mirrored(buildTree(root));
     const top = tree.root === null ? undefined : tree.nodes.get(tree.root);
     if (top && names) {
-      const kids = [top.left, top.right].map((id) => (id === null ? undefined : tree.nodes.get(id))).filter((n) => n !== undefined);
+      const kids = [top.left, top.right]
+        .map((id) => (id === null ? undefined : tree.nodes.get(id)))
+        .filter((n) => n !== undefined);
       const named = [top, ...kids].map((n) => nodeName(names, root, n));
       if (kids.length > 0 && named.every((x) => x)) lines.push(`${named[0]} → ${named.slice(1).join(', ')}`);
     }

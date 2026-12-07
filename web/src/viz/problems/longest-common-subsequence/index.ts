@@ -41,7 +41,11 @@ const longestCommonSubsequence: ProblemModule = {
     if (result === 0) return ['no character in common'];
     const t1 = typeof input.text1 === 'string' ? input.text1 : '';
     const t2 = typeof input.text2 === 'string' ? input.text2 : '';
-    return [`one longest: "${matchedPairs(t1, t2).map(([a]) => t1[a]).join('')}"`];
+    return [
+      `one longest: "${matchedPairs(t1, t2)
+        .map(([a]) => t1[a])
+        .join('')}"`,
+    ];
   },
 };
 

@@ -14,15 +14,19 @@ const schema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(300),
   /**
    * Which peers may set X-Forwarded-For (Fastify `trustProxy`): the client address is the right-most entry not sent
-   * by one of them. Default: private and loopback ranges (nginx and the Docker network), so a public client calling
-   * port 3000 directly cannot pick its own rate-limit key with a forged header. Takes a comma-separated list of
-   * addresses, CIDRs or proxy-addr names, or "true" / "false".
+   * by one of them. docker-compose.yml sets nginx's fixed address, so only nginx is trusted. The default (dev/test,
+   * no compose): loopback and private ranges, so a public client calling the API port directly cannot pick its own
+   * rate-limit key. Takes a comma-separated list of addresses, CIDRs or proxy-addr names, "true" / "false", or a hop
+   * count (digits only, e.g. "1"), parsed as a number so the app boots; Fastify 5 fails closed on a hop count (it
+   * cannot check the peer), so X-Forwarded-For is then ignored and every request is keyed on its peer address.
    */
   TRUST_PROXY: z
     .string()
     .min(1)
     .default('loopback,linklocal,uniquelocal')
-    .transform((v): string | boolean => (v === 'true' ? true : v === 'false' ? false : v)),
+    .transform((v): string | boolean | number =>
+      v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? Number(v) : v,
+    ),
   /** content/ tree seeded at startup (CT-5); relative paths resolve against the working directory. */
   CONTENT_DIR: z.string().min(1).default('./content'),
 });

@@ -6,12 +6,27 @@
  * The explainer's `enter` drops the bars onto their lanes in input order (`stagger`).
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { TIMELINE_SWEEP_ID, type TimelineBar, type TimelineEvent, type TimelineOutputBar, type TimelineViewState } from '../engine/schemas/timeline';
+import {
+  TIMELINE_SWEEP_ID,
+  type TimelineBar,
+  type TimelineEvent,
+  type TimelineOutputBar,
+  type TimelineViewState,
+} from '../engine/schemas/timeline';
 import { CellValue } from './CellValue';
 import { elementProps } from './overlay/elements';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
 import { StateCue } from './StateCue';
-import { TIMELINE_EVENT_ROW, TIMELINE_LANE, barLabelPlace, eventRows, intervalText, outputLabelRows, timelinePct, timelineTicks } from './timelineGeometry';
+import {
+  TIMELINE_EVENT_ROW,
+  TIMELINE_LANE,
+  barLabelPlace,
+  eventRows,
+  intervalText,
+  outputLabelRows,
+  timelinePct,
+  timelineTicks,
+} from './timelineGeometry';
 import './viz.css';
 import './TimelineView.css';
 
@@ -33,7 +48,19 @@ function BarLabel({ bar, place, style }: { bar: TimelineBar; place: string; styl
   );
 }
 
-function Bar({ bar, axis, laneH, panelId, enterIndex }: { bar: TimelineBar; axis: Axis; laneH: number; panelId?: string; enterIndex: number | null }) {
+function Bar({
+  bar,
+  axis,
+  laneH,
+  panelId,
+  enterIndex,
+}: {
+  bar: TimelineBar;
+  axis: Axis;
+  laneH: number;
+  panelId?: string;
+  enterIndex: number | null;
+}) {
   const motion = useVizMotion();
   const dropping = useMountValue(enterIndex !== null && motion.effects);
   const s = timelinePct(axis, bar.start);
@@ -41,7 +68,11 @@ function Bar({ bar, axis, laneH, panelId, enterIndex }: { bar: TimelineBar; axis
   const place = barLabelPlace(s, e);
   const dropStyle = dropping && enterIndex !== null ? (staggerStyle(enterIndex, motion) as CSSProperties) : {};
   return (
-    <div className="viz-tl-row" data-lane={bar.lane} style={{ height: laneH, transform: `translateY(${bar.lane * laneH}px)` }}>
+    <div
+      className="viz-tl-row"
+      data-lane={bar.lane}
+      style={{ height: laneH, transform: `translateY(${bar.lane * laneH}px)` }}
+    >
       <div
         className={`viz-cell viz-tl-bar${dropping ? ' viz-tl-drop' : ''}`}
         data-state={bar.state}
@@ -76,18 +107,39 @@ function OutputBar({ bar, axis, row, panelId }: { bar: TimelineOutputBar; axis: 
       >
         <StateCue state={bar.state} />
       </div>
-      <span className="viz-tl-olab" data-state={bar.state} style={{ left: `${(s + e) / 2}%`, top: 24 + row * OUTPUT_LABEL_ROW }} data-row={row}>
+      <span
+        className="viz-tl-olab"
+        data-state={bar.state}
+        style={{ left: `${(s + e) / 2}%`, top: 24 + row * OUTPUT_LABEL_ROW }}
+        data-row={row}
+      >
         [{bar.start}, <CellValue value={bar.end} struck={bar.state === 'rejected'} />]
       </span>
     </>
   );
 }
 
-function EventMarker({ event, axis, row, rowH, panelId }: { event: TimelineEvent; axis: Axis; row: number; rowH: number; panelId?: string }) {
+function EventMarker({
+  event,
+  axis,
+  row,
+  rowH,
+  panelId,
+}: {
+  event: TimelineEvent;
+  axis: Axis;
+  row: number;
+  rowH: number;
+  panelId?: string;
+}) {
   const motion = useVizMotion();
   const entering = useMountValue(motion.effects);
   return (
-    <div className="viz-tl-evw" data-row={row} style={{ left: `${timelinePct(axis, event.at)}%`, transform: `translateY(${row * rowH}px)` }}>
+    <div
+      className="viz-tl-evw"
+      data-row={row}
+      style={{ left: `${timelinePct(axis, event.at)}%`, transform: `translateY(${row * rowH}px)` }}
+    >
       <div
         className={`viz-cell viz-tl-ev${entering ? ` ${MOTION_CLASS.enter}` : ''}`}
         data-state={event.state}
@@ -143,7 +195,14 @@ export function TimelineView({ state, panelId, enter = false }: TimelineViewProp
             </div>
           ) : (
             bars.map((b, k) => (
-              <Bar key={enter ? `${b.id}-enter` : b.id} bar={b} axis={axis} laneH={laneH} panelId={panelId} enterIndex={enter ? k : null} />
+              <Bar
+                key={enter ? `${b.id}-enter` : b.id}
+                bar={b}
+                axis={axis}
+                laneH={laneH}
+                panelId={panelId}
+                enterIndex={enter ? k : null}
+              />
             ))
           )}
         </div>
@@ -169,7 +228,9 @@ export function TimelineView({ state, panelId, enter = false }: TimelineViewProp
                 empty
               </div>
             ) : (
-              output.map((b, k) => <OutputBar key={b.id} bar={b} axis={axis} row={labelRows[k] ?? 0} panelId={panelId} />)
+              output.map((b, k) => (
+                <OutputBar key={b.id} bar={b} axis={axis} row={labelRows[k] ?? 0} panelId={panelId} />
+              ))
             )}
           </div>
         </div>

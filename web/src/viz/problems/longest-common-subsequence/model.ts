@@ -66,9 +66,14 @@ export function matchedPairs(text1: string, text2: string): Array<[number, numbe
  * Two equal-character pairs that cross (a before b in text1, but after it in text2), preferring a pair whose first
  * line is part of the answer; null when the strings have none.
  */
-export function crossingPairs(text1: string, text2: string, answer: ReadonlyArray<[number, number]>): [[number, number], [number, number]] | null {
+export function crossingPairs(
+  text1: string,
+  text2: string,
+  answer: ReadonlyArray<[number, number]>,
+): [[number, number], [number, number]] | null {
   const all: Array<[number, number]> = [];
-  for (let a = 0; a < text1.length; a++) for (let b = 0; b < text2.length; b++) if (text1[a] === text2[b]) all.push([a, b]);
+  for (let a = 0; a < text1.length; a++)
+    for (let b = 0; b < text2.length; b++) if (text1[a] === text2[b]) all.push([a, b]);
   const inAnswer = (p: [number, number]) => answer.some(([a, b]) => a === p[0] && b === p[1]);
   let fallback: [[number, number], [number, number]] | null = null;
   for (const p of all) {
@@ -96,7 +101,12 @@ export type StringsOptions = {
 
 /** The `strings` panel: text1 above text2, lines between paired characters. */
 export function stringsPanel(text1: string, text2: string, o: StringsOptions = {}): LcsStringsState {
-  const row = (s: string, state: ((k: number) => VisualState) | undefined, pointers: Pointer[] | undefined, label: string | undefined) => ({
+  const row = (
+    s: string,
+    state: ((k: number) => VisualState) | undefined,
+    pointers: Pointer[] | undefined,
+    label: string | undefined,
+  ) => ({
     ...(label ? { label } : {}),
     cells: [...s].map((value, k) => ({ value, state: state ? state(k) : ('default' as VisualState) })),
     pointers: pointers ?? [],
@@ -127,7 +137,13 @@ export function tablePanel(rows: DPRow[], text2: string, extras: TableExtras = {
 }
 
 /** One table row of n + 1 cells. */
-export function tableRow(n: number, value: (j: number) => number | null, state: (j: number) => VisualState, label?: string, key?: string): DPRow {
+export function tableRow(
+  n: number,
+  value: (j: number) => number | null,
+  state: (j: number) => VisualState,
+  label?: string,
+  key?: string,
+): DPRow {
   const cells: DPCell[] = Array.from({ length: n + 1 }, (_, j) => ({ value: value(j), state: state(j) }));
   return { ...(key ? { key } : {}), ...(label ? { label } : {}), cells };
 }

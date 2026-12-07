@@ -34,7 +34,8 @@ export const traceWindowJump: Tracer = (input, options = {}) => {
   const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: POINTER_MOVES, value: moves } });
   const bands = (to: number): StringRange[] => {
     const out: StringRange[] = [];
-    if (bestSpan && !(bestSpan.from === left && bestSpan.to === to)) out.push({ from: bestSpan.from, to: bestSpan.to, state: 'ghost' });
+    if (bestSpan && !(bestSpan.from === left && bestSpan.to === to))
+      out.push({ from: bestSpan.from, to: bestSpan.to, state: 'ghost' });
     if (to >= left) out.push({ from: left, to, state: 'range' });
     return out;
   };
@@ -107,7 +108,11 @@ export const traceWindowJump: Tracer = (input, options = {}) => {
       push({
         step: 'lookup',
         narration: `${quote(ch)} was last at ${last}, before left = ${left}: already outside the window, so left stays.`,
-        panels: { s: sPanel(right, right - 1, { [right]: 'compare' }), jump: jumpRow(), lastSeen: seenPanel({ [ch]: 'done' }) },
+        panels: {
+          s: sPanel(right, right - 1, { [right]: 'compare' }),
+          jump: jumpRow(),
+          lastSeen: seenPanel({ [ch]: 'done' }),
+        },
         vars: vars(right),
         effects: [{ kind: 'fly', from, to: { panel: 'lastSeen', id: ch }, label: ch }],
       });
@@ -116,7 +121,11 @@ export const traceWindowJump: Tracer = (input, options = {}) => {
       push({
         step: 'lookup',
         narration: `${quote(ch)} was last seen at ${last}, inside the window: a repeat.`,
-        panels: { s: sPanel(right, right - 1, { [last]: 'rejected', [right]: 'compare' }), jump: jumpRow(), lastSeen: seenPanel({ [ch]: 'rejected' }) },
+        panels: {
+          s: sPanel(right, right - 1, { [last]: 'rejected', [right]: 'compare' }),
+          jump: jumpRow(),
+          lastSeen: seenPanel({ [ch]: 'rejected' }),
+        },
         vars: vars(right),
         effects: [fly],
       });
@@ -127,7 +136,12 @@ export const traceWindowJump: Tracer = (input, options = {}) => {
         step: 'jump',
         narration: `Jump left from ${old} straight to ${last} + 1 = ${left}, past the old ${quote(ch)}, in one move.`,
         panels: {
-          s: sPanel(right, right - 1, { [right]: 'compare' }, { primary: 'left', arcs: [{ from: old, to: left, label: `jump to ${left}`, state: 'compare' }] }),
+          s: sPanel(
+            right,
+            right - 1,
+            { [right]: 'compare' },
+            { primary: 'left', arcs: [{ from: old, to: left, label: `jump to ${left}`, state: 'compare' }] },
+          ),
           jump: jumpRow(last),
           lastSeen: seenPanel({ [ch]: 'compare' }),
         },
@@ -140,8 +154,15 @@ export const traceWindowJump: Tracer = (input, options = {}) => {
     lastSeen.set(ch, right);
     push({
       step: 'record',
-      narration: prev === undefined ? `Record lastSeen[${quote(ch)}] = ${right}.` : `Update lastSeen[${quote(ch)}] from ${prev} to ${right}.`,
-      panels: { s: sPanel(right, right), jump: jumpRow(), lastSeen: seenPanel({ [ch]: prev === undefined ? 'new' : 'active' }) },
+      narration:
+        prev === undefined
+          ? `Record lastSeen[${quote(ch)}] = ${right}.`
+          : `Update lastSeen[${quote(ch)}] from ${prev} to ${right}.`,
+      panels: {
+        s: sPanel(right, right),
+        jump: jumpRow(),
+        lastSeen: seenPanel({ [ch]: prev === undefined ? 'new' : 'active' }),
+      },
       vars: vars(right),
     });
 

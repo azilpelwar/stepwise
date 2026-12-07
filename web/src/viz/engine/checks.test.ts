@@ -23,7 +23,10 @@ const nums = (n = 3, pointers: Array<{ name: string; index: number }> = []): Pan
   cells: Array.from({ length: n }, (_, i) => ({ value: i, state: 'default' })),
   pointers,
 });
-const map = (keys: string[] = []): PanelState => ({ kind: 'test-map', rows: keys.map((key) => ({ key, value: 1, state: 'default' })) });
+const map = (keys: string[] = []): PanelState => ({
+  kind: 'test-map',
+  rows: keys.map((key) => ({ key, value: 1, state: 'default' })),
+});
 
 function validTrace(): Frame[] {
   const counter = { label: 'lookups', value: 0 };
@@ -33,7 +36,10 @@ function validTrace(): Frame[] {
       step: 'insert',
       narration: 'Remember 0.',
       panels: { nums: nums(3, [{ name: 'i', index: 0 }]), seen: map(['0']) },
-      vars: [['target', 3], ['i', 0]],
+      vars: [
+        ['target', 3],
+        ['i', 0],
+      ],
       counter: { label: 'lookups', value: 1 },
       effects: [{ kind: 'fly', from: { panel: 'nums', id: '0' }, to: { panel: 'seen', id: '0' }, label: '0→0' }],
     },
@@ -41,16 +47,30 @@ function validTrace(): Frame[] {
       step: 'lookup',
       narration: 'Found it.',
       panels: { nums: nums(3, [{ name: 'i', index: 2 }]), seen: map(['0']) },
-      vars: [['target', 3], ['i', 2]],
+      vars: [
+        ['target', 3],
+        ['i', 2],
+      ],
       counter: { label: 'lookups', value: 2 },
       keyMoment: { label: 'Found the pair' },
       effects: [{ kind: 'link', from: { panel: 'seen', id: '0' }, to: { panel: 'nums', id: '0' }, state: 'found' }],
     },
-    { step: 'return', narration: 'Return [0, 2].', panels: { nums: nums(), seen: map(['0']) }, vars: [['target', 3]], counter: { label: 'lookups', value: 2 }, result: [0, 2] },
+    {
+      step: 'return',
+      narration: 'Return [0, 2].',
+      panels: { nums: nums(), seen: map(['0']) },
+      vars: [['target', 3]],
+      counter: { label: 'lookups', value: 2 },
+      result: [0, 2],
+    },
   ];
 }
 
-const opts: CheckTraceOptions = { declaredPanels: { nums: 'test-array', seen: 'test-map' }, expected: [0, 2], counterLabel: 'lookups' };
+const opts: CheckTraceOptions = {
+  declaredPanels: { nums: 'test-array', seen: 'test-map' },
+  expected: [0, 2],
+  counterLabel: 'lookups',
+};
 const codes = (v: Array<{ code: string }>) => [...new Set(v.map((x) => x.code))];
 function mutate(fn: (f: Frame[]) => void): Frame[] {
   const f = structuredClone(validTrace());
@@ -68,27 +88,90 @@ describe('checkTrace', () => {
   });
 
   it('EN-1: does not start with init', () => {
-    expect(codes(checkTrace(mutate((f) => (f[0]!.step = 'loop')), opts))).toEqual(['EN-1']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[0]!.step = 'loop')),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-1']);
   });
 
   it('EN-1: does not end with return', () => {
-    expect(codes(checkTrace(mutate((f) => (f[3]!.step = 'done')), opts))).toEqual(['EN-1']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[3]!.step = 'done')),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-1']);
   });
 
   it('EN-1: final frame without result, and result on an earlier frame', () => {
-    expect(codes(checkTrace(mutate((f) => delete f[3]!.result), opts))).toEqual(['EN-1']);
-    expect(codes(checkTrace(mutate((f) => (f[1]!.result = 1)), opts))).toEqual(['EN-1']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => delete f[3]!.result),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-1']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[1]!.result = 1)),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-1']);
   });
 
   it('EN-1: return before the end, init after the start', () => {
-    expect(codes(checkTrace(mutate((f) => (f[1]!.step = 'return')), opts))).toEqual(['EN-1']);
-    expect(codes(checkTrace(mutate((f) => (f[2]!.step = 'init')), opts))).toEqual(['EN-1']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[1]!.step = 'return')),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-1']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[2]!.step = 'init')),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-1']);
   });
 
   it('EN-2: a declared panel missing, an undeclared panel, a wrong kind', () => {
-    expect(codes(checkTrace(mutate((f) => delete f[3]!.panels.seen), opts))).toEqual(['EN-2']);
-    expect(codes(checkTrace(mutate((f) => (f[1]!.panels.extra = map())), opts))).toEqual(['EN-2']);
-    expect(codes(checkTrace(mutate((f) => (f[2]!.panels.seen = nums())), opts))).toContain('EN-2');
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => delete f[3]!.panels.seen),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-2']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[1]!.panels.extra = map())),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-2']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[2]!.panels.seen = nums())),
+          opts,
+        ),
+      ),
+    ).toContain('EN-2');
   });
 
   it('EN-3: wrong result; comparator can make it order-insensitive', () => {
@@ -98,7 +181,14 @@ describe('checkTrace', () => {
   });
 
   it('EN-4: no key moment', () => {
-    expect(codes(checkTrace(mutate((f) => delete f[2]!.keyMoment), opts))).toEqual(['EN-4']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => delete f[2]!.keyMoment),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-4']);
   });
 
   it('EN-5: more than 2,000 frames', () => {
@@ -115,7 +205,9 @@ describe('checkTrace', () => {
     });
     expect(codes(checkTrace(badPanel, opts))).toEqual(['EN-7']);
     const badElement = mutate((f) => {
-      f[2]!.effects = [{ kind: 'link', from: { panel: 'seen', id: '9' }, to: { panel: 'nums', id: '7' }, state: 'found' }];
+      f[2]!.effects = [
+        { kind: 'link', from: { panel: 'seen', id: '9' }, to: { panel: 'nums', id: '7' }, state: 'found' },
+      ];
     });
     expect(checkTrace(badElement, opts).filter((v) => v.code === 'EN-7')).toHaveLength(2);
   });
@@ -143,7 +235,10 @@ describe('checkTrace', () => {
 
   it('EN-11: pointer out of bounds is caught even when the panel schema does not check bounds', () => {
     const loose = (index: number): PanelState => ({ ...nums(3, [{ name: 'i', index }]), kind: 'test-array-no-bounds' });
-    const looseOpts: CheckTraceOptions = { ...opts, declaredPanels: { nums: 'test-array-no-bounds', seen: 'test-map' } };
+    const looseOpts: CheckTraceOptions = {
+      ...opts,
+      declaredPanels: { nums: 'test-array-no-bounds', seen: 'test-map' },
+    };
     const base = (index: number) =>
       mutate((f) => {
         for (const fr of f) fr.panels.nums = { ...fr.panels.nums!, kind: 'test-array-no-bounds' };
@@ -169,28 +264,92 @@ describe('checkTrace', () => {
   });
 
   it('EN-25: narration over 140 chars or empty', () => {
-    expect(codes(checkTrace(mutate((f) => (f[1]!.narration = 'x'.repeat(141))), opts))).toEqual(['EN-25']);
-    expect(checkTrace(mutate((f) => (f[1]!.narration = 'x'.repeat(140))), opts)).toEqual([]);
-    expect(codes(checkTrace(mutate((f) => (f[1]!.narration = '  ')), opts))).toEqual(['EN-25']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[1]!.narration = 'x'.repeat(141))),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-25']);
+    expect(
+      checkTrace(
+        mutate((f) => (f[1]!.narration = 'x'.repeat(140))),
+        opts,
+      ),
+    ).toEqual([]);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[1]!.narration = '  ')),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-25']);
   });
 
   it('EN-25: key moment label over 30 chars', () => {
-    expect(codes(checkTrace(mutate((f) => (f[2]!.keyMoment = { label: 'y'.repeat(31) })), opts))).toEqual(['EN-25']);
-    expect(checkTrace(mutate((f) => (f[2]!.keyMoment = { label: 'y'.repeat(30) })), opts)).toEqual([]);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[2]!.keyMoment = { label: 'y'.repeat(31) })),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-25']);
+    expect(
+      checkTrace(
+        mutate((f) => (f[2]!.keyMoment = { label: 'y'.repeat(30) })),
+        opts,
+      ),
+    ).toEqual([]);
   });
 
   it('EN-25: counter label drift, negative counter, duplicate or non-JSON vars', () => {
-    expect(codes(checkTrace(mutate((f) => (f[1]!.counter = { label: 'reads', value: 1 })), opts))).toEqual(['EN-25']);
-    expect(codes(checkTrace(mutate((f) => (f[1]!.counter = { label: 'lookups', value: -1 })), opts))).toEqual(['EN-25']);
-    expect(codes(checkTrace(mutate((f) => f[1]!.vars.push(['i', 1])), opts))).toEqual(['EN-25']);
-    expect(codes(checkTrace(mutate((f) => f[1]!.vars.push(['x', Number.NaN])), opts))).toEqual(['EN-25']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[1]!.counter = { label: 'reads', value: 1 })),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-25']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => (f[1]!.counter = { label: 'lookups', value: -1 })),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-25']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => f[1]!.vars.push(['i', 1])),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-25']);
+    expect(
+      codes(
+        checkTrace(
+          mutate((f) => f[1]!.vars.push(['x', Number.NaN])),
+          opts,
+        ),
+      ),
+    ).toEqual(['EN-25']);
   });
 
   it('FR-23: requireCompare needs bars and a comparison label on the final frame', () => {
     expect(codes(checkTrace(validTrace(), { ...opts, requireCompare: true }))).toEqual(['FR-23']);
     const withBars = mutate((f) => {
       f[3]!.keyMoment = { label: 'Same answer, more work' };
-      f[3]!.compare = { mine: 6, optimal: 2, mineLabel: 'Brute force · 6 checks', optimalLabel: 'Hash map · 2 lookups' };
+      f[3]!.compare = {
+        mine: 6,
+        optimal: 2,
+        mineLabel: 'Brute force · 6 checks',
+        optimalLabel: 'Hash map · 2 lookups',
+      };
     });
     expect(checkTrace(withBars, { ...opts, requireCompare: true })).toEqual([]);
     const memory = mutate((f) => {
@@ -239,7 +398,11 @@ function validExplainer(): ExplainerFrame[] {
 const exOpts = {
   expected: [0, 2],
   hasWatchOut: true,
-  scenarioNarration: { goal: 'Find two that add to 3.', answer: 'Buy the Pens and the Mug.', watchOut: 'Not the same item twice.' },
+  scenarioNarration: {
+    goal: 'Find two that add to 3.',
+    answer: 'Buy the Pens and the Mug.',
+    watchOut: 'Not the same item twice.',
+  },
 };
 
 describe('checkExplainer (EN-8, EN-24)', () => {
@@ -249,7 +412,11 @@ describe('checkExplainer (EN-8, EN-24)', () => {
 
   it('needs 6–20 frames', () => {
     expect(codes(checkExplainer(validExplainer().slice(1), { ...exOpts }))).toContain('EN-8');
-    const long = [...validExplainer().slice(0, 2), ...Array.from({ length: 17 }, () => validExplainer()[0]!), ...validExplainer().slice(2)];
+    const long = [
+      ...validExplainer().slice(0, 2),
+      ...Array.from({ length: 17 }, () => validExplainer()[0]!),
+      ...validExplainer().slice(2),
+    ];
     expect(long.length).toBe(23);
     expect(checkExplainer(long, exOpts).some((v) => /frames/.test(v.message))).toBe(true);
     expect(codes(checkExplainer([], exOpts))).toEqual(['EN-8']);
@@ -264,8 +431,14 @@ describe('checkExplainer (EN-8, EN-24)', () => {
   });
 
   it('watch-out is required with a watchOut and forbidden without (EC-21)', () => {
-    const noWatch = validExplainer().map((x) => (x.chapter === 'watch-out' ? { ...x, chapter: 'answer' as const, output: [0, 2] } : x));
-    expect(checkExplainer(noWatch, { ...exOpts, scenarioNarration: null }).some((v) => /watch-out" is missing/.test(v.message))).toBe(true);
+    const noWatch = validExplainer().map((x) =>
+      x.chapter === 'watch-out' ? { ...x, chapter: 'answer' as const, output: [0, 2] } : x,
+    );
+    expect(
+      checkExplainer(noWatch, { ...exOpts, scenarioNarration: null }).some((v) =>
+        /watch-out" is missing/.test(v.message),
+      ),
+    ).toBe(true);
     expect(codes(checkExplainer(validExplainer(), { ...exOpts, hasWatchOut: false }))).toEqual(['EC-21']);
   });
 
@@ -311,12 +484,21 @@ describe('checkStepKeys (EN-13, EN-14)', () => {
   });
 
   it('EN-13: an emitted key missing in one language', () => {
-    const v = checkStepKeys(['init', 'loop', 'lookup', 'return', 'insert'], { ...code, python: [...code.python, 'insert'] });
-    expect(v.map((x) => x.message)).toEqual(['javascript: emitted step "insert" has no marker', 'typescript: emitted step "insert" has no marker']);
+    const v = checkStepKeys(['init', 'loop', 'lookup', 'return', 'insert'], {
+      ...code,
+      python: [...code.python, 'insert'],
+    });
+    expect(v.map((x) => x.message)).toEqual([
+      'javascript: emitted step "insert" has no marker',
+      'typescript: emitted step "insert" has no marker',
+    ]);
   });
 
   it('EN-13: a random-input-only key still has to exist in code', () => {
-    const v = checkStepKeys({ all: ['init', 'loop', 'lookup', 'return', 'rare'], examples: ['init', 'loop', 'lookup', 'return'] }, code);
+    const v = checkStepKeys(
+      { all: ['init', 'loop', 'lookup', 'return', 'rare'], examples: ['init', 'loop', 'lookup', 'return'] },
+      code,
+    );
     expect(codes(v)).toEqual(['EN-13']);
   });
 
@@ -328,18 +510,24 @@ describe('checkStepKeys (EN-13, EN-14)', () => {
 
   it('EN-14: init and return exist in every language', () => {
     const v = checkStepKeys(['loop', 'lookup'], { ...code, typescript: ['loop', 'lookup'] });
-    expect(v.filter((x) => x.message.startsWith('typescript') && /"(init|return)" has no marker/.test(x.message))).toHaveLength(2);
+    expect(
+      v.filter((x) => x.message.startsWith('typescript') && /"(init|return)" has no marker/.test(x.message)),
+    ).toHaveLength(2);
   });
 
   it('a missing language is a violation', () => {
-    expect(codes(checkStepKeys(['init', 'return'], { python: ['init', 'return'], javascript: ['init', 'return'] }))).toEqual(['EN-13']);
+    expect(
+      codes(checkStepKeys(['init', 'return'], { python: ['init', 'return'], javascript: ['init', 'return'] })),
+    ).toEqual(['EN-13']);
   });
 });
 
 describe('checkVarNames (EN-15)', () => {
   const py = 'def f(nums, target):  #@ init\n    i = 0\n    seen = {}\n    return i  #@ return\n';
-  const js = 'var f = function(nums, target) {  //@ init\n  let i = 0;\n  const seen = new Map();\n  return i;  //@ return\n};\n';
-  const ts = 'function f(nums: number[], target: number): number {  //@ init\n  let i = 0;\n  const seen = new Map<number, number>();\n  return i;  //@ return\n}\n';
+  const js =
+    'var f = function(nums, target) {  //@ init\n  let i = 0;\n  const seen = new Map();\n  return i;  //@ return\n};\n';
+  const ts =
+    'function f(nums: number[], target: number): number {  //@ init\n  let i = 0;\n  const seen = new Map<number, number>();\n  return i;  //@ return\n}\n';
 
   it('passes when every name is in all three files', () => {
     expect(checkVarNames(validTrace(), { python: py, javascript: js, typescript: ts })).toEqual([]);
@@ -356,7 +544,11 @@ describe('checkVarNames (EN-15)', () => {
     const v = checkVarNames(f, { python: py, javascript: js, typescript: ts });
     expect(v).toHaveLength(3);
     expect(v[0]!.message).toMatch(/pointer "j"/);
-    const jsOnly = checkVarNames(validTrace(), { python: py, javascript: js.replace(/target/g, 'goal'), typescript: ts });
+    const jsOnly = checkVarNames(validTrace(), {
+      python: py,
+      javascript: js.replace(/target/g, 'goal'),
+      typescript: ts,
+    });
     expect(jsOnly.map((x) => x.message)).toEqual(['javascript: variable "target" — "target" not in code']);
   });
 
@@ -389,8 +581,18 @@ describe('checkVarNames (EN-15)', () => {
 });
 
 describe('checkSignatures (EN-26, VS-41)', () => {
-  const hash = { key: 'hash-map', panelKinds: { nums: 'array', seen: 'hashmap' }, effectKinds: ['fly', 'link'], counterLabel: 'lookups in seen' };
-  const brute = { key: 'brute-force', panelKinds: ['array', 'pairgrid'], effectKinds: ['connect', 'fill'], counterLabel: 'pair sums checked' };
+  const hash = {
+    key: 'hash-map',
+    panelKinds: { nums: 'array', seen: 'hashmap' },
+    effectKinds: ['fly', 'link'],
+    counterLabel: 'lookups in seen',
+  };
+  const brute = {
+    key: 'brute-force',
+    panelKinds: ['array', 'pairgrid'],
+    effectKinds: ['connect', 'fill'],
+    counterLabel: 'pair sums checked',
+  };
 
   it('passes approaches that differ in all three', () => {
     expect(checkSignatures([hash, brute])).toEqual([]);
@@ -401,14 +603,24 @@ describe('checkSignatures (EN-26, VS-41)', () => {
   });
 
   it('flags a re-skin: same panels and same motions, new counter only', () => {
-    const reskin = { key: 'reskin', panelKinds: ['hashmap', 'array'], effectKinds: ['link', 'fly'], counterLabel: 'probes' };
+    const reskin = {
+      key: 'reskin',
+      panelKinds: ['hashmap', 'array'],
+      effectKinds: ['link', 'fly'],
+      counterLabel: 'probes',
+    };
     const v = checkSignatures([hash, reskin]);
     expect(codes(v)).toEqual(['VS-41']);
     expect(v[0]!.message).toMatch(/panel set and motions/);
   });
 
   it('checks every pair among three approaches', () => {
-    const memo = { key: 'memo', panelKinds: ['array', 'pairgrid'], effectKinds: ['connect', 'fill'], counterLabel: 'calls' };
+    const memo = {
+      key: 'memo',
+      panelKinds: ['array', 'pairgrid'],
+      effectKinds: ['connect', 'fill'],
+      counterLabel: 'calls',
+    };
     expect(checkSignatures([hash, brute, memo])).toHaveLength(1);
   });
 

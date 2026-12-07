@@ -26,7 +26,10 @@ describe('string schema (VS-26, EN-11)', () => {
     const s = str('([)]', {
       pointers: [{ name: 'i', index: 4 }],
       ranges: [{ from: 0, to: 1, state: 'range' }],
-      arcs: [{ from: 0, to: 2, label: 'pairs cross', state: 'rejected' }, { from: 3, to: 3, label: '', state: 'rejected' }],
+      arcs: [
+        { from: 0, to: 2, label: 'pairs cross', state: 'rejected' },
+        { from: 3, to: 3, label: '', state: 'rejected' },
+      ],
     });
     s.cells[1]!.exit = true;
     expect(validatePanel(s)).toEqual({ ok: true, kind: 'string' });
@@ -38,12 +41,28 @@ describe('string schema (VS-26, EN-11)', () => {
     expect(bad({ pointers: [{ name: 'i', index: 3 }] })).toMatchObject({ ok: false });
     expect(bad({ arcs: [{ from: 0, to: 2, label: '', state: 'found' }] })).toMatchObject({ ok: false });
     expect(bad({ ranges: [{ from: 1, to: 0, state: 'range' }] })).toMatchObject({ ok: false });
-    expect(validatePanel({ ...str('()'), cells: [{ value: '(', id: 'a', state: 'default' }, { value: ')', id: 'a', state: 'default' }] })).toMatchObject({ ok: false });
+    expect(
+      validatePanel({
+        ...str('()'),
+        cells: [
+          { value: '(', id: 'a', state: 'default' },
+          { value: ')', id: 'a', state: 'default' },
+        ],
+      }),
+    ).toMatchObject({ ok: false });
     expect(validatePanel({ ...str(''), cells: [{ value: '', state: 'default' }] })).toMatchObject({ ok: false });
   });
 
   it('element ids default to the index without an id', () => {
-    expect([...panelElementIds({ ...str(''), cells: [{ value: 'a', state: 'default' }, { value: 'b', state: 'default' }] })]).toEqual(['0', '1']);
+    expect([
+      ...panelElementIds({
+        ...str(''),
+        cells: [
+          { value: 'a', state: 'default' },
+          { value: 'b', state: 'default' },
+        ],
+      }),
+    ]).toEqual(['0', '1']);
   });
 });
 
@@ -110,7 +129,13 @@ describe('collapse out (VS-26 exit, move)', () => {
 
 describe('pointers, ranges and arcs', () => {
   it('pointer tags show the variable name and stack on one index (VS-3); −1 and length show bound slots (EN-11)', () => {
-    const s = str('()', { pointers: [{ name: 'i', index: 0, primary: true }, { name: 'j', index: 0 }, { name: 'k', index: 2 }] });
+    const s = str('()', {
+      pointers: [
+        { name: 'i', index: 0, primary: true },
+        { name: 'j', index: 0 },
+        { name: 'k', index: 2 },
+      ],
+    });
     const { container } = renderInMotion(<StringView state={s} />);
     const ptrs = [...container.querySelectorAll<HTMLElement>('.viz-ptr')];
     expect(ptrs.map((p) => p.textContent)).toEqual(['i', 'j', 'k']);
@@ -126,10 +151,33 @@ describe('pointers, ranges and arcs', () => {
   });
 
   it('nested arcs are drawn higher than the arcs inside them; crossing arcs share a height', () => {
-    expect(arcDepths([{ from: 1, to: 2 }, { from: 3, to: 4 }, { from: 0, to: 5 }])).toEqual([1, 1, 2]);
-    expect(arcDepths([{ from: 0, to: 2 }, { from: 1, to: 3 }])).toEqual([1, 1]);
-    expect(arcDepths([{ from: 0, to: 7 }, { from: 1, to: 6 }, { from: 2, to: 5 }, { from: 4, to: 4 }])).toEqual([4, 3, 2, 1]);
-    const s = str('([])', { arcs: [{ from: 1, to: 2, label: '', state: 'found' }, { from: 0, to: 3, label: 'pairs cross', state: 'rejected' }] });
+    expect(
+      arcDepths([
+        { from: 1, to: 2 },
+        { from: 3, to: 4 },
+        { from: 0, to: 5 },
+      ]),
+    ).toEqual([1, 1, 2]);
+    expect(
+      arcDepths([
+        { from: 0, to: 2 },
+        { from: 1, to: 3 },
+      ]),
+    ).toEqual([1, 1]);
+    expect(
+      arcDepths([
+        { from: 0, to: 7 },
+        { from: 1, to: 6 },
+        { from: 2, to: 5 },
+        { from: 4, to: 4 },
+      ]),
+    ).toEqual([4, 3, 2, 1]);
+    const s = str('([])', {
+      arcs: [
+        { from: 1, to: 2, label: '', state: 'found' },
+        { from: 0, to: 3, label: 'pairs cross', state: 'rejected' },
+      ],
+    });
     const { container } = renderInMotion(<StringView state={s} />);
     const paths = [...container.querySelectorAll('path')];
     expect(paths.map((p) => p.getAttribute('data-state'))).toEqual(['found', 'rejected']);
@@ -142,7 +190,13 @@ describe('pointers, ranges and arcs', () => {
     const plain = renderInMotion(<StringView state={str('([]{})')} arcRoom noPointerRow />);
     const top = slots(plain.container)[0]?.style.top;
     plain.unmount();
-    const withArcs = renderInMotion(<StringView state={str('([]{})', { arcs: [{ from: 0, to: 5, label: '', state: 'found' }] })} arcRoom noPointerRow />);
+    const withArcs = renderInMotion(
+      <StringView
+        state={str('([]{})', { arcs: [{ from: 0, to: 5, label: '', state: 'found' }] })}
+        arcRoom
+        noPointerRow
+      />,
+    );
     expect(slots(withArcs.container)[0]?.style.top).toBe(top);
   });
 
@@ -150,7 +204,12 @@ describe('pointers, ranges and arcs', () => {
     const none = [str('([]{})'), str('([]{})', { ranges: [{ from: 0, to: 1, state: 'range' }] })];
     expect(sequenceArcRoom(none)).toBe(0);
     expect(sequenceArcRoom([undefined, { kind: 'array' } as never])).toBe(0);
-    const nested = str('([]{})', { arcs: [{ from: 0, to: 5, label: '', state: 'found' }, { from: 1, to: 2, label: '', state: 'found' }] });
+    const nested = str('([]{})', {
+      arcs: [
+        { from: 0, to: 5, label: '', state: 'found' },
+        { from: 1, to: 2, label: '', state: 'found' },
+      ],
+    });
     expect(sequenceArcRoom([...none, nested])).toBe(2);
 
     // Room 0: the cells sit right under the (absent) pointer row, well above where `arcRoom` (len / 2) puts them.
@@ -188,7 +247,10 @@ describe('motion and fit', () => {
   });
 
   it('has no serious axe violations', async () => {
-    const s = str('([)]', { pointers: [{ name: 'i', index: 1, primary: true }], arcs: [{ from: 0, to: 2, label: 'pairs cross', state: 'rejected' }] });
+    const s = str('([)]', {
+      pointers: [{ name: 'i', index: 1, primary: true }],
+      arcs: [{ from: 0, to: 2, label: 'pairs cross', state: 'rejected' }],
+    });
     const { container } = renderInMotion(
       <div role="img" aria-label="s = ([)]">
         <StringView state={s} />

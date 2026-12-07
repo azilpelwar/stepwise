@@ -140,7 +140,12 @@ describe('ComparisonBars (FR-23, D-025)', () => {
   });
 
   it('a smaller "mine" (memory comparison) gets the shorter bar', () => {
-    render(<ComparisonBars mine={{ approach: 'A', value: 2, unit: 'rows' }} optimal={{ approach: 'B', value: 8, unit: 'rows' }} />);
+    render(
+      <ComparisonBars
+        mine={{ approach: 'A', value: 2, unit: 'rows' }}
+        optimal={{ approach: 'B', value: 8, unit: 'rows' }}
+      />,
+    );
     const bars = screen.getAllByRole('listitem').map((li) => li.querySelector('i'));
     expect(bars[0]).toHaveStyle({ width: '25%' });
     expect(bars[1]).toHaveStyle({ width: '100%' });
@@ -181,7 +186,14 @@ describe('VariablesPanel (FR-39)', () => {
 
   it('truncates values over 60 characters and puts the full value in a tooltip', () => {
     const long = 'x'.repeat(61);
-    const { container } = render(<VariablesPanel vars={[['s', long], ['t', 'y'.repeat(60)]]} />);
+    const { container } = render(
+      <VariablesPanel
+        vars={[
+          ['s', long],
+          ['t', 'y'.repeat(60)],
+        ]}
+      />,
+    );
     const dds = container.querySelectorAll('dd');
     expect(dds[0]).toHaveTextContent(`${'x'.repeat(59)}…`);
     expect(dds[0]).toHaveAttribute('title', long);
@@ -191,7 +203,15 @@ describe('VariablesPanel (FR-39)', () => {
   });
 
   it('formats JSON values like the prototype', () => {
-    const { container } = render(<VariablesPanel vars={[['pair', [1, 3]], ['m', { a: 1 }], ['x', null]]} />);
+    const { container } = render(
+      <VariablesPanel
+        vars={[
+          ['pair', [1, 3]],
+          ['m', { a: 1 }],
+          ['x', null],
+        ]}
+      />,
+    );
     expect([...container.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['[1, 3]', '{a: 1}', 'null']);
   });
 
@@ -245,7 +265,11 @@ describe('accessibility', () => {
         <NarrationBand text="Look at nums[1] = 8." keyMoment="Found the pair" />
         <Counter label="lookups in seen" value={2} />
         <ResultCard value={[1, 3]} details={['index 1 → 8']} />
-        <ComparisonBars title="Same answer, more work" mine={{ approach: 'Brute force', value: 6, unit: 'checks' }} optimal={{ approach: 'Hash map', value: 3, unit: 'lookups' }} />
+        <ComparisonBars
+          title="Same answer, more work"
+          mine={{ approach: 'Brute force', value: 6, unit: 'checks' }}
+          optimal={{ approach: 'Hash map', value: 3, unit: 'lookups' }}
+        />
         <VariablesPanel vars={[['i', 1]]} previous={[['i', 0]]} />
         <TargetBadge label="target" value={13} />
         <NeedRow equation="need = 13 − 8 =" chip={5} />

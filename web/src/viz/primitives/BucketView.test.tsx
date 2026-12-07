@@ -8,7 +8,11 @@ import { renderInMotion } from './testUtils';
 import { testAxe } from './testAxe';
 
 /** Shelves 1…n; `on` maps shelf → values. */
-const shelves = (n: number, on: Record<number, number[]> = {}, over: Partial<BucketViewState> = {}): BucketViewState => ({
+const shelves = (
+  n: number,
+  on: Record<number, number[]> = {},
+  over: Partial<BucketViewState> = {},
+): BucketViewState => ({
   kind: 'bucket',
   bins: Array.from({ length: n }, (_, b) => ({
     id: String(b + 1),
@@ -90,7 +94,12 @@ describe('BucketView', () => {
       kind: 'bucket',
       orient: 'columns',
       bins: [
-        { id: '4', label: '×3', state: 'found', items: [0, 2, 5].map((i) => ({ id: String(i), value: 4, state: 'found' as VisualState, name: 'Pizza' })) },
+        {
+          id: '4',
+          label: '×3',
+          state: 'found',
+          items: [0, 2, 5].map((i) => ({ id: String(i), value: 4, state: 'found' as VisualState, name: 'Pizza' })),
+        },
         { id: '2', label: '×1', state: 'done', items: [{ id: '3', value: 2, state: 'done' }] },
       ],
       pointers: [],

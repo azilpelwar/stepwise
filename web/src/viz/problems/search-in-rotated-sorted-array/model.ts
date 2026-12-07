@@ -12,7 +12,11 @@ export function asSearch(input: ProblemInput): SearchInput {
 export type ArrayExtras = Partial<Pick<ArrayViewState, 'pointers' | 'arcs' | 'ranges' | 'folds'>>;
 
 /** The `nums` ArrayView state. Scenario names are not used: §9 gives none for P05 (D-028). */
-export function numsPanel(nums: readonly number[], state: (k: number) => VisualState, extras: ArrayExtras = {}): ArrayViewState {
+export function numsPanel(
+  nums: readonly number[],
+  state: (k: number) => VisualState,
+  extras: ArrayExtras = {},
+): ArrayViewState {
   return {
     kind: 'array',
     cells: nums.map((value, k) => ({ value, state: state(k) })),

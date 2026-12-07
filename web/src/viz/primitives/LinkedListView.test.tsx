@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { listStateSchema, NULL_END_ID, NULL_START_ID, nullSide, type LinkedListViewState } from '../engine/schemas/list';
+import {
+  listStateSchema,
+  NULL_END_ID,
+  NULL_START_ID,
+  nullSide,
+  type LinkedListViewState,
+} from '../engine/schemas/list';
 import { validatePanel, panelElementIds } from '../engine/schemas/registry';
 import { LinkedListView } from './LinkedListView';
 import { arrowPath, describeList, listGeometry } from './listGeometry';
@@ -33,7 +39,9 @@ describe('list panel schema (VS-14, EN-11)', () => {
 
   it('rejects pointers out of [-1, n], unknown next ids, duplicate ids and a start null without nullStart', () => {
     expect(listStateSchema.safeParse(list({ pointers: [{ name: 'curr', index: 4 }] })).success).toBe(false);
-    expect(listStateSchema.safeParse(list({ pointers: [{ name: 'prev', index: -1 }], nullStart: false })).success).toBe(false);
+    expect(listStateSchema.safeParse(list({ pointers: [{ name: 'prev', index: -1 }], nullStart: false })).success).toBe(
+      false,
+    );
     const badNext = list();
     badNext.nodes[1]!.next = 'n9';
     expect(listStateSchema.safeParse(badNext).success).toBe(false);
@@ -50,9 +58,19 @@ describe('list panel schema (VS-14, EN-11)', () => {
     const s = list();
     expect(nullSide(s, 2)).toBe('end');
     expect(nullSide(s, 0)).toBe('start');
-    const mid = list({ nodes: [...list().nodes.slice(0, 1).map((n) => ({ ...n, next: 'n1' })), { ...list().nodes[1]!, next: null }, list().nodes[2]!] });
+    const mid = list({
+      nodes: [
+        ...list()
+          .nodes.slice(0, 1)
+          .map((n) => ({ ...n, next: 'n1' })),
+        { ...list().nodes[1]!, next: null },
+        list().nodes[2]!,
+      ],
+    });
     expect(nullSide(mid, 1)).toBe('below');
-    expect(nullSide({ nodes: [{ id: 'a', value: 1, state: 'default', next: null, nullAt: 'start' }], nullStart: true }, 0)).toBe('start');
+    expect(
+      nullSide({ nodes: [{ id: 'a', value: 1, state: 'default', next: null, nullAt: 'start' }], nullStart: true }, 0),
+    ).toBe('start');
   });
 });
 
@@ -69,7 +87,11 @@ describe('LinkedListView (VS-14)', () => {
     expect(nodes[1]).toHaveAttribute('data-viz-el', 'n1');
     expect(nodes[1]).toHaveAttribute('data-viz-panel', 'list');
     expect(nodes[2]?.querySelector('[data-cue="check"]')).not.toBeNull();
-    expect([...container.querySelectorAll('.viz-ll-name')].map((n) => n.textContent)).toEqual(['Typed', 'Bolded', 'Moved']);
+    expect([...container.querySelectorAll('.viz-ll-name')].map((n) => n.textContent)).toEqual([
+      'Typed',
+      'Bolded',
+      'Moved',
+    ]);
   });
 
   it('draws one arrow per node: forward above, reversed below, null to the start slot and the end terminal', () => {
@@ -104,7 +126,13 @@ describe('LinkedListView (VS-14)', () => {
   });
 
   it('stacks pointer tags on one node and sits -1 / n tags on the null slots (EN-11)', () => {
-    const s = list({ pointers: [{ name: 'prev', index: -1 }, { name: 'curr', index: 3, primary: true }, { name: 'next', index: 3 }] });
+    const s = list({
+      pointers: [
+        { name: 'prev', index: -1 },
+        { name: 'curr', index: 3, primary: true },
+        { name: 'next', index: 3 },
+      ],
+    });
     const { container } = renderInMotion(<LinkedListView state={s} />);
     const tags = [...container.querySelectorAll<HTMLElement>('.viz-ptr')];
     expect(tags.map((t) => [t.textContent, t.dataset.index, t.dataset.level])).toEqual([
@@ -129,7 +157,9 @@ describe('LinkedListView (VS-14)', () => {
     expect(band.querySelector('.viz-range-l')).toHaveAttribute('data-place', 'lane');
     const labelTop = parseFloat(band.style.top) - RANGE_LANE;
     const labelBottom = labelTop + 16;
-    const lowestTagBottom = Math.max(...[...container.querySelectorAll<HTMLElement>('.viz-ptr')].map((t) => parseFloat(t.style.top) + 25));
+    const lowestTagBottom = Math.max(
+      ...[...container.querySelectorAll<HTMLElement>('.viz-ptr')].map((t) => parseFloat(t.style.top) + 25),
+    );
     expect(labelTop).toBeGreaterThanOrEqual(lowestTagBottom);
     const g = listGeometry(list(), false, [0, 0, 1], true);
     expect(labelBottom).toBeLessThanOrEqual(g.nodeTop);
@@ -148,7 +178,12 @@ describe('LinkedListView (VS-14)', () => {
   });
 
   it('draws ghost preview arrows dashed, in addition to the real arrows', () => {
-    const s = list({ preview: [{ from: 'n1', to: 'n0' }, { from: 'n0', to: null }] });
+    const s = list({
+      preview: [
+        { from: 'n1', to: 'n0' },
+        { from: 'n0', to: null },
+      ],
+    });
     const { container } = renderInMotion(<LinkedListView state={s} />);
     expect(container.querySelectorAll('.viz-ll-arrows path[data-ghost="true"]')).toHaveLength(2);
     expect(container.querySelectorAll('.viz-ll-arrows path:not([data-ghost])')).toHaveLength(3);
@@ -163,7 +198,13 @@ describe('LinkedListView (VS-14)', () => {
   });
 
   it('an empty list renders its outline with "empty" and the null terminal (VS-53)', () => {
-    const s: LinkedListViewState = { kind: 'list', nullStart: true, nodes: [], pointers: [{ name: 'head', index: 0, primary: true }], ranges: [] };
+    const s: LinkedListViewState = {
+      kind: 'list',
+      nullStart: true,
+      nodes: [],
+      pointers: [{ name: 'head', index: 0, primary: true }],
+      ranges: [],
+    };
     const { container } = renderInMotion(<LinkedListView state={s} />);
     expect(container.querySelector('[data-empty]')).toHaveTextContent('empty');
     expect(container.querySelector('[data-viz-el="null-end"]')).toHaveAttribute('data-used', 'true');
@@ -178,13 +219,23 @@ describe('LinkedListView (VS-14)', () => {
   });
 
   it('fits 8 nodes and both null slots in 520px at desktop size (VS-55 at 1024px)', () => {
-    const nodes = Array.from({ length: 8 }, (_, k) => ({ id: `n${k}`, value: 99, state: 'default' as const, next: k < 7 ? `n${k + 1}` : null }));
+    const nodes = Array.from({ length: 8 }, (_, k) => ({
+      id: `n${k}`,
+      value: 99,
+      state: 'default' as const,
+      next: k < 7 ? `n${k + 1}` : null,
+    }));
     const g = listGeometry({ kind: 'list', nullStart: true, nodes, pointers: [], ranges: [] }, false, [0]);
     expect(g.width).toBeLessThanOrEqual(520);
   });
 
   it('describes itself for the stage label (NFR-2)', () => {
-    expect(describeList('list', list())).toEqual(['list: 1 → null, 2 → 3, 3 → null', 'prev = 1', 'curr = 2', 'next = 2']);
+    expect(describeList('list', list())).toEqual([
+      'list: 1 → null, 2 → 3, 3 → null',
+      'prev = 1',
+      'curr = 2',
+      'next = 2',
+    ]);
   });
 
   it('has no serious axe violations', async () => {

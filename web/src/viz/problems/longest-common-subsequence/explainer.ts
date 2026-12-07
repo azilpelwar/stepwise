@@ -32,7 +32,9 @@ export const explainLcs: ProblemExplainer = ({ input, scenario, watchOut }) => {
   };
   const describe = (name: string, s: string, what: string | undefined) => {
     if (s.length === 0) return `${name} is empty: no characters at all.`;
-    return what ? `${name} is ${what}: ${quoted(s)}, ${plural(s.length, 'character', 'characters')}.` : `${name} = ${quoted(s)}, ${plural(s.length, 'character', 'characters')}.`;
+    return what
+      ? `${name} is ${what}: ${quoted(s)}, ${plural(s.length, 'character', 'characters')}.`
+      : `${name} = ${quoted(s)}, ${plural(s.length, 'character', 'characters')}.`;
   };
 
   const frames: ProblemExplainerFrame[] = [
@@ -55,7 +57,9 @@ export const explainLcs: ProblemExplainer = ({ input, scenario, watchOut }) => {
     },
     {
       chapter: 'answer',
-      narration: scenario?.narration.answer ?? `The longest common subsequence has ${plural(answer, 'character', 'characters')}: return ${answer}.`,
+      narration:
+        scenario?.narration.answer ??
+        `The longest common subsequence has ${plural(answer, 'character', 'characters')}: return ${answer}.`,
       panels: panel(answerView),
       output: answer,
       goal: '',
@@ -84,7 +88,13 @@ export const explainLcs: ProblemExplainer = ({ input, scenario, watchOut }) => {
       o = { top: () => 'rejected', bottom: () => 'rejected' };
       narration = 'Nothing is shared, so there is no order to keep: an empty sequence has length 0.';
     }
-    frames.push({ chapter: 'watch-out', narration: scenario?.narration.watchOut ?? narration, panels: panel(o), output: answer, goal: '' });
+    frames.push({
+      chapter: 'watch-out',
+      narration: scenario?.narration.watchOut ?? narration,
+      panels: panel(o),
+      output: answer,
+      goal: '',
+    });
   }
   return frames;
 };

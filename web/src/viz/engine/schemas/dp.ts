@@ -67,19 +67,28 @@ export const dpStateSchema = z
     const cols = s.rows[0]?.cells.length ?? 0;
     s.rows.forEach((r, i) => {
       if (r.cells.length !== cols) {
-        ctx.addIssue({ code: 'custom', path: ['rows', i, 'cells'], message: `row ${i} has ${r.cells.length} cells, row 0 has ${cols}` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', i, 'cells'],
+          message: `row ${i} has ${r.cells.length} cells, row 0 has ${cols}`,
+        });
       }
     });
     if (s.mode === 'stairs' && s.rows.length > 1) {
       ctx.addIssue({ code: 'custom', path: ['rows'], message: 'stairs mode draws exactly one row' });
     }
     if (s.colLabels && s.colLabels.length !== cols) {
-      ctx.addIssue({ code: 'custom', path: ['colLabels'], message: `${s.colLabels.length} column labels for ${cols} columns` });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['colLabels'],
+        message: `${s.colLabels.length} column labels for ${cols} columns`,
+      });
     }
     const keys = new Set<string>();
     s.rows.forEach((r, i) => {
       if (r.key === undefined) return;
-      if (keys.has(r.key)) ctx.addIssue({ code: 'custom', path: ['rows', i, 'key'], message: `duplicate row key "${r.key}"` });
+      if (keys.has(r.key))
+        ctx.addIssue({ code: 'custom', path: ['rows', i, 'key'], message: `duplicate row key "${r.key}"` });
       keys.add(r.key);
     });
     const exists = (id: string) => {
@@ -88,20 +97,30 @@ export const dpStateSchema = z
     };
     s.arrows.forEach((a, i) => {
       for (const end of ['from', 'to'] as const) {
-        if (!exists(a[end])) ctx.addIssue({ code: 'custom', path: ['arrows', i, end], message: `cell ${a[end]} does not exist` });
+        if (!exists(a[end]))
+          ctx.addIssue({ code: 'custom', path: ['arrows', i, end], message: `cell ${a[end]} does not exist` });
       }
     });
     s.paths.forEach((p, i) => {
       p.cells.forEach((id, k) => {
-        if (!exists(id)) ctx.addIssue({ code: 'custom', path: ['paths', i, 'cells', k], message: `cell ${id} does not exist` });
+        if (!exists(id))
+          ctx.addIssue({ code: 'custom', path: ['paths', i, 'cells', k], message: `cell ${id} does not exist` });
       });
     });
     s.tags.forEach((t, i) => {
       if (t.col < -1 || t.col > cols) {
-        ctx.addIssue({ code: 'custom', path: ['tags', i, 'col'], message: `EN-11: pointer "${t.name}" index ${t.col} is outside [-1, ${cols}]` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['tags', i, 'col'],
+          message: `EN-11: pointer "${t.name}" index ${t.col} is outside [-1, ${cols}]`,
+        });
       }
       if (t.row !== undefined && t.row >= s.rows.length) {
-        ctx.addIssue({ code: 'custom', path: ['tags', i, 'row'], message: `tag "${t.name}" row ${t.row} does not exist` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['tags', i, 'row'],
+          message: `tag "${t.name}" row ${t.row} does not exist`,
+        });
       }
     });
   });

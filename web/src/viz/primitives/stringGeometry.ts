@@ -151,7 +151,10 @@ export function slotX(g: Pick<StringGeometry, 'slot' | 'offset' | 'pos' | 'visib
   return g.offset + p * g.slot;
 }
 
-export function slotCenter(g: Pick<StringGeometry, 'slot' | 'offset' | 'pos' | 'visible' | 'C'>, index: number): number {
+export function slotCenter(
+  g: Pick<StringGeometry, 'slot' | 'offset' | 'pos' | 'visible' | 'C'>,
+  index: number,
+): number {
   return slotX(g, index) + g.C / 2;
 }
 

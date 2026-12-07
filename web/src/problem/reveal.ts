@@ -32,7 +32,11 @@ export function canAnimate(el: Element | null | undefined): el is Element {
   return !!el && typeof (el as { animate?: unknown }).animate === 'function';
 }
 
-export function animate(el: Element | null | undefined, frames: Keyframe[], options: KeyframeAnimationOptions): Animation | null {
+export function animate(
+  el: Element | null | undefined,
+  frames: Keyframe[],
+  options: KeyframeAnimationOptions,
+): Animation | null {
   if (!canAnimate(el)) return null;
   return el.animate(frames, { easing: EASING, ...options });
 }

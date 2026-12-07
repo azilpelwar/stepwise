@@ -8,7 +8,11 @@ import type { ProblemLayout } from '../types';
 export const explainerLayout: ProblemLayout = [{ panel: 'list', title: [{ code: 'head' }], below: ['goal', 'result'] }];
 
 export const iterativeLayout: ProblemLayout = [
-  { panel: 'list', title: [{ code: 'head' }, ' · ', { code: 'prev' }, ' / ', { code: 'curr' }, ' / ', { code: 'next' }], below: ['result'] },
+  {
+    panel: 'list',
+    title: [{ code: 'head' }, ' · ', { code: 'prev' }, ' / ', { code: 'curr' }, ' / ', { code: 'next' }],
+    below: ['result'],
+  },
   { columns: [{ below: ['counter'] }], template: '1fr' },
 ];
 

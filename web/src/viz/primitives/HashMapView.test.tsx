@@ -30,7 +30,12 @@ describe('HashMapView (VS-11)', () => {
   });
 
   it('found rows carry the check cue; rejected keys are struck through', () => {
-    const s = map({ rows: [{ key: 8, value: 1, state: 'found' }, { key: 4, value: 2, state: 'rejected' }] });
+    const s = map({
+      rows: [
+        { key: 8, value: 1, state: 'found' },
+        { key: 4, value: 2, state: 'rejected' },
+      ],
+    });
     const { container } = renderInMotion(<HashMapView state={s} />);
     const rows = [...container.querySelectorAll<HTMLElement>('.viz-mr')];
     expect(rows[0]?.querySelector('[data-cue="check"]')).not.toBeNull();
@@ -54,7 +59,13 @@ describe('HashMapView (VS-11)', () => {
   });
 
   it('renders a set (rows without values) as single-column rows', () => {
-    const s: HashMapViewState = { kind: 'hashmap', rows: [{ key: 'a', state: 'default' }, { key: 'b', state: 'new' }] };
+    const s: HashMapViewState = {
+      kind: 'hashmap',
+      rows: [
+        { key: 'a', state: 'default' },
+        { key: 'b', state: 'new' },
+      ],
+    };
     const { container } = renderInMotion(<HashMapView state={s} />);
     expect(container.querySelector('.viz-map')).toHaveAttribute('data-set', 'true');
     expect(container.querySelector('.viz-arrow')).toBeNull();

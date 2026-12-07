@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { callStackStateSchema, type CallStackViewState } from '../engine/schemas/calls';
 import { panelElementIds, validatePanel } from '../engine/schemas/registry';
-import { CallStackView } from './CallStackView';
+import { CALLS_VISIBLE, CallStackView } from './CallStackView';
 import { describeCalls } from './callStackDescribe';
 import { panelView } from './panelViews';
 import { renderInMotion } from './testUtils';
@@ -24,8 +24,12 @@ describe('calls panel schema (VS-19)', () => {
   });
 
   it('rejects duplicate ids and empty function names', () => {
-    expect(callStackStateSchema.safeParse(stack({ frames: [stack().frames[0]!, stack().frames[0]!] })).success).toBe(false);
-    expect(callStackStateSchema.safeParse(stack({ frames: [{ id: 'a', fn: '', args: '', state: 'default' }] })).success).toBe(false);
+    expect(callStackStateSchema.safeParse(stack({ frames: [stack().frames[0]!, stack().frames[0]!] })).success).toBe(
+      false,
+    );
+    expect(
+      callStackStateSchema.safeParse(stack({ frames: [{ id: 'a', fn: '', args: '', state: 'default' }] })).success,
+    ).toBe(false);
   });
 });
 
@@ -69,6 +73,35 @@ describe('CallStackView (VS-19)', () => {
   it('an empty stack renders its outline with "empty" (VS-53)', () => {
     const { container } = renderInMotion(<CallStackView state={{ kind: 'calls', frames: [] }} />);
     expect(container.querySelector('[data-empty]')).toHaveTextContent('empty');
+  });
+
+  it('caps a deep stack: the top frames, a "+k more" row, and the true depth', () => {
+    const frames = Array.from({ length: 64 }, (_, k) => ({
+      id: `d${k}`,
+      fn: 'visit',
+      args: `${k}`,
+      state: 'active' as const,
+    }));
+    const { container, getByTestId } = renderInMotion(<CallStackView state={stack({ frames })} panelId="calls" />);
+    const rows = [...container.querySelectorAll<HTMLElement>('.viz-call')];
+    expect(rows).toHaveLength(CALLS_VISIBLE - 1);
+    expect(rows[0]).toHaveTextContent('visit(63)top');
+    expect(rows[0]).toHaveAttribute('data-top', 'true');
+    expect(rows.at(-1)).toHaveTextContent(`visit(${64 - (CALLS_VISIBLE - 1)})`);
+    expect(getByTestId('calls-more')).toHaveTextContent(`+${64 - (CALLS_VISIBLE - 1)} more calls below`);
+    expect(container).toHaveTextContent('depth 64');
+  });
+
+  it('shows every frame up to the cap, with no "+k more" row', () => {
+    const frames = Array.from({ length: CALLS_VISIBLE }, (_, k) => ({
+      id: `d${k}`,
+      fn: 'visit',
+      args: `${k}`,
+      state: 'default' as const,
+    }));
+    const { container, queryByTestId } = renderInMotion(<CallStackView state={stack({ frames })} />);
+    expect(container.querySelectorAll('.viz-call')).toHaveLength(CALLS_VISIBLE);
+    expect(queryByTestId('calls-more')).toBeNull();
   });
 
   it('describes itself for the stage label (NFR-2)', () => {

@@ -24,10 +24,26 @@ describe('queue schema (VS-13)', () => {
   });
 
   it('rejects duplicate and reserved ids, and leaving items behind staying ones', () => {
-    expect(validatePanel({ kind: 'queue', items: [{ id: 'a', value: 1, state: 'default' }, { id: 'a', value: 2, state: 'default' }] })).toMatchObject({ ok: false });
-    expect(validatePanel({ kind: 'queue', items: [{ id: QUEUE_BACK_ID, value: 1, state: 'default' }] })).toMatchObject({ ok: false });
     expect(
-      validatePanel({ kind: 'queue', items: [{ id: 'a', value: 1, state: 'default' }, { id: 'b', value: 2, state: 'default', exit: true }] }),
+      validatePanel({
+        kind: 'queue',
+        items: [
+          { id: 'a', value: 1, state: 'default' },
+          { id: 'a', value: 2, state: 'default' },
+        ],
+      }),
+    ).toMatchObject({ ok: false });
+    expect(validatePanel({ kind: 'queue', items: [{ id: QUEUE_BACK_ID, value: 1, state: 'default' }] })).toMatchObject({
+      ok: false,
+    });
+    expect(
+      validatePanel({
+        kind: 'queue',
+        items: [
+          { id: 'a', value: 1, state: 'default' },
+          { id: 'b', value: 2, state: 'default', exit: true },
+        ],
+      }),
     ).toMatchObject({ ok: false });
   });
 });
@@ -47,7 +63,9 @@ describe('QueueView', () => {
   });
 
   it.each(VISUAL_STATES)('renders the %s state with its non-colour cue', (state: VisualState) => {
-    const { container } = renderInMotion(<QueueView state={{ kind: 'queue', items: [{ id: 'a', value: 4, state }] }} />);
+    const { container } = renderInMotion(
+      <QueueView state={{ kind: 'queue', items: [{ id: 'a', value: 4, state }] }} />,
+    );
     const item = items(container)[0]!;
     expect(item).toHaveAttribute('data-state', state);
     expect(Boolean(item.querySelector('[data-cue="check"]'))).toBe(state === 'found');
@@ -85,7 +103,9 @@ describe('QueueView', () => {
   });
 
   it('folds long queues into "+k more" at the back', () => {
-    const { container } = renderInMotion(<QueueView state={queue([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])} maxVisible={10} />);
+    const { container } = renderInMotion(
+      <QueueView state={queue([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])} maxVisible={10} />,
+    );
     expect(items(container)).toHaveLength(10);
     expect(container.querySelector('.viz-queue-more')).toHaveTextContent('+2 more');
   });

@@ -52,6 +52,7 @@ export async function apiGet<T>(path: string, init: { signal?: AbortSignal } = {
     if (isErrorBody(body)) throw new ApiError(res.status, body.error, body.message);
     throw new ApiError(res.status, 'http_error', `The server answered with an error (${res.status}).`);
   }
-  if (body === null) throw new ApiError(res.status, 'bad_response', 'The server sent a response that could not be read.');
+  if (body === null)
+    throw new ApiError(res.status, 'bad_response', 'The server sent a response that could not be read.');
   return body as T;
 }

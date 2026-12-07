@@ -72,7 +72,14 @@ export const traceMemo: Tracer = (input) => {
           step: 'memo-hit',
           narration: `memo already has ${k} → ${known}. No new calls: climb(${k}) returns ${known} at once.`,
           vars: vars(k, known),
-          effects: [{ kind: 'fly', from: { panel: 'memo', id: `0,${k - 1}` }, to: { panel: 'calls', id }, label: String(known) }],
+          effects: [
+            {
+              kind: 'fly',
+              from: { panel: 'memo', id: `0,${k - 1}` },
+              to: { panel: 'calls', id },
+              label: String(known),
+            },
+          ],
           ...(first ? { keyMoment: { label: 'Memo hit' } } : {}),
         },
         id,
@@ -84,7 +91,10 @@ export const traceMemo: Tracer = (input) => {
     let sum = '';
     if (k <= 2) {
       ways = k;
-      push({ step: 'base', narration: `${k} is not in memo, and k = ${k} is small: ways = ${k}.`, vars: vars(k, ways) }, id);
+      push(
+        { step: 'base', narration: `${k} is not in memo, and k = ${k} is small: ways = ${k}.`, vars: vars(k, ways) },
+        id,
+      );
     } else {
       stack.push(id);
       const left = run();

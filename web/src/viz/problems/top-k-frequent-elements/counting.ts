@@ -33,7 +33,14 @@ export function pushCountFrames({ nums, names, count, extraPanels, vars, push }:
         ...extraPanels(),
       },
       vars: vars(num),
-      effects: [{ kind: 'fly', from: { panel: 'nums', id: String(i) }, to: { panel: 'count', id: String(num) }, label: String(num) }],
+      effects: [
+        {
+          kind: 'fly',
+          from: { panel: 'nums', id: String(i) },
+          to: { panel: 'count', id: String(num) },
+          label: String(num),
+        },
+      ],
     });
   });
 }

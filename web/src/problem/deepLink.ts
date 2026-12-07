@@ -103,7 +103,12 @@ export function parseDeepLink(params: URLSearchParams, ctx: DeepLinkContext): De
 }
 
 /** The params `replaceState` writes on stage/approach/language/example changes (no frame: FR-49). */
-export function linkParams(s: { stage: 1 | 2; approach: string; lang: Language; selection: Selection }): URLSearchParams {
+export function linkParams(s: {
+  stage: 1 | 2;
+  approach: string;
+  lang: Language;
+  selection: Selection;
+}): URLSearchParams {
   const p = new URLSearchParams();
   p.set('view', s.stage === 2 ? 'solution' : 'problem');
   p.set('approach', s.approach);

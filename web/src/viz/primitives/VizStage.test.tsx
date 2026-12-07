@@ -25,7 +25,14 @@ const layout: VizRow[] = [
   { panel: 'nums', title: <Code>nums</Code> },
   {
     columns: [
-      { panel: 'seen', title: <><Code>seen</Code> · value → index</> },
+      {
+        panel: 'seen',
+        title: (
+          <>
+            <Code>seen</Code> · value → index
+          </>
+        ),
+      },
       { title: 'comparisons', content: <Counter label="lookups in seen" value={1} title="lookups" /> },
     ],
   },
@@ -33,12 +40,22 @@ const layout: VizRow[] = [
 
 describe('VizStage (VS-50, NFR-2)', () => {
   it('exposes role="img" with the aria-label', () => {
-    renderWithSettings(<VizStage panels={panels} layout={layout} label="Look at nums[1] = 8. nums = [3, 8], i = 1." animate="none" frameKey={0} />);
+    renderWithSettings(
+      <VizStage
+        panels={panels}
+        layout={layout}
+        label="Look at nums[1] = 8. nums = [3, 8], i = 1."
+        animate="none"
+        frameKey={0}
+      />,
+    );
     expect(screen.getByRole('img', { name: 'Look at nums[1] = 8. nums = [3, 8], i = 1.' })).toBeInTheDocument();
   });
 
   it('lays out panels by id with titles; code-like names keep their case', () => {
-    const { container } = renderWithSettings(<VizStage panels={panels} layout={layout} label="x" animate="none" frameKey={0} />);
+    const { container } = renderWithSettings(
+      <VizStage panels={panels} layout={layout} label="x" animate="none" frameKey={0} />,
+    );
     expect(container.querySelector('[data-slot="nums"] .viz-arr')).not.toBeNull();
     expect(container.querySelector('[data-slot="seen"] .viz-map')).not.toBeNull();
     const titles = [...container.querySelectorAll('.viz-label')].map((t) => t.textContent);
@@ -50,8 +67,12 @@ describe('VizStage (VS-50, NFR-2)', () => {
   });
 
   it('the first full-width panel is the lead (title row with an aside, e.g. the target badge)', () => {
-    const lead: VizRow[] = [{ panel: 'nums', title: <Code>nums</Code>, aside: <span>target 13</span>, content: <p>goal</p> }];
-    const { container } = renderWithSettings(<VizStage panels={panels} layout={lead} label="x" animate="none" frameKey={0} />);
+    const lead: VizRow[] = [
+      { panel: 'nums', title: <Code>nums</Code>, aside: <span>target 13</span>, content: <p>goal</p> },
+    ];
+    const { container } = renderWithSettings(
+      <VizStage panels={panels} layout={lead} label="x" animate="none" frameKey={0} />,
+    );
     const slot = container.querySelector('.viz-lead');
     expect(slot?.querySelector('.viz-phead')).toHaveTextContent('numstarget 13');
     expect(slot).toHaveTextContent('goal');
@@ -61,31 +82,62 @@ describe('VizStage (VS-50, NFR-2)', () => {
     const jump = renderWithSettings(<VizStage panels={panels} layout={layout} label="x" animate="none" frameKey={0} />);
     expect(screen.getByRole('img')).toHaveClass('viz-noanim');
     jump.unmount();
-    const fast = renderWithSettings(<VizStage panels={panels} layout={layout} label="x" animate="forward-one" frameKey={1} />, { speed: 2 });
+    const fast = renderWithSettings(
+      <VizStage panels={panels} layout={layout} label="x" animate="forward-one" frameKey={1} />,
+      { speed: 2 },
+    );
     expect(screen.getByRole('img')).not.toHaveClass('viz-noanim');
     expect(screen.getByRole('img').style.getPropertyValue('--viz-k')).toBe('0.5');
     fast.unmount();
-    const slow = renderWithSettings(<VizStage panels={panels} layout={layout} label="x" animate="plain" frameKey={1} />, { speed: 0.5 });
+    const slow = renderWithSettings(
+      <VizStage panels={panels} layout={layout} label="x" animate="plain" frameKey={1} />,
+      { speed: 0.5 },
+    );
     expect(screen.getByRole('img').style.getPropertyValue('--viz-k')).toBe('1.6');
     slow.unmount();
-    renderWithSettings(<VizStage panels={panels} layout={layout} label="x" animate="forward-one" frameKey={1} />, { reducedMotion: true });
+    renderWithSettings(<VizStage panels={panels} layout={layout} label="x" animate="forward-one" frameKey={1} />, {
+      reducedMotion: true,
+    });
     expect(screen.getByRole('img')).toHaveClass('viz-noanim');
   });
 
   it('renders "before" content first (scenario strip)', () => {
-    const { container } = renderWithSettings(<VizStage panels={panels} layout={layout} label="x" animate="none" frameKey={0} before={<div data-testid="strip" />} />);
+    const { container } = renderWithSettings(
+      <VizStage
+        panels={panels}
+        layout={layout}
+        label="x"
+        animate="none"
+        frameKey={0}
+        before={<div data-testid="strip" />}
+      />,
+    );
     expect(container.querySelector('.viz-stage')?.firstElementChild).toHaveAttribute('data-testid', 'strip');
   });
 
   it('describeFrame: narration plus values and pointers, with bound names (NFR-2, EN-11)', () => {
-    expect(describeFrame('Look at nums[1] = 8.', panels)).toBe('Look at nums[1] = 8. nums = [3, 8], i = 1, seen = {3: 0}.');
-    const bounds = { nums: { ...panels.nums!, pointers: [{ name: 'lo', index: -1 }, { name: 'hi', index: 2 }] } };
+    expect(describeFrame('Look at nums[1] = 8.', panels)).toBe(
+      'Look at nums[1] = 8. nums = [3, 8], i = 1, seen = {3: 0}.',
+    );
+    const bounds = {
+      nums: {
+        ...panels.nums!,
+        pointers: [
+          { name: 'lo', index: -1 },
+          { name: 'hi', index: 2 },
+        ],
+      },
+    };
     expect(describeFrame('Search.', bounds)).toBe('Search. nums = [3, 8], lo = -1 (before start), hi = 2 (past end).');
-    expect(describeFrame('Check.', { pairs: { kind: 'pairgrid', n: 4, cells: [{}, {}] } })).toBe('Check. 2 of 6 pairs checked.');
+    expect(describeFrame('Check.', { pairs: { kind: 'pairgrid', n: 4, cells: [{}, {}] } })).toBe(
+      'Check. 2 of 6 pairs checked.',
+    );
   });
 
   it('has no serious axe violations', async () => {
-    const { container } = renderWithSettings(<VizStage panels={panels} layout={layout} label="nums = [3, 8], i = 1" animate="none" frameKey={0} />);
+    const { container } = renderWithSettings(
+      <VizStage panels={panels} layout={layout} label="nums = [3, 8], i = 1" animate="none" frameKey={0} />,
+    );
     expect(await testAxe(container)).toEqual([]);
   });
 });

@@ -81,7 +81,9 @@ export function VizStage({ panels, layout, label, animate, effects, frameKey, be
   const compact = useCompact();
   const motion = resolveMotion(settings, animate);
   const style = { '--viz-k': String(motion.factor) } as CSSProperties;
-  const classes = ['viz-stage', compact ? 'viz-compact' : '', motion.transitions ? '' : 'viz-noanim'].filter(Boolean).join(' ');
+  const classes = ['viz-stage', compact ? 'viz-compact' : '', motion.transitions ? '' : 'viz-noanim']
+    .filter(Boolean)
+    .join(' ');
   return (
     <VizMotionContext.Provider value={motion}>
       <div className={classes} style={style} role="img" aria-label={label} data-animate={animate}>

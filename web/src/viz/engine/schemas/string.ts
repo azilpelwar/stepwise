@@ -7,7 +7,16 @@
  * (stable across frames, so a collapsing pair and the cells that slide keep their elements), else its index.
  */
 import { z } from 'zod';
-import { arcSchema, panelKind, pointerSchema, rangeSchema, refinePointerBounds, refineSpanBounds, scenarioNameSchema, visualStateSchema } from './base';
+import {
+  arcSchema,
+  panelKind,
+  pointerSchema,
+  rangeSchema,
+  refinePointerBounds,
+  refineSpanBounds,
+  scenarioNameSchema,
+  visualStateSchema,
+} from './base';
 import { registerPanelSchema } from './registry';
 
 export const stringCellSchema = z.object({
@@ -33,8 +42,21 @@ export const stringStateSchema = z
     arcs: z.array(arcSchema),
   })
   .superRefine(refinePointerBounds((s) => s.cells.length))
-  .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.ranges, 'ranges', { ordered: true }))
-  .superRefine(refineSpanBounds((s) => s.cells.length, (s) => s.arcs, 'arcs'))
+  .superRefine(
+    refineSpanBounds(
+      (s) => s.cells.length,
+      (s) => s.ranges,
+      'ranges',
+      { ordered: true },
+    ),
+  )
+  .superRefine(
+    refineSpanBounds(
+      (s) => s.cells.length,
+      (s) => s.arcs,
+      'arcs',
+    ),
+  )
   .superRefine((s, ctx) => {
     const ids = new Set<string>();
     s.cells.forEach((c, i) => {

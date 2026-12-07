@@ -37,7 +37,11 @@ export function numsNames(names: Scenario['names'] | undefined, nums: readonly n
 }
 
 /** Name of a value (first position holding it), or undefined. */
-export function nameOf(nums: readonly number[], names: ReadonlyArray<string | undefined>, value: number): string | undefined {
+export function nameOf(
+  nums: readonly number[],
+  names: ReadonlyArray<string | undefined>,
+  value: number,
+): string | undefined {
   const at = nums.indexOf(value);
   return at >= 0 ? names[at] : undefined;
 }
@@ -66,7 +70,8 @@ export function countPanel(
 }
 
 /** "{4: 3, 1: 2}" */
-export const mapText = (count: ReadonlyMap<number, number>): string => `{${[...count].map(([k, v]) => `${k}: ${v}`).join(', ')}}`;
+export const mapText = (count: ReadonlyMap<number, number>): string =>
+  `{${[...count].map(([k, v]) => `${k}: ${v}`).join(', ')}}`;
 
 /** " (Pizza)" or "" without names (EN-10). */
 export const tagName = (name: string | undefined): string => (name ? ` (${name})` : '');

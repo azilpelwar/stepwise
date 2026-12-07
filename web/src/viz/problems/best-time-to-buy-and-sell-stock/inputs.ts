@@ -22,7 +22,8 @@ export const validateStock: ProblemInputs['validate'] = (input) => {
   const { prices } = (input ?? {}) as { prices?: unknown };
   let error: string | null = null;
   if (!Array.isArray(prices) || !prices.every(isInt)) error = MESSAGES.pricesFormat;
-  else if (prices.length < LIMITS.prices.minLength || prices.length > LIMITS.prices.maxLength) error = MESSAGES.pricesLength;
+  else if (prices.length < LIMITS.prices.minLength || prices.length > LIMITS.prices.maxLength)
+    error = MESSAGES.pricesLength;
   else if (prices.some((v) => v < LIMITS.prices.min || v > LIMITS.prices.max)) error = MESSAGES.pricesRange;
   return error ? { ok: false, errors: { prices: error } } : { ok: true };
 };

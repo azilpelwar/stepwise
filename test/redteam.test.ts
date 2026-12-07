@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import net from 'node:net';
 import type { AddressInfo } from 'node:net';
 import type { FastifyInstance } from 'fastify';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
+import { frameworkErrorHandler } from '../src/plugins/error-handler.js';
 import { createTestApp } from './helpers/app.js';
 import { resetDb } from './helpers/db.js';
 
@@ -43,7 +45,71 @@ describe('rate-limit key with forged X-Forwarded-For (RT-1)', () => {
   it('trusts only loopback and private ranges by default; TRUST_PROXY can change it', () => {
     expect(loadConfig({}).TRUST_PROXY).toBe('loopback,linklocal,uniquelocal');
     expect(loadConfig({ TRUST_PROXY: 'true' }).TRUST_PROXY).toBe(true);
+    expect(loadConfig({ TRUST_PROXY: 'false' }).TRUST_PROXY).toBe(false);
     expect(loadConfig({ TRUST_PROXY: '10.0.0.0/8' }).TRUST_PROXY).toBe('10.0.0.0/8');
+  });
+
+  it('accepts a hop count for TRUST_PROXY as a number; the app boots and fails closed (keys on the peer)', async () => {
+    expect(loadConfig({ TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
+    expect(loadConfig({ TRUST_PROXY: '2' }).TRUST_PROXY).toBe(2);
+    const hops = await createTestApp({ rateLimitMax: 2, trustProxy: loadConfig({ TRUST_PROXY: '1' }).TRUST_PROXY });
+    const codes: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      const res = await hops.inject({
+        method: 'GET',
+        url: '/health',
+        remoteAddress: '172.30.240.10',
+        headers: { 'x-forwarded-for': `203.0.113.${i}` },
+      });
+      codes.push(res.statusCode);
+    }
+    await hops.close();
+    expect(codes).toEqual([200, 200, 429]);
+  });
+});
+
+describe('rate-limit key when only nginx is trusted (TRUST_PROXY = one address, as in docker-compose.yml)', () => {
+  let app: FastifyInstance;
+  beforeAll(async () => {
+    app = await createTestApp({ rateLimitMax: 3, trustProxy: '172.30.240.10' });
+  });
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const hit = (remoteAddress: string, xff: string) =>
+    app.inject({ method: 'GET', url: '/health', remoteAddress, headers: { 'x-forwarded-for': xff } });
+
+  it('a private peer that is not nginx (Docker NAT) cannot reset its limit with forged entries', async () => {
+    const codes: number[] = [];
+    for (let i = 0; i < 5; i++) codes.push((await hit('172.18.0.3', `10.9.9.${i}, 172.18.0.1`)).statusCode);
+    expect(codes).toEqual([200, 200, 200, 429, 429]);
+  });
+
+  it('requests from nginx are keyed on the address nginx sends, one bucket per client', async () => {
+    const codes: number[] = [];
+    for (let i = 0; i < 5; i++) codes.push((await hit('172.30.240.10', '203.0.113.60')).statusCode);
+    expect(codes).toEqual([200, 200, 200, 429, 429]);
+    expect((await hit('172.30.240.10', '203.0.113.61')).statusCode).toBe(200);
+  });
+});
+
+describe('deployment config (RT-1)', () => {
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+
+  it('nginx overwrites X-Forwarded-For with its peer address in every proxied location', () => {
+    const conf = read('web/nginx.conf');
+    const proxied = conf.match(/proxy_pass /g)?.length ?? 0;
+    expect(proxied).toBeGreaterThan(0);
+    expect(conf.match(/proxy_set_header X-Forwarded-For \$remote_addr;/g)?.length).toBe(proxied);
+    expect(conf).not.toContain('$proxy_add_x_forwarded_for');
+  });
+
+  it('docker-compose.yml trusts exactly the web service’s fixed address', () => {
+    const compose = read('docker-compose.yml');
+    const ip = /ipv4_address: (\S+)/.exec(compose)?.[1];
+    expect(ip).toMatch(/^\d+\.\d+\.\d+\.\d+$/);
+    expect(compose).toContain(`TRUST_PROXY: ${ip}`);
   });
 });
 
@@ -68,10 +134,73 @@ describe('URLs with invalid percent-encoding (RT-2)', () => {
     },
   );
 
-  it('elsewhere → 400 bad_request in the API shape, without echoing the URL', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/%C0%AF' });
-    expect(res.statusCode).toBe(400);
-    expect(res.json()).toEqual({ error: 'bad_request', message: 'Request is not valid' });
+  it('goes through every hook: Cache-Control (FR-58), helmet, request id and rate-limit headers', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/problems/%C0%AF' });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual(NOT_FOUND);
+    expect(res.headers['cache-control']).toBe('public, max-age=300');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-request-id']).toBeTruthy();
+    expect(res.headers['x-ratelimit-limit']).toBeDefined();
+  });
+
+  it('a slug longer than the router’s parameter limit gets the FR-57 404 through the same pipeline', async () => {
+    const res = await app.inject({ method: 'GET', url: `/api/problems/${'a'.repeat(150)}` });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual(NOT_FOUND);
+    expect(res.headers['cache-control']).toBe('public, max-age=300');
+  });
+
+  it('elsewhere → the normal 404 in the API shape, without echoing the URL', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/%C0%AF?x=1' });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual({ error: 'not_found', message: 'Route not found' });
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.body).not.toContain('C0');
+  });
+
+  it('is rate limited like any other request', async () => {
+    const limited = await createTestApp({ rateLimitMax: 2 });
+    const codes: number[] = [];
+    for (let i = 0; i < 3; i++) codes.push((await limited.inject({ method: 'GET', url: '/api/%C0%AF' })).statusCode);
+    const last = await limited.inject({ method: 'GET', url: '/api/no-such-route' });
+    await limited.close();
+    expect([...codes, last.statusCode]).toEqual([404, 404, 429, 429]);
+    expect(last.json()).toEqual({ error: 'rate_limited', message: 'Too many requests' });
+    expect(last.headers['cache-control']).toBe('no-store');
+  });
+});
+
+describe('frameworkErrors fallback', () => {
+  const reply = () => {
+    const r = { status: 0, headers: {} as Record<string, string>, body: undefined as unknown };
+    const api = {
+      header: (k: string, v: string) => ((r.headers[k] = v), api),
+      status: (s: number) => ((r.status = s), api),
+      type: () => api,
+      send: (b: unknown) => ((r.body = b), api),
+    };
+    return { r, api };
+  };
+  const req = (url: string) => ({ url, log: { error: vi.fn() } });
+
+  it('maps a bad URL under /api/problems/ to the FR-57 404 and other bad URLs to 400', () => {
+    const a = reply();
+    frameworkErrorHandler({ code: 'FST_ERR_BAD_URL' } as never, req('/api/problems/%C0') as never, a.api as never);
+    expect([a.r.status, a.r.body]).toEqual([404, NOT_FOUND]);
+    const b = reply();
+    frameworkErrorHandler({ code: 'FST_ERR_MAX_PARAM_LENGTH' } as never, req('/x') as never, b.api as never);
+    expect([b.r.status, b.r.body]).toEqual([400, { error: 'bad_request', message: 'Request is not valid' }]);
+  });
+
+  it('maps any other framework error to a logged 500 internal with no-store', () => {
+    const a = reply();
+    const rq = req('/api/problems');
+    frameworkErrorHandler({ code: 'FST_ERR_ASYNC_CONSTRAINT' } as never, rq as never, a.api as never);
+    expect(a.r.status).toBe(500);
+    expect(a.r.body).toEqual({ error: 'internal', message: 'Internal server error' });
+    expect(a.r.headers['cache-control']).toBe('no-store');
+    expect(rq.log.error).toHaveBeenCalled();
   });
 });
 

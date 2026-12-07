@@ -35,7 +35,9 @@ describe('describeFrame (NFR-2) for every panel kind', () => {
       lines: [{ id: 'min', value: 2, label: 'min so far', kind: 'reference' }],
       brackets: [{ from: 1, to: 2, label: '+7', state: 'found' }],
     };
-    expect(describeFrame('Profit.', { prices })).toBe('Profit. prices = [5, 2, 9], day = 2, min so far = 2, +7 from 1 to 2.');
+    expect(describeFrame('Profit.', { prices })).toBe(
+      'Profit. prices = [5, 2, 9], day = 2, min so far = 2, +7 from 1 to 2.',
+    );
   });
 
   it('describes a list and a call stack', () => {
@@ -49,14 +51,30 @@ describe('describeFrame (NFR-2) for every panel kind', () => {
       ranges: [],
     };
     const calls = { kind: 'calls', frames: [{ id: 'f1', fn: 'reverseList', args: '1', state: 'active' }] };
-    expect(describeFrame('Walk.', { list, calls })).toBe('Walk. list: 1 → 2, 2 → null, curr = 1, calls: reverseList(1) (top).');
+    expect(describeFrame('Walk.', { list, calls })).toBe(
+      'Walk. list: 1 → 2, 2 → null, curr = 1, calls: reverseList(1) (top).',
+    );
   });
 
   it('describes a staircase or 1-D table with unfilled cells as _, and a 2-D table by rows', () => {
     const cells = [1, 1, null].map((value) => ({ value, state: 'default' }));
-    const stairs = { kind: 'dp', mode: 'stairs', rows: [{ cells }], arrows: [], paths: [{ cells: ['0,0'], state: 'found', label: '1 + 1' }], tags: [{ name: 'i', col: 2 }] };
+    const stairs = {
+      kind: 'dp',
+      mode: 'stairs',
+      rows: [{ cells }],
+      arrows: [],
+      paths: [{ cells: ['0,0'], state: 'found', label: '1 + 1' }],
+      tags: [{ name: 'i', col: 2 }],
+    };
     expect(describeFrame('Fill.', { stairs })).toBe('Fill. stairs = [1, 1, _], i = 2, 1 + 1.');
-    const table = { kind: 'dp', mode: 'table', rows: [{ label: 'a', cells }, { cells }], arrows: [], paths: [], tags: [] };
+    const table = {
+      kind: 'dp',
+      mode: 'table',
+      rows: [{ label: 'a', cells }, { cells }],
+      arrows: [],
+      paths: [],
+      tags: [],
+    };
     expect(describeFrame('', { table })).toBe('table: a [1, 1, _]; row 1 [1, 1, _].');
   });
 
@@ -71,7 +89,9 @@ describe('describeFrame (NFR-2) for every panel kind', () => {
       ],
     };
     expect(describeFrame('Call.', { calls })).toBe('Call. calls: 2 calls, 1 returned, 1 from memo, at climb(3).');
-    expect(describeFrame('Start.', { calls: { kind: 'rtree', fn: 'climb', nodes: [] } })).toBe('Start. calls: no calls yet.');
+    expect(describeFrame('Start.', { calls: { kind: 'rtree', fn: 'climb', nodes: [] } })).toBe(
+      'Start. calls: no calls yet.',
+    );
   });
 
   it('tree: level order and pointers; empty tree', () => {
@@ -87,11 +107,19 @@ describe('describeFrame (NFR-2) for every panel kind', () => {
       pointers: [{ name: 'root', node: 'n2' }],
     };
     expect(describeFrame('Swap.', { tree })).toBe('Swap. tree = [5, 8, 3, null, null, null, 1], root = 3.');
-    expect(describeFrame('Empty.', { tree: { kind: 'tree', root: null, nodes: [], pointers: [] } })).toBe('Empty. tree: empty.');
+    expect(describeFrame('Empty.', { tree: { kind: 'tree', root: null, nodes: [], pointers: [] } })).toBe(
+      'Empty. tree: empty.',
+    );
   });
 
   it('queue: front first; empty', () => {
-    const queue = { kind: 'queue', items: [{ id: 'a', value: 3, state: 'default' }, { id: 'b', value: 8, state: 'default' }] };
+    const queue = {
+      kind: 'queue',
+      items: [
+        { id: 'a', value: 3, state: 'default' },
+        { id: 'b', value: 8, state: 'default' },
+      ],
+    };
     expect(describeFrame('Next.', { queue })).toBe('Next. queue: 3, 8 (front first).');
     expect(describeFrame('Done.', { queue: { kind: 'queue', items: [] } })).toBe('Done. queue: empty.');
   });
@@ -120,7 +148,9 @@ describe('describeFrame (NFR-2) for every panel kind', () => {
       limit: 2,
       evicted: { id: '2', value: 2, sub: '×1' },
     };
-    expect(describeFrame('Pop.', { heap })).toBe('Pop. heap: 1 (×2), 4 (×3) (root first), size 2 of at most 2, evicted 2 (×1).');
+    expect(describeFrame('Pop.', { heap })).toBe(
+      'Pop. heap: 1 (×2), 4 (×3) (root first), size 2 of at most 2, evicted 2 (×1).',
+    );
     expect(describeFrame('Start.', { heap: { kind: 'heap', items: [] } })).toBe('Start. heap: empty.');
   });
 
@@ -128,14 +158,24 @@ describe('describeFrame (NFR-2) for every panel kind', () => {
     const buckets = {
       kind: 'bucket',
       bins: [
-        { id: '1', label: '×1', state: 'default', items: [{ id: '2', value: 2, state: 'default' }, { id: '3', value: 3, state: 'default' }] },
+        {
+          id: '1',
+          label: '×1',
+          state: 'default',
+          items: [
+            { id: '2', value: 2, state: 'default' },
+            { id: '3', value: 3, state: 'default' },
+          ],
+        },
         { id: '2', label: '×2', state: 'default', items: [] },
         { id: '3', label: '×3', state: 'range', items: [{ id: '4', value: 4, state: 'default' }] },
       ],
       pointers: [{ name: 'freq', index: 2 }],
     };
     expect(describeFrame('Read.', { buckets })).toBe('Read. buckets: ×1 [2, 3]; ×3 [4], freq at ×3.');
-    expect(describeFrame('Start.', { buckets: { kind: 'bucket', bins: [], pointers: [] } })).toBe('Start. buckets: all empty.');
+    expect(describeFrame('Start.', { buckets: { kind: 'bucket', bins: [], pointers: [] } })).toBe(
+      'Start. buckets: all empty.',
+    );
   });
 
   it('uses a registered describer for a problem-scoped kind, and skips unknown kinds', () => {

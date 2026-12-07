@@ -15,7 +15,10 @@ import {
 } from './player';
 import type { ExplainerFrame, Frame } from './types';
 
-const base = (o: Partial<PlayerState> = {}): PlayerState => ({ ...createPlayer({ frameCount: 10, markers: [3, 7], holds: [3, 7] }), ...o });
+const base = (o: Partial<PlayerState> = {}): PlayerState => ({
+  ...createPlayer({ frameCount: 10, markers: [3, 7], holds: [3, 7] }),
+  ...o,
+});
 const run = (s: PlayerState, ...actions: PlayerAction[]) => actions.reduce((acc, a) => reducePlayer(acc, a).state, s);
 
 describe('play / pause / replay (FR-24)', () => {
@@ -102,13 +105,24 @@ describe('stepping (FR-25, FR-26, VS-32, VS-33, EC-16)', () => {
   });
 
   it('rapid presses move one frame per press', () => {
-    const s = run(base(), { type: 'step-forward' }, { type: 'step-forward' }, { type: 'step-forward' }, { type: 'step-back' });
+    const s = run(
+      base(),
+      { type: 'step-forward' },
+      { type: 'step-forward' },
+      { type: 'step-forward' },
+      { type: 'step-back' },
+    );
     expect(s.index).toBe(2);
   });
 
   it('is disabled at the ends', () => {
     const start = playerControls(base());
-    expect([start.canStepBack, start.canJumpStart, start.canStepForward, start.canJumpEnd]).toEqual([false, false, true, true]);
+    expect([start.canStepBack, start.canJumpStart, start.canStepForward, start.canJumpEnd]).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
     const end = playerControls(base({ index: 9 }));
     expect([end.canStepBack, end.canJumpStart, end.canStepForward, end.canJumpEnd]).toEqual([true, true, false, false]);
     expect(reducePlayer(base(), { type: 'step-back' }).state.index).toBe(0);
@@ -116,7 +130,10 @@ describe('stepping (FR-25, FR-26, VS-32, VS-33, EC-16)', () => {
   });
 
   it('jumps render without transitions', () => {
-    expect(reducePlayer(base({ index: 4 }), { type: 'jump-start' })).toMatchObject({ state: { index: 0 }, animate: 'none' });
+    expect(reducePlayer(base({ index: 4 }), { type: 'jump-start' })).toMatchObject({
+      state: { index: 0 },
+      animate: 'none',
+    });
     const end = reducePlayer(base({ index: 4 }), { type: 'jump-end' });
     expect(end).toMatchObject({ state: { index: 9 }, animate: 'none', events: [{ type: 'reached-end' }] });
   });
@@ -131,7 +148,10 @@ describe('stepping (FR-25, FR-26, VS-32, VS-33, EC-16)', () => {
 
 describe('key moments and chapters (FR-27)', () => {
   it('next / previous marker jump without transitions', () => {
-    expect(reducePlayer(base({ index: 0 }), { type: 'next-marker' })).toMatchObject({ state: { index: 3 }, animate: 'none' });
+    expect(reducePlayer(base({ index: 0 }), { type: 'next-marker' })).toMatchObject({
+      state: { index: 3 },
+      animate: 'none',
+    });
     expect(reducePlayer(base({ index: 3 }), { type: 'next-marker' }).state.index).toBe(7);
     expect(reducePlayer(base({ index: 7 }), { type: 'prev-marker' }).state.index).toBe(3);
     expect(reducePlayer(base({ index: 5 }), { type: 'prev-marker' }).state.index).toBe(3);
@@ -150,9 +170,16 @@ describe('key moments and chapters (FR-27)', () => {
     expect(keyMomentIndices(frames)).toEqual([1, 3]);
     const p = playerForTrace(frames, 2);
     expect(p).toMatchObject({ markers: [1, 3], holds: [1, 3], speed: 2, frameCount: 4 });
-    const chapters = ['input', 'input', 'goal', 'answer', 'answer', 'watch-out'].map((chapter) => ({ chapter })) as ExplainerFrame[];
+    const chapters = ['input', 'input', 'goal', 'answer', 'answer', 'watch-out'].map((chapter) => ({
+      chapter,
+    })) as ExplainerFrame[];
     expect(chapterStartIndices(chapters)).toEqual([0, 2, 3, 5]);
-    expect(playerForExplainer(chapters)).toMatchObject({ markers: [0, 2, 3, 5], holds: [], speed: 1, speedLocked: true });
+    expect(playerForExplainer(chapters)).toMatchObject({
+      markers: [0, 2, 3, 5],
+      holds: [],
+      speed: 1,
+      speedLocked: true,
+    });
   });
 
   it('Stage 1 does not hold chapter frames', () => {
@@ -193,7 +220,12 @@ describe('speed (FR-29)', () => {
 
 describe('reset rules (FR-33, EC-3, EC-4)', () => {
   it('load (input, example or approach change) → frame 0, paused, speed kept', () => {
-    const t = reducePlayer(base({ index: 6, playing: true, speed: 2 }), { type: 'load', frameCount: 20, markers: [5], holds: [5] });
+    const t = reducePlayer(base({ index: 6, playing: true, speed: 2 }), {
+      type: 'load',
+      frameCount: 20,
+      markers: [5],
+      holds: [5],
+    });
     expect(t.state).toMatchObject({ index: 0, playing: false, speed: 2, frameCount: 20, markers: [5], holds: [5] });
     expect(t.animate).toBe('none');
     expect(t.events).toEqual([]);

@@ -21,7 +21,17 @@ export type PlayerBarProps = {
   fixed?: boolean;
 };
 
-function Btn({ icon, label, onClick, disabled }: { icon: IconName; label: string; onClick: () => void; disabled: boolean }) {
+function Btn({
+  icon,
+  label,
+  onClick,
+  disabled,
+}: {
+  icon: IconName;
+  label: string;
+  onClick: () => void;
+  disabled: boolean;
+}) {
   return (
     <button type="button" className="sw-pb" aria-label={label} title={label} onClick={onClick} disabled={disabled}>
       <Icon name={icon} size={18} />
@@ -57,20 +67,33 @@ function useClampedLabels(track: RefObject<HTMLDivElement | null>, deps: unknown
 export function PlayerBar({ player, dispatch, markers, variant, onSpeed, fixed = false }: PlayerBarProps) {
   const c = playerControls(player);
   const trackRef = useRef<HTMLDivElement>(null);
-  useClampedLabels(trackRef, variant === 'chapters' ? markers.map((m) => `${m.index}:${m.label}`).join('|') + `/${player.frameCount}` : '');
+  useClampedLabels(
+    trackRef,
+    variant === 'chapters' ? markers.map((m) => `${m.index}:${m.label}`).join('|') + `/${player.frameCount}` : '',
+  );
   const last = Math.max(1, player.frameCount - 1);
   const playIcon: IconName = c.playLabel === 'Pause' ? 'pause' : c.playLabel === 'Replay' ? 'replay' : 'play';
   return (
     <div className={`sw-player${fixed ? ' sw-player-fixed' : ''}`} data-testid="player">
       <div className="sw-pbtns">
-        <Btn icon="jump-start" label="Jump to start" onClick={() => dispatch({ type: 'jump-start' })} disabled={!c.canJumpStart} />
+        <Btn
+          icon="jump-start"
+          label="Jump to start"
+          onClick={() => dispatch({ type: 'jump-start' })}
+          disabled={!c.canJumpStart}
+        />
         <Btn
           icon="prev-key"
           label={variant === 'chapters' ? 'Previous chapter' : 'Previous key moment'}
           onClick={() => dispatch({ type: 'prev-marker' })}
           disabled={!c.canPrevMarker}
         />
-        <Btn icon="step-back" label="Step back" onClick={() => dispatch({ type: 'step-back' })} disabled={!c.canStepBack} />
+        <Btn
+          icon="step-back"
+          label="Step back"
+          onClick={() => dispatch({ type: 'step-back' })}
+          disabled={!c.canStepBack}
+        />
         <button
           type="button"
           className="sw-pb sw-play"
@@ -81,14 +104,24 @@ export function PlayerBar({ player, dispatch, markers, variant, onSpeed, fixed =
           <Icon name={playIcon} size={18} />
           <span>{c.playLabel}</span>
         </button>
-        <Btn icon="step-forward" label="Step forward" onClick={() => dispatch({ type: 'step-forward' })} disabled={!c.canStepForward} />
+        <Btn
+          icon="step-forward"
+          label="Step forward"
+          onClick={() => dispatch({ type: 'step-forward' })}
+          disabled={!c.canStepForward}
+        />
         <Btn
           icon="next-key"
           label={variant === 'chapters' ? 'Next chapter' : 'Next key moment'}
           onClick={() => dispatch({ type: 'next-marker' })}
           disabled={!c.canNextMarker}
         />
-        <Btn icon="jump-end" label="Jump to end" onClick={() => dispatch({ type: 'jump-end' })} disabled={!c.canJumpEnd} />
+        <Btn
+          icon="jump-end"
+          label="Jump to end"
+          onClick={() => dispatch({ type: 'jump-end' })}
+          disabled={!c.canJumpEnd}
+        />
         {onSpeed ? (
           <select
             className="sw-speed"

@@ -67,7 +67,9 @@ export const CodePanel = forwardRef<HTMLHeadingElement, CodePanelProps>(function
   const current = snippet.lines.map((l, n) => (l.steps.includes(step) ? n : -1)).filter((n) => n >= 0);
   const showAll = !compact || full;
   const lo = current.length ? Math.max(0, current[0]! - 2) : 0;
-  const hi = current.length ? Math.min(snippet.lines.length - 1, current[current.length - 1]! + 2) : Math.min(4, snippet.lines.length - 1);
+  const hi = current.length
+    ? Math.min(snippet.lines.length - 1, current[current.length - 1]! + 2)
+    : Math.min(4, snippet.lines.length - 1);
 
   // FR-38: keep the current lines in view by scrolling the panel, never the page.
   useLayoutEffect(() => {
@@ -75,7 +77,8 @@ export const CodePanel = forwardRef<HTMLHeadingElement, CodePanelProps>(function
     const cur = pre?.querySelector<HTMLElement>('[data-current="true"]');
     if (!pre || !cur) return;
     const top = cur.offsetTop;
-    if (top < pre.scrollTop || top > pre.scrollTop + pre.clientHeight - 60) pre.scrollTop = Math.max(0, top - pre.clientHeight / 3);
+    if (top < pre.scrollTop || top > pre.scrollTop + pre.clientHeight - 60)
+      pre.scrollTop = Math.max(0, top - pre.clientHeight / 3);
   }, [step, lang, approachKey, showAll]);
 
   const onCopy = async () => {
@@ -101,7 +104,12 @@ export const CodePanel = forwardRef<HTMLHeadingElement, CodePanelProps>(function
   };
 
   return (
-    <section className="sw-card sw-flush sw-codep" aria-labelledby="sw-solution-h" data-reveal="slide" data-testid="code-panel">
+    <section
+      className="sw-card sw-flush sw-codep"
+      aria-labelledby="sw-solution-h"
+      data-reveal="slide"
+      data-testid="code-panel"
+    >
       <h2 className="sr-only" id="sw-solution-h" tabIndex={-1} ref={headingRef}>
         Solution
       </h2>
@@ -166,7 +174,13 @@ export const CodePanel = forwardRef<HTMLHeadingElement, CodePanelProps>(function
       </div>
       {compact ? (
         <div className="sw-codemore">
-          <button type="button" className="sw-btn sw-sm" aria-expanded={full} aria-controls="sw-code" onClick={() => setFull((f) => !f)}>
+          <button
+            type="button"
+            className="sw-btn sw-sm"
+            aria-expanded={full}
+            aria-controls="sw-code"
+            onClick={() => setFull((f) => !f)}
+          >
             {full ? 'Show current lines' : 'Show full code'}
           </button>
         </div>

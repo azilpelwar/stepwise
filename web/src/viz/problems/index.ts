@@ -18,6 +18,8 @@ export const problemLoaders: Record<string, Loader> = {
   'longest-common-subsequence': () => import('./longest-common-subsequence'),
   'merge-intervals': () => import('./merge-intervals'),
   'top-k-frequent-elements': () => import('./top-k-frequent-elements'),
+  'number-of-islands': () => import('./number-of-islands'),
+  'course-schedule': () => import('./course-schedule'),
 };
 
 export function hasProblemModule(slug: string): boolean {

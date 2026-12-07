@@ -26,11 +26,20 @@ export const traceStack: Tracer = (input) => {
   ];
   const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: STACK_COUNTER, value: reads } });
   const items = (mark: Record<string, VisualState> = {}, exit?: string) =>
-    stackPanel(stack.map((item) => ({ ...item, state: mark[item.id] ?? 'default', ...(item.id === exit ? { exit: true } : {}) })));
+    stackPanel(
+      stack.map((item) => ({
+        ...item,
+        state: mark[item.id] ?? 'default',
+        ...(item.id === exit ? { exit: true } : {}),
+      })),
+    );
 
   push({
     step: 'init',
-    narration: n === 0 ? 'Start with an empty stack. s is empty, so there is nothing to read.' : 'Start with an empty stack, then read s one character at a time.',
+    narration:
+      n === 0
+        ? 'Start with an empty stack. s is empty, so there is nothing to read.'
+        : 'Start with an empty stack, then read s one character at a time.',
     panels: { s: stringPanel(chars, () => 'default'), stack: items() },
     vars: vars(),
   });
@@ -39,7 +48,10 @@ export const traceStack: Tracer = (input) => {
     const ch = chars[i]!.value;
     reads++;
     const pointers = [{ name: 'i', index: i, primary: true }];
-    const st = (over: Record<number, VisualState> = {}) => (k: number): VisualState => over[k] ?? (k < i ? 'done' : k === i ? 'active' : 'default');
+    const st =
+      (over: Record<number, VisualState> = {}) =>
+      (k: number): VisualState =>
+        over[k] ?? (k < i ? 'done' : k === i ? 'active' : 'default');
     const sAt = (over: Record<number, VisualState> = {}) => stringPanel(chars, st(over), { pointers });
 
     push({ step: 'loop', narration: `Read s[${i}] = ${ch}.`, panels: { s: sAt(), stack: items() }, vars: vars(i, ch) });
@@ -51,13 +63,20 @@ export const traceStack: Tracer = (input) => {
         narration: `${ch} opens a group: push it onto the stack.`,
         panels: { s: sAt(), stack: items({ [String(i)]: 'new' }) },
         vars: vars(i, ch),
-        effects: [{ kind: 'fly', from: { panel: 's', id: String(i) }, to: { panel: 'stack', id: String(i) }, label: ch }],
+        effects: [
+          { kind: 'fly', from: { panel: 's', id: String(i) }, to: { panel: 'stack', id: String(i) }, label: ch },
+        ],
       });
       continue;
     }
 
     const top = stack.at(-1);
-    const fly: Effect = { kind: 'fly', from: { panel: 's', id: String(i) }, to: { panel: 'stack', id: top ? top.id : STACK_TOP_ID }, label: ch };
+    const fly: Effect = {
+      kind: 'fly',
+      from: { panel: 's', id: String(i) },
+      to: { panel: 'stack', id: top ? top.id : STACK_TOP_ID },
+      label: ch,
+    };
     if (top && top.value === PAIRS[ch]) {
       const k = Number(top.id);
       push({
@@ -83,13 +102,20 @@ export const traceStack: Tracer = (input) => {
     const panels = { s: sAt(over), stack: items(top ? { [top.id]: 'rejected' } : {}) };
     push({
       step: 'check-top',
-      narration: top ? `${ch} can't close the ${top.value} on top: wrong kind.` : `${ch} has nothing to close: the stack is empty.`,
+      narration: top
+        ? `${ch} can't close the ${top.value} on top: wrong kind.`
+        : `${ch} has nothing to close: the stack is empty.`,
       panels,
       vars: vars(i, ch),
       effects: [fly],
       keyMoment: { label: 'Mismatch' },
     });
-    push({ step: 'fail', narration: `A bad closer means s can't be balanced, so stop here.`, panels, vars: vars(i, ch) });
+    push({
+      step: 'fail',
+      narration: `A bad closer means s can't be balanced, so stop here.`,
+      panels,
+      vars: vars(i, ch),
+    });
     push({
       step: 'return',
       narration: `Return false after reading ${plural(reads, 'character', 'characters')} of ${n}.`,
@@ -116,7 +142,10 @@ export const traceStack: Tracer = (input) => {
 
   push({
     step: 'return',
-    narration: n === 0 ? 'Nothing was opened, so nothing is left open: return true.' : 'Every closer matched and the stack is empty: return true.',
+    narration:
+      n === 0
+        ? 'Nothing was opened, so nothing is left open: return true.'
+        : 'Every closer matched and the stack is empty: return true.',
     panels: { s: stringPanel(chars, () => 'found'), stack: items() },
     vars: vars(),
     keyMoment: { label: 'All matched' },

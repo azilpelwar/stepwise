@@ -202,21 +202,29 @@ export function checkTrace(frames: Frame[], options: CheckTraceOptions): Violati
   const lastIndex = frames.length - 1;
   const last = frames[lastIndex] as Frame;
   if (first.step !== 'init') out.push({ code: 'EN-1', frame: 0, message: `first step is "${first.step}", not "init"` });
-  if (last.step !== 'return') out.push({ code: 'EN-1', frame: lastIndex, message: `last step is "${last.step}", not "return"` });
+  if (last.step !== 'return')
+    out.push({ code: 'EN-1', frame: lastIndex, message: `last step is "${last.step}", not "return"` });
   if (!('result' in last) || last.result === undefined) {
     out.push({ code: 'EN-1', frame: lastIndex, message: 'final frame has no result' });
   } else if (!compare(last.result, options.expected)) {
-    out.push({ code: 'EN-3', frame: lastIndex, message: `result ${show(last.result)} ≠ expected ${show(options.expected)}` });
+    out.push({
+      code: 'EN-3',
+      frame: lastIndex,
+      message: `result ${show(last.result)} ≠ expected ${show(options.expected)}`,
+    });
   }
 
   const declaredIds = Object.keys(options.declaredPanels).sort();
   let keyMoments = 0;
 
   frames.forEach((frame, i) => {
-    if (typeof frame.step !== 'string' || frame.step.length === 0) out.push({ code: 'EN-25', frame: i, message: 'step is empty' });
+    if (typeof frame.step !== 'string' || frame.step.length === 0)
+      out.push({ code: 'EN-25', frame: i, message: 'step is empty' });
     if (i > 0 && frame.step === 'init') out.push({ code: 'EN-1', frame: i, message: '"init" appears after frame 0' });
-    if (i < lastIndex && frame.step === 'return') out.push({ code: 'EN-1', frame: i, message: '"return" appears before the final frame' });
-    if (i < lastIndex && frame.result !== undefined) out.push({ code: 'EN-1', frame: i, message: 'result on a non-final frame' });
+    if (i < lastIndex && frame.step === 'return')
+      out.push({ code: 'EN-1', frame: i, message: '"return" appears before the final frame' });
+    if (i < lastIndex && frame.result !== undefined)
+      out.push({ code: 'EN-1', frame: i, message: 'result on a non-final frame' });
     checkNarration(frame.narration, i, out);
 
     // EN-2: full state of every declared panel, nothing else.
@@ -226,11 +234,16 @@ export function checkTrace(frames: Frame[], options: CheckTraceOptions): Violati
       const state = panels[id];
       if (!state) out.push({ code: 'EN-2', frame: i, message: `panel "${id}" is missing` });
       else if (state.kind !== options.declaredPanels[id]) {
-        out.push({ code: 'EN-2', frame: i, message: `panel "${id}" has kind "${state.kind}", declared "${options.declaredPanels[id]}"` });
+        out.push({
+          code: 'EN-2',
+          frame: i,
+          message: `panel "${id}" has kind "${state.kind}", declared "${options.declaredPanels[id]}"`,
+        });
       }
     }
     for (const id of ids) {
-      if (!Object.hasOwn(options.declaredPanels, id)) out.push({ code: 'EN-2', frame: i, message: `panel "${id}" is not declared` });
+      if (!Object.hasOwn(options.declaredPanels, id))
+        out.push({ code: 'EN-2', frame: i, message: `panel "${id}" is not declared` });
     }
     checkPanelsValid(panels, i, out);
 
@@ -242,7 +255,8 @@ export function checkTrace(frames: Frame[], options: CheckTraceOptions): Violati
       names.add(name);
       if (!isJson(value)) out.push({ code: 'EN-25', frame: i, message: `variable "${name}" is not JSON` });
     }
-    if (frame.result !== undefined && !isJson(frame.result)) out.push({ code: 'EN-25', frame: i, message: 'result is not JSON' });
+    if (frame.result !== undefined && !isJson(frame.result))
+      out.push({ code: 'EN-25', frame: i, message: 'result is not JSON' });
 
     // counter
     const counter = frame.counter;
@@ -260,9 +274,14 @@ export function checkTrace(frames: Frame[], options: CheckTraceOptions): Violati
     // key moment
     if (frame.keyMoment !== undefined) {
       const label = frame.keyMoment.label;
-      if (typeof label !== 'string' || label.trim().length === 0) out.push({ code: 'EN-25', frame: i, message: 'key moment label is empty' });
+      if (typeof label !== 'string' || label.trim().length === 0)
+        out.push({ code: 'EN-25', frame: i, message: 'key moment label is empty' });
       else if ([...label].length > MAX_KEY_MOMENT) {
-        out.push({ code: 'EN-25', frame: i, message: `key moment label "${label}" is ${[...label].length} chars (max ${MAX_KEY_MOMENT})` });
+        out.push({
+          code: 'EN-25',
+          frame: i,
+          message: `key moment label "${label}" is ${[...label].length} chars (max ${MAX_KEY_MOMENT})`,
+        });
       }
       keyMoments++;
     }
@@ -274,7 +293,8 @@ export function checkTrace(frames: Frame[], options: CheckTraceOptions): Violati
       if (![c.mine, c.optimal].every((n) => Number.isFinite(n) && n >= 0)) {
         out.push({ code: 'FR-23', frame: i, message: 'comparison values must be non-negative numbers' });
       }
-      if (!c.mineLabel || !c.optimalLabel) out.push({ code: 'FR-23', frame: i, message: 'comparison bar labels are empty' });
+      if (!c.mineLabel || !c.optimalLabel)
+        out.push({ code: 'FR-23', frame: i, message: 'comparison bar labels are empty' });
     }
 
     // EN-7
@@ -287,7 +307,11 @@ export function checkTrace(frames: Frame[], options: CheckTraceOptions): Violati
     if (!last.compare) out.push({ code: 'FR-23', frame: lastIndex, message: 'final frame has no comparison bars' });
     const label = last.keyMoment?.label;
     if (!label || !COMPARE_LABEL_RE.test(label)) {
-      out.push({ code: 'FR-23', frame: lastIndex, message: `final key moment "${label ?? ''}" is not a comparison label` });
+      out.push({
+        code: 'FR-23',
+        frame: lastIndex,
+        message: `final key moment "${label ?? ''}" is not a comparison label`,
+      });
     }
   }
   return out;
@@ -312,7 +336,10 @@ export function checkExplainer(frames: ExplainerFrame[], options: CheckExplainer
   const compare = options.compareResult ?? deepEqual;
   if (!Array.isArray(frames) || frames.length === 0) return [{ code: 'EN-8', message: 'explainer has no frames' }];
   if (frames.length < EXPLAINER_MIN_FRAMES || frames.length > EXPLAINER_MAX_FRAMES) {
-    out.push({ code: 'EN-8', message: `explainer has ${frames.length} frames (need ${EXPLAINER_MIN_FRAMES}–${EXPLAINER_MAX_FRAMES})` });
+    out.push({
+      code: 'EN-8',
+      message: `explainer has ${frames.length} frames (need ${EXPLAINER_MIN_FRAMES}–${EXPLAINER_MAX_FRAMES})`,
+    });
   }
 
   const order = (c: string) => (EXPLAINER_CHAPTERS as readonly string[]).indexOf(c);
@@ -326,18 +353,28 @@ export function checkExplainer(frames: ExplainerFrame[], options: CheckExplainer
     seen.add(f.chapter);
     checkNarration(f.narration, i, out);
     for (const [id, state] of Object.entries(f.panels ?? {})) {
-      const allowed = options.allowedPanelKinds ? options.allowedPanelKinds.includes(state.kind) : isExplainerKind(state.kind);
-      if (!allowed) out.push({ code: 'FR-15', frame: i, message: `panel "${id}" of kind "${state.kind}" is not an input/output panel` });
+      const allowed = options.allowedPanelKinds
+        ? options.allowedPanelKinds.includes(state.kind)
+        : isExplainerKind(state.kind);
+      if (!allowed)
+        out.push({
+          code: 'FR-15',
+          frame: i,
+          message: `panel "${id}" of kind "${state.kind}" is not an input/output panel`,
+        });
     }
     checkPanelsValid(f.panels ?? {}, i, out);
-    if (f.output !== undefined && !isJson(f.output)) out.push({ code: 'EN-8', frame: i, message: 'output is not JSON' });
+    if (f.output !== undefined && !isJson(f.output))
+      out.push({ code: 'EN-8', frame: i, message: 'output is not JSON' });
   });
 
   for (const c of ['input', 'goal', 'answer'] as const) {
     if (!seen.has(c)) out.push({ code: 'EN-8', message: `chapter "${c}" is missing` });
   }
-  if (options.hasWatchOut && !seen.has('watch-out')) out.push({ code: 'EN-8', message: 'chapter "watch-out" is missing' });
-  if (!options.hasWatchOut && seen.has('watch-out')) out.push({ code: 'EC-21', message: '"watch-out" chapter without a watchOut' });
+  if (options.hasWatchOut && !seen.has('watch-out'))
+    out.push({ code: 'EN-8', message: 'chapter "watch-out" is missing' });
+  if (!options.hasWatchOut && seen.has('watch-out'))
+    out.push({ code: 'EC-21', message: '"watch-out" chapter without a watchOut' });
 
   let lastAnswer = -1;
   frames.forEach((f, i) => {
@@ -345,18 +382,28 @@ export function checkExplainer(frames: ExplainerFrame[], options: CheckExplainer
   });
   if (lastAnswer >= 0) {
     const f = frames[lastAnswer] as ExplainerFrame;
-    if (f.output === undefined) out.push({ code: 'EN-8', frame: lastAnswer, message: 'final answer frame has no output' });
+    if (f.output === undefined)
+      out.push({ code: 'EN-8', frame: lastAnswer, message: 'final answer frame has no output' });
     else if (!compare(f.output, options.expected)) {
-      out.push({ code: 'EN-8', frame: lastAnswer, message: `output ${show(f.output)} ≠ expected ${show(options.expected)}` });
+      out.push({
+        code: 'EN-8',
+        frame: lastAnswer,
+        message: `output ${show(f.output)} ≠ expected ${show(options.expected)}`,
+      });
     }
   }
 
   const sn = options.scenarioNarration;
   if (sn) {
     const narr = (chapter: string) => frames.filter((f) => f.chapter === chapter).map((f) => f.narration);
-    if (!narr('goal').includes(sn.goal)) out.push({ code: 'EN-8', message: 'no goal frame uses the scenario goal narration' });
+    if (!narr('goal').includes(sn.goal))
+      out.push({ code: 'EN-8', message: 'no goal frame uses the scenario goal narration' });
     if (lastAnswer >= 0 && frames[lastAnswer]?.narration !== sn.answer) {
-      out.push({ code: 'EN-8', frame: lastAnswer, message: 'final answer frame does not use the scenario answer narration' });
+      out.push({
+        code: 'EN-8',
+        frame: lastAnswer,
+        message: 'final answer frame does not use the scenario answer narration',
+      });
     }
     if (options.hasWatchOut && sn.watchOut && !narr('watch-out').includes(sn.watchOut)) {
       out.push({ code: 'EN-8', message: 'no watch-out frame uses the scenario watch-out narration' });
@@ -401,7 +448,8 @@ export function checkStepKeys(
       if (!keys.has(k)) out.push({ code: 'EN-13', message: `${lang}: emitted step "${k}" has no marker` });
     }
     for (const k of keys) {
-      if (!onExamples.has(k)) out.push({ code: 'EN-14', message: `${lang}: step "${k}" is never emitted on an example` });
+      if (!onExamples.has(k))
+        out.push({ code: 'EN-14', message: `${lang}: step "${k}" is never emitted on an example` });
     }
   }
   return out;
@@ -420,7 +468,8 @@ function collectPointerNames(value: unknown, into: Set<string>): void {
   for (const [k, v] of Object.entries(value)) {
     if ((k === 'pointers' || k === 'tags') && Array.isArray(v)) {
       for (const p of v) {
-        if (p && typeof p === 'object' && typeof (p as { name?: unknown }).name === 'string') into.add((p as { name: string }).name);
+        if (p && typeof p === 'object' && typeof (p as { name?: unknown }).name === 'string')
+          into.add((p as { name: string }).name);
       }
     }
     collectPointerNames(v, into);
@@ -469,7 +518,10 @@ export function checkVarNames(
       const missing = ids.filter((id) => !words.has(id));
       if (missing.length > 0) {
         const what = pointers.has(name) ? 'pointer' : 'variable';
-        out.push({ code: 'EN-15', message: `${lang}: ${what} "${name}" — ${missing.map((m) => `"${m}"`).join(', ')} not in code` });
+        out.push({
+          code: 'EN-15',
+          message: `${lang}: ${what} "${name}" — ${missing.map((m) => `"${m}"`).join(', ')} not in code`,
+        });
       }
     }
   }
@@ -523,4 +575,3 @@ export function observedEffectKinds(traces: Iterable<Frame[]>): Set<string> {
   for (const frames of traces) for (const f of frames) for (const e of f.effects ?? []) seen.add(e.kind);
   return seen;
 }
-

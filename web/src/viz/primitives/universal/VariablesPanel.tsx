@@ -17,7 +17,11 @@ export type VariablesPanelProps = {
 export function VariablesPanel({ vars, previous }: VariablesPanelProps) {
   const changed = changedNames(vars, previous);
   if (vars.length === 0) {
-    return <p className="viz-muted" style={{ margin: 0, padding: '12px 20px' }}>No variables yet.</p>;
+    return (
+      <p className="viz-muted" style={{ margin: 0, padding: '12px 20px' }}>
+        No variables yet.
+      </p>
+    );
   }
   return (
     <dl className="viz-vars">

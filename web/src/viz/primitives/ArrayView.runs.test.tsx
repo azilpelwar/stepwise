@@ -46,7 +46,9 @@ describe('ArrayView `runs` step shape (P05 explainer)', () => {
 
   it('is off by default, for non-numeric cells, while arcs use the space, and for empty arrays', () => {
     expect(renderInMotion(<ArrayView state={state([3, 1, 2])} />).container.querySelector('.viz-runs')).toBeNull();
-    expect(renderInMotion(<ArrayView state={state(['b', 'a'])} runs />).container.querySelector('.viz-runs')).toBeNull();
+    expect(
+      renderInMotion(<ArrayView state={state(['b', 'a'])} runs />).container.querySelector('.viz-runs'),
+    ).toBeNull();
     const arcs = state([3, 1, 2], { arcs: [{ from: 0, to: 1, label: '3 → 1', state: 'rejected' }] });
     expect(renderInMotion(<ArrayView state={arcs} runs />).container.querySelector('.viz-runs')).toBeNull();
     const empty = renderInMotion(<ArrayView state={state([])} runs />).container;

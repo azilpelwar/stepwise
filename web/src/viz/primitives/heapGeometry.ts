@@ -33,4 +33,3 @@ export function heapGeometry(slots: number, compact: boolean) {
   const cell = (i: number): Point => ({ x: arrayX + i * (C + G), y: arrayTop });
   return { n, depth, width, height: arrayTop + C + 22, C, node, cell, rootTop: HEAP_TREE.top };
 }
-

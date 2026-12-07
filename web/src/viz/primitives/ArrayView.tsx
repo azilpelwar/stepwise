@@ -5,7 +5,19 @@
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { ArrayArc, ArrayCell, ArrayFold, ArrayPointer, ArrayRange, ArrayViewState } from '../engine/schemas/array';
-import { POINTER_STEP, arcPath, boundLabel, cellX, centerX, foldOf, foldTransform, geometry, pointerLevels, runBreaks, type Geometry } from './arrayGeometry';
+import {
+  POINTER_STEP,
+  arcPath,
+  boundLabel,
+  cellX,
+  centerX,
+  foldOf,
+  foldTransform,
+  geometry,
+  pointerLevels,
+  runBreaks,
+  type Geometry,
+} from './arrayGeometry';
 import { CellValue } from './CellValue';
 import { ANCHOR_ATTR, elementProps } from './overlay/elements';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
@@ -42,7 +54,9 @@ function Runs({ values, g }: { values: number[]; g: Geometry }) {
   const h = Math.max(10, g.cellTop - 10 - top);
   const y = (v: number) => (hi === lo ? top + h / 2 : top + (1 - (v - lo) / (hi - lo)) * h);
   const starts = [0, ...breaks];
-  const runs = starts.map((from, k) => values.slice(from, starts[k + 1] ?? values.length).map((v, j) => [centerX(g, from + j), y(v)] as const));
+  const runs = starts.map((from, k) =>
+    values.slice(from, starts[k + 1] ?? values.length).map((v, j) => [centerX(g, from + j), y(v)] as const),
+  );
   return (
     <>
       <svg className="viz-runs" aria-hidden="true" data-testid="array-runs" data-breaks={breaks.join(',')}>
@@ -96,7 +110,13 @@ function Cell({
     top: g.cellTop,
     width: g.C,
     height: g.C,
-    ...(fold ? { transform: foldTransform(g, index, fold.fold, fold.edge), transformOrigin: fold.edge === 'start' ? 'left center' : 'right center', opacity: 0.7 } : null),
+    ...(fold
+      ? {
+          transform: foldTransform(g, index, fold.fold, fold.edge),
+          transformOrigin: fold.edge === 'start' ? 'left center' : 'right center',
+          opacity: 0.7,
+        }
+      : null),
     ...(entering && enterIndex !== null ? staggerStyle(enterIndex, motion) : null),
   };
   return (
@@ -175,7 +195,15 @@ function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number {
   return width;
 }
 
-export function ArrayView({ state, panelId, tall = false, enter = false, noPointerRow = false, runs = false, rangeLabels = false }: ArrayViewProps) {
+export function ArrayView({
+  state,
+  panelId,
+  tall = false,
+  enter = false,
+  noPointerRow = false,
+  runs = false,
+  rangeLabels = false,
+}: ArrayViewProps) {
   const compact = useCompact();
   const scrollRef = useRef<HTMLDivElement>(null);
   const available = useAvailableWidth(scrollRef);
@@ -185,7 +213,9 @@ export function ArrayView({ state, panelId, tall = false, enter = false, noPoint
   const levels = pointerLevels(state.pointers, (index) => centerX(flat, index));
   const g = geometry(state, compact, tall, levels, noPointerRow, lane, available);
   const n = state.cells.length;
-  const activeIndex = state.cells.findIndex((c) => c.state === 'active' || c.state === 'compare' || c.state === 'found');
+  const activeIndex = state.cells.findIndex(
+    (c) => c.state === 'active' || c.state === 'compare' || c.state === 'found',
+  );
   const primary = state.pointers.find((p) => p.primary) ?? state.pointers[0];
   const focusIndex = primary && primary.index >= 0 && primary.index < n ? primary.index : activeIndex;
 
@@ -218,7 +248,11 @@ export function ArrayView({ state, panelId, tall = false, enter = false, noPoint
 
   return (
     <div className="viz-scroll" ref={scrollRef}>
-      <div className={`viz-arr${compact ? ' viz-compact' : ''}${!compact && g.C < 40 ? ' viz-arr-small' : ''}`} style={{ width: g.width, height: g.height }} data-panel-kind="array">
+      <div
+        className={`viz-arr${compact ? ' viz-compact' : ''}${!compact && g.C < 40 ? ' viz-arr-small' : ''}`}
+        style={{ width: g.width, height: g.height }}
+        data-panel-kind="array"
+      >
         {showRuns ? <Runs values={values as number[]} g={g} /> : null}
         {state.ranges.map((r, k) => (
           <Range key={`${r.state}-${k}`} range={r} g={g} />
@@ -256,7 +290,10 @@ export function ArrayView({ state, panelId, tall = false, enter = false, noPoint
             data-primary={p.primary ? 'true' : undefined}
             data-index={p.index}
             data-level={levels[k]}
-            style={{ top: g.ptrTop - (levels[k] ?? 0) * POINTER_STEP, transform: `translateX(${centerX(g, p.index)}px) translateX(-50%)` }}
+            style={{
+              top: g.ptrTop - (levels[k] ?? 0) * POINTER_STEP,
+              transform: `translateX(${centerX(g, p.index)}px) translateX(-50%)`,
+            }}
           >
             {p.name}
           </div>

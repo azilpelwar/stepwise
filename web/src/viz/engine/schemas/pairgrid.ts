@@ -26,7 +26,11 @@ export const pairGridStateSchema = z
     const seen = new Set<string>();
     s.cells.forEach((c, k) => {
       if (!(c.i < c.j && c.j < s.n)) {
-        ctx.addIssue({ code: 'custom', path: ['cells', k], message: `pair (${c.i}, ${c.j}) is not in the upper triangle of n = ${s.n}` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cells', k],
+          message: `pair (${c.i}, ${c.j}) is not in the upper triangle of n = ${s.n}`,
+        });
       }
       const id = `${c.i},${c.j}`;
       if (seen.has(id)) ctx.addIssue({ code: 'custom', path: ['cells', k], message: `duplicate pair (${id})` });

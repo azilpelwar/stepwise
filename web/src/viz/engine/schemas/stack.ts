@@ -30,8 +30,10 @@ export const stackStateSchema = z
   .superRefine((s, ctx) => {
     const ids = new Set<string>();
     s.items.forEach((item, i) => {
-      if (item.id === STACK_TOP_ID) ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `"${STACK_TOP_ID}" is reserved` });
-      if (ids.has(item.id)) ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `duplicate item id "${item.id}"` });
+      if (item.id === STACK_TOP_ID)
+        ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `"${STACK_TOP_ID}" is reserved` });
+      if (ids.has(item.id))
+        ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `duplicate item id "${item.id}"` });
       ids.add(item.id);
     });
   });

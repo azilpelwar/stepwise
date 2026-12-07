@@ -21,7 +21,9 @@ export const explainValidParentheses: ProblemExplainer = ({ input, scenario, wat
   const { pairs, broken } = analyze(s);
   const valid = broken === null;
   const frames: ProblemExplainerFrame[] = [];
-  const panel = (state: (k: number) => VisualState, arcs: StringArc[] = []) => ({ s: stringPanel(chars, state, { arcs }) });
+  const panel = (state: (k: number) => VisualState, arcs: StringArc[] = []) => ({
+    s: stringPanel(chars, state, { arcs }),
+  });
 
   frames.push({
     chapter: 'input',
@@ -43,7 +45,8 @@ export const explainValidParentheses: ProblemExplainer = ({ input, scenario, wat
   });
   frames.push({
     chapter: 'goal',
-    narration: scenario?.narration.goal ?? 'Every opener must be closed by the same kind, in the reverse order it was opened.',
+    narration:
+      scenario?.narration.goal ?? 'Every opener must be closed by the same kind, in the reverse order it was opened.',
     panels: panel(() => 'compare'),
     goal: GOAL,
   });
@@ -90,7 +93,12 @@ export const explainValidParentheses: ProblemExplainer = ({ input, scenario, wat
       goal: '',
     });
   } else if (n === 0) {
-    frames.push({ chapter: 'answer', narration: 'Nothing is opened, so nothing is left open or closed wrongly.', panels: panel(() => 'default'), goal: '' });
+    frames.push({
+      chapter: 'answer',
+      narration: 'Nothing is opened, so nothing is left open or closed wrongly.',
+      panels: panel(() => 'default'),
+      goal: '',
+    });
   }
 
   const finalState = (x: number): VisualState => (bad.has(x) ? 'rejected' : matched.has(x) ? 'found' : 'default');
@@ -98,7 +106,9 @@ export const explainValidParentheses: ProblemExplainer = ({ input, scenario, wat
     chapter: 'answer',
     narration:
       scenario?.narration.answer ??
-      (valid ? 'Every bracket is closed by its own kind, in order: return true.' : 'So the brackets are not balanced: return false.'),
+      (valid
+        ? 'Every bracket is closed by its own kind, in order: return true.'
+        : 'So the brackets are not balanced: return false.'),
     panels: panel(finalState, [...arcs]),
     output: valid,
     goal: '',
@@ -110,7 +120,8 @@ export const explainValidParentheses: ProblemExplainer = ({ input, scenario, wat
     frames.push({
       chapter: 'watch-out',
       narration:
-        scenario?.narration.watchOut ?? 'In ([)] each bracket has a partner of its kind, but the pairs cross, so it is invalid.',
+        scenario?.narration.watchOut ??
+        'In ([)] each bracket has a partner of its kind, but the pairs cross, so it is invalid.',
       panels: {
         s: stringPanel(cross, () => 'rejected', {
           arcs: [

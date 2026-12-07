@@ -20,7 +20,8 @@ export const nodeId = (k: number): string => `n${k}`;
 export const tagName = (name: string | undefined): string => (name ? ` (${name})` : '');
 
 /** "Typed (1)" with names, "node 1" without (EN-10). */
-export const nodeLabel = (value: number, name: string | undefined): string => (name ? `${name} (${value})` : `node ${value}`);
+export const nodeLabel = (value: number, name: string | undefined): string =>
+  name ? `${name} (${value})` : `node ${value}`;
 
 export const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -43,7 +44,12 @@ export function listPanel(
     nullStart: true,
     nodes: values.map((value, k) => {
       const to = next[k];
-      const node: ListNodeState = { id: nodeId(k), value, state: state(k), next: to === null || to === undefined ? null : nodeId(to) };
+      const node: ListNodeState = {
+        id: nodeId(k),
+        value,
+        state: state(k),
+        next: to === null || to === undefined ? null : nodeId(to),
+      };
       const name = names[k];
       if (name) node.name = name;
       const side = nullAt[k];

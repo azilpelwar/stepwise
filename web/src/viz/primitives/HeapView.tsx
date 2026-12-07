@@ -42,7 +42,12 @@ function Node({ item, index, at, panelId }: { item: HeapItem; index: number; at:
   const motion = useVizMotion();
   const entering = useMountValue(motion.effects);
   const appear = item.state === 'new' ? { [APPEAR_ATTR]: '' } : {};
-  const style: CSSProperties = { left: at.x - TREE.node / 2, top: at.y - TREE.node / 2, width: TREE.node, height: TREE.node };
+  const style: CSSProperties = {
+    left: at.x - TREE.node / 2,
+    top: at.y - TREE.node / 2,
+    width: TREE.node,
+    height: TREE.node,
+  };
   return (
     <div
       className={`viz-cell viz-heap-node${entering ? ` ${MOTION_CLASS.enter}` : ''}`}
@@ -67,7 +72,19 @@ function Node({ item, index, at, panelId }: { item: HeapItem; index: number; at:
   );
 }
 
-function Cell({ item, index, at, size, panelId }: { item: HeapItem; index: number; at: Point; size: number; panelId?: string }) {
+function Cell({
+  item,
+  index,
+  at,
+  size,
+  panelId,
+}: {
+  item: HeapItem;
+  index: number;
+  at: Point;
+  size: number;
+  panelId?: string;
+}) {
   const style: CSSProperties = { left: at.x, top: at.y, width: size, height: size };
   return (
     <div
@@ -169,7 +186,11 @@ export function HeapView({ state, panelId }: HeapViewProps) {
         ))}
         {Array.from({ length: g.n }, (_, i) =>
           i < size ? null : (
-            <div key={`slot-${i}`} className="viz-slot viz-heap-slot" style={{ left: g.cell(i).x, top: g.cell(i).y, width: g.C, height: g.C }}>
+            <div
+              key={`slot-${i}`}
+              className="viz-slot viz-heap-slot"
+              style={{ left: g.cell(i).x, top: g.cell(i).y, width: g.C, height: g.C }}
+            >
               <span className="viz-ix">{i}</span>
             </div>
           ),
@@ -184,7 +205,12 @@ export function HeapView({ state, panelId }: HeapViewProps) {
             style={{ left: root.x - TREE.node / 2, top: 0 }}
             data-evicted="true"
           >
-            <div className="viz-cell viz-heap-node" data-state="rejected" style={{ position: 'relative', width: TREE.node, height: TREE.node }} {...elementProps(panelId, EVICTED_ID)}>
+            <div
+              className="viz-cell viz-heap-node"
+              data-state="rejected"
+              style={{ position: 'relative', width: TREE.node, height: TREE.node }}
+              {...elementProps(panelId, EVICTED_ID)}
+            >
               <CellValue value={ev.value} struck />
               {ev.sub !== undefined ? <span className="viz-heap-sub">{ev.sub}</span> : null}
             </div>
@@ -198,4 +224,3 @@ export function HeapView({ state, panelId }: HeapViewProps) {
     </div>
   );
 }
-

@@ -41,15 +41,18 @@ export const traceRecursive: Tracer = (input, options) => {
     { name: 'head', index: head < 0 ? n : head, primary: true },
     ...(newHead === undefined ? [] : [{ name: 'newHead', index: newHead }]),
   ];
-  const states = (head: number, newHead?: number) => (k: number): VisualState =>
-    k === newHead ? 'found' : k === head ? 'active' : 'default';
+  const states =
+    (head: number, newHead?: number) =>
+    (k: number): VisualState =>
+      k === newHead ? 'found' : k === head ? 'active' : 'default';
   const vars = (head: number, newHead?: number): Frame['vars'] => [
     ['head', valueAt(head)],
     ['newHead', newHead === undefined ? '—' : valueAt(newHead)],
   ];
   const listAt = (head: number, newHead?: number) =>
     listPanel(values, next, states(head, newHead), names, { pointers: pointers(head, newHead) });
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: RECURSIVE_COUNTER, value: calls } });
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: RECURSIVE_COUNTER, value: calls } });
   const call = (k: number) => {
     stack.push(k);
     calls++;

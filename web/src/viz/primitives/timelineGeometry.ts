@@ -48,13 +48,17 @@ export function eventRows(
   const rows = new Array<number>(events.length).fill(0);
   const ordered = events
     .map((_, k) => k)
-    .sort((a, b) => (events[a]!.at - events[b]!.at) || (events[a]?.order ?? Infinity) - (events[b]?.order ?? Infinity) || a - b);
+    .sort(
+      (a, b) =>
+        events[a]!.at - events[b]!.at || (events[a]?.order ?? Infinity) - (events[b]?.order ?? Infinity) || a - b,
+    );
   const px = (at: number) => (axis && width > 0 ? (timelinePct(axis, at) / 100) * width : NaN);
   const rowEnds: Array<{ at: number; right: number }> = [];
   for (const k of ordered) {
     const e = events[k]!;
     const x = px(e.at);
-    const free = (r: { at: number; right: number }) => (Number.isNaN(x) ? r.at !== e.at : x - TIMELINE_EVENT_W / 2 >= r.right + 2);
+    const free = (r: { at: number; right: number }) =>
+      Number.isNaN(x) ? r.at !== e.at : x - TIMELINE_EVENT_W / 2 >= r.right + 2;
     let row = rowEnds.findIndex(free);
     if (row < 0) row = rowEnds.length;
     rowEnds[row] = { at: e.at, right: Number.isNaN(x) ? 0 : x + TIMELINE_EVENT_W / 2 };

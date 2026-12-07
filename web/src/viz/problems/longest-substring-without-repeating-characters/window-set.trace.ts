@@ -33,11 +33,17 @@ export const traceWindowSet: Tracer = (input, options = {}) => {
   /** Window band from `left` to `to` (none when empty) and the ghost "best" band when it differs. */
   const bands = (to: number): StringRange[] => {
     const out: StringRange[] = [];
-    if (bestSpan && !(bestSpan.from === left && bestSpan.to === to)) out.push({ from: bestSpan.from, to: bestSpan.to, state: 'ghost' });
+    if (bestSpan && !(bestSpan.from === left && bestSpan.to === to))
+      out.push({ from: bestSpan.from, to: bestSpan.to, state: 'ghost' });
     if (to >= left) out.push({ from: left, to, state: 'range' });
     return out;
   };
-  const sPanel = (right: number, windowTo: number, over: Record<number, VisualState> = {}, primary: 'left' | 'right' = 'right'): StringViewState =>
+  const sPanel = (
+    right: number,
+    windowTo: number,
+    over: Record<number, VisualState> = {},
+    primary: 'left' | 'right' = 'right',
+  ): StringViewState =>
     textPanel(s, names, (k) => over[k] ?? (k < left ? 'done' : k === right ? 'active' : 'default'), {
       pointers: [
         { name: 'left', index: left, ...(primary === 'left' ? { primary: true } : {}) },
@@ -50,8 +56,14 @@ export const traceWindowSet: Tracer = (input, options = {}) => {
 
   push({
     step: 'init',
-    narration: n === 0 ? 'Start with an empty window. s is empty, so there is nothing to read.' : 'Start with an empty window: left = 0, best = 0. right will read s one character at a time.',
-    panels: { s: textPanel(s, names, () => 'default', { pointers: n === 0 ? [] : [{ name: 'left', index: 0 }] }), window: setPanel() },
+    narration:
+      n === 0
+        ? 'Start with an empty window. s is empty, so there is nothing to read.'
+        : 'Start with an empty window: left = 0, best = 0. right will read s one character at a time.',
+    panels: {
+      s: textPanel(s, names, () => 'default', { pointers: n === 0 ? [] : [{ name: 'left', index: 0 }] }),
+      window: setPanel(),
+    },
     vars: vars(),
   });
 
@@ -70,7 +82,10 @@ export const traceWindowSet: Tracer = (input, options = {}) => {
       push({
         step: 'shrink',
         narration: `${quote(ch)} is already in the window (at ${copy}). Shrink from the left until it is gone.`,
-        panels: { s: sPanel(right, right - 1, { [copy]: 'rejected', [right]: 'compare' }), window: setPanel({ [ch]: 'rejected' }) },
+        panels: {
+          s: sPanel(right, right - 1, { [copy]: 'rejected', [right]: 'compare' }),
+          window: setPanel({ [ch]: 'rejected' }),
+        },
         vars: vars(right),
         keyMoment: { label: 'Repeat found' },
       });
@@ -79,7 +94,10 @@ export const traceWindowSet: Tracer = (input, options = {}) => {
         window.splice(window.indexOf(gone), 1);
         left++;
         moves++;
-        const leaving = mapPanel([...window.map((c): HashMapRow => ({ key: c, state: 'default' })), { key: gone, state: 'rejected' }]);
+        const leaving = mapPanel([
+          ...window.map((c): HashMapRow => ({ key: c, state: 'default' })),
+          { key: gone, state: 'rejected' },
+        ]);
         push({
           step: 'shrink',
           narration: window.includes(ch)

@@ -25,7 +25,9 @@ describe('heap schema (VS-22)', () => {
 
   it('rejects duplicate or reserved ids and more items than slots', () => {
     expect(validatePanel(heap([1, 1]))).toMatchObject({ ok: false });
-    expect(validatePanel({ kind: 'heap', items: [{ id: '@0', value: 1, state: 'default' }] })).toMatchObject({ ok: false });
+    expect(validatePanel({ kind: 'heap', items: [{ id: '@0', value: 1, state: 'default' }] })).toMatchObject({
+      ok: false,
+    });
     expect(validatePanel(heap([1, 2, 3], { slots: 2 }))).toMatchObject({ ok: false });
   });
 });
@@ -70,7 +72,10 @@ describe('HeapView', () => {
   });
 
   it('shows the evicted root struck, labelled "evicted"', () => {
-    const { container } = renderInMotion(<HeapView state={heap([4], { evicted: { id: '2', value: 2, sub: '×1' } })} panelId="heap" />, 'forward-one');
+    const { container } = renderInMotion(
+      <HeapView state={heap([4], { evicted: { id: '2', value: 2, sub: '×1' } })} panelId="heap" />,
+      'forward-one',
+    );
     const ev = container.querySelector('[data-evicted]')!;
     expect(ev).toHaveTextContent('evicted');
     expect(ev.querySelector('s')).toHaveTextContent('2');
@@ -90,7 +95,18 @@ describe('HeapView', () => {
     try {
       const r = renderInMotion(<HeapView state={heap([4, 1])} />, 'forward-one');
       anim.animations.length = 0;
-      r.rerenderIn(<HeapView state={{ kind: 'heap', items: [{ id: '1', value: 1, state: 'compare' }, { id: '4', value: 4, state: 'compare' }] }} />, 'forward-one');
+      r.rerenderIn(
+        <HeapView
+          state={{
+            kind: 'heap',
+            items: [
+              { id: '1', value: 1, state: 'compare' },
+              { id: '4', value: 4, state: 'compare' },
+            ],
+          }}
+        />,
+        'forward-one',
+      );
       expect(anim.animations).toHaveLength(4);
       const mids = anim.animations.map((a) => a.keyframes[1]?.transform);
       expect(new Set(mids).size).toBe(4);

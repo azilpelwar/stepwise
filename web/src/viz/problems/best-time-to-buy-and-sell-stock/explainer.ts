@@ -34,7 +34,9 @@ export const explainStock: ProblemExplainer = ({ input, scenario, watchOut }) =>
   const day = (k: number) => dayLabel(names, k);
   const time = (hidden: boolean) => ({ label: TIME, ...(hidden ? { hidden: true } : {}) });
   const answerState = (k: number): VisualState => (trade && (k === trade.buy || k === trade.sell) ? 'found' : 'done');
-  const brackets: SeriesBracket[] = trade ? [{ from: trade.buy, to: trade.sell, label: signed(trade.profit), state: 'found' }] : [];
+  const brackets: SeriesBracket[] = trade
+    ? [{ from: trade.buy, to: trade.sell, label: signed(trade.profit), state: 'found' }]
+    : [];
 
   const frames: ProblemExplainerFrame[] = [
     {
@@ -70,7 +72,9 @@ export const explainStock: ProblemExplainer = ({ input, scenario, watchOut }) =>
     },
     {
       chapter: 'answer',
-      narration: scenario?.narration.answer ?? (trade ? `The answer is that profit: ${best}.` : 'So the answer is 0: do not trade.'),
+      narration:
+        scenario?.narration.answer ??
+        (trade ? `The answer is that profit: ${best}.` : 'So the answer is 0: do not trade.'),
       panels: { prices: pricesPanel(prices, answerState, names, { brackets, timeArrow: time(false) }) },
       output: best,
       goal: '',
@@ -87,13 +91,25 @@ export const explainStock: ProblemExplainer = ({ input, scenario, watchOut }) =>
       chapter: 'watch-out',
       narration: scenario?.narration.watchOut ?? generic,
       panels: {
-        prices: pricesPanel(prices, (k) => (pair && (k === pair.low || k === pair.high) ? 'rejected' : answerState(k)), names, {
-          brackets,
-          timeArrow: time(false),
-          arrows: pair
-            ? [{ from: pair.low, to: pair.high, label: pair.gain > 0 ? `${signed(pair.gain)}: sell before buy` : 'sell before buy', state: 'rejected' }]
-            : [],
-        }),
+        prices: pricesPanel(
+          prices,
+          (k) => (pair && (k === pair.low || k === pair.high) ? 'rejected' : answerState(k)),
+          names,
+          {
+            brackets,
+            timeArrow: time(false),
+            arrows: pair
+              ? [
+                  {
+                    from: pair.low,
+                    to: pair.high,
+                    label: pair.gain > 0 ? `${signed(pair.gain)}: sell before buy` : 'sell before buy',
+                    state: 'rejected',
+                  },
+                ]
+              : [],
+          },
+        ),
       },
       output: best,
       goal: '',

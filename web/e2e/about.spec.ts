@@ -76,7 +76,9 @@ test.describe('About (FR-43, FR-44, AC-10)', () => {
     await page.goto('/about');
     await expect(page.getByRole('heading', { level: 1, name: 'About Stepwise' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main mobile' })).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
     await expectAxeClean(page);
     await page.screenshot({ path: `${SHOTS}/about-375.png`, fullPage: true });

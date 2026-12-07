@@ -23,8 +23,8 @@
 | S19 | P11 LCS | slice | problem:longest-common-subsequence | w8 | done | |
 | S20 | P12 merge intervals | slice | problem:merge-intervals | w8 | done | owns TimelineView |
 | S21 | P13 top k | slice | problem:top-k-frequent-elements | w8 | done | owns HeapView, BucketView |
-| S22 | P08 islands | slice | problem:number-of-islands | w9 | todo | owns GridView |
-| S23 | P09 course schedule | slice | problem:course-schedule | w9 | todo | owns GraphView |
+| S22 | P08 islands | slice | problem:number-of-islands | w9 | done | owns GridView |
+| S23 | P09 course schedule | slice | problem:course-schedule | w9 | done | owns GraphView |
 | S24 | visual regression + perf | ui-slice | visual-regression | | todo | EN-27, AC-9, NFR-1 |
 | S25 | edge cases | edge-cases | | harden-1 | todo | |
 | S26 | security audit | security-audit | | harden-1 | todo | |

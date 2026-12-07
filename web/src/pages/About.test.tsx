@@ -50,13 +50,7 @@ describe('About (FR-43, FR-44)', () => {
     const table = within(section('Player shortcuts')).getByRole('table', { name: 'Player keyboard shortcuts' });
     const rows = within(table).getAllByRole('row').slice(1);
     const keys = rows.map((r) => [...r.querySelectorAll('td')[0]!.querySelectorAll('kbd')].map((k) => k.textContent));
-    expect(keys).toEqual([
-      ['Space'],
-      ['←', '→'],
-      ['Home', 'End'],
-      ['Shift', '←', 'Shift', '→'],
-      ['←', '→'],
-    ]);
+    expect(keys).toEqual([['Space'], ['←', '→'], ['Home', 'End'], ['Shift', '←', 'Shift', '→'], ['←', '→']]);
     expect(rows[0]).toHaveTextContent(/Play or pause/);
     expect(rows[3]).toHaveTextContent(/key moment/);
     expect(rows[4]).toHaveTextContent(/scrubber/);
@@ -97,7 +91,10 @@ describe('About (FR-43, FR-44)', () => {
       expect(a).toHaveAttribute('rel', 'noopener noreferrer');
     }
     expect(built).not.toHaveTextContent('docs/auto/REPORT.md');
-    const sentences = built.querySelector('p')!.textContent!.split(/(?<=\.)\s+/).filter(Boolean);
+    const sentences = built
+      .querySelector('p')!
+      .textContent!.split(/(?<=\.)\s+/)
+      .filter(Boolean);
     expect(sentences.length).toBeGreaterThanOrEqual(3);
     expect(sentences.length).toBeLessThanOrEqual(5);
   });

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { keyToAction } from './usePlayerKeys';
 
-const key = (k: string, extra: Partial<KeyboardEvent> = {}) => ({ key: k, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...extra });
+const key = (k: string, extra: Partial<KeyboardEvent> = {}) => ({
+  key: k,
+  shiftKey: false,
+  altKey: false,
+  ctrlKey: false,
+  metaKey: false,
+  ...extra,
+});
 const el = (html: string) => {
   const d = document.createElement('div');
   d.innerHTML = html;
@@ -29,7 +36,9 @@ describe('player shortcuts (FR-24..FR-28)', () => {
     expect(keyToAction(key('ArrowRight'), el('<input type="range">'))).toBeNull();
     expect(keyToAction(key(' '), el('<textarea></textarea>'))).toBeNull();
     expect(keyToAction(key('Home'), el('<select></select>'))).toBeNull();
-    expect(keyToAction(key('ArrowRight'), el('<div role="tablist"><button role="tab">P</button></div>').firstElementChild)).toBeNull();
+    expect(
+      keyToAction(key('ArrowRight'), el('<div role="tablist"><button role="tab">P</button></div>').firstElementChild),
+    ).toBeNull();
   });
 
   it('leaves ←/→/Home/End to scroll regions (code, complexity table, data-native-keys); Space still toggles', () => {

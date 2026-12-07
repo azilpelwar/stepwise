@@ -135,8 +135,7 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
   const push = (context: string, list: Violation[]) => {
     for (const v of list) violations.push({ ...v, context: v.context ? `${context} · ${v.context}` : context });
   };
-  const compare: ResultComparator =
-    options.compareResult ?? (options.orderInsensitive ? unorderedEqual : deepEqual);
+  const compare: ResultComparator = options.compareResult ?? (options.orderInsensitive ? unorderedEqual : deepEqual);
 
   const dir = join(options.contentDir ?? DEFAULT_CONTENT_DIR, 'problems', options.slug);
   const meta = loadMeta(join(dir, 'meta.json'), violations);
@@ -146,12 +145,16 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
   const metaKeys = meta.approaches.map((a) => a.key).sort();
   const givenKeys = options.approaches.map((a) => a.key).sort();
   if (!deepEqual(metaKeys, givenKeys)) {
-    push('meta.json', [{ code: 'FR-46', message: `approaches ${JSON.stringify(metaKeys)} ≠ tested ${JSON.stringify(givenKeys)}` }]);
+    push('meta.json', [
+      { code: 'FR-46', message: `approaches ${JSON.stringify(metaKeys)} ≠ tested ${JSON.stringify(givenKeys)}` },
+    ]);
   }
   const defaults = meta.approaches.filter((a) => a.isDefault === true);
-  if (defaults.length !== 1) push('meta.json', [{ code: 'FR-46', message: `${defaults.length} default approaches (need 1)` }]);
+  if (defaults.length !== 1)
+    push('meta.json', [{ code: 'FR-46', message: `${defaults.length} default approaches (need 1)` }]);
   const defaultKey = defaults[0]?.key;
-  if (meta.examples.length !== 3) push('meta.json', [{ code: 'FR-48', message: `${meta.examples.length} examples (need 3)` }]);
+  if (meta.examples.length !== 3)
+    push('meta.json', [{ code: 'FR-48', message: `${meta.examples.length} examples (need 3)` }]);
   const hasWatchOut = typeof meta.watchOut === 'string' && meta.watchOut.length > 0;
   const multi = options.approaches.length > 1;
 
@@ -167,7 +170,13 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
     allTraces.set(a.key, []);
   }
 
-  const runTrace = (a: ApproachUnderTest, input: ProblemInput, expected: Json, context: string, names?: Scenario['names']) => {
+  const runTrace = (
+    a: ApproachUnderTest,
+    input: ProblemInput,
+    expected: Json,
+    context: string,
+    names?: Scenario['names'],
+  ) => {
     const frames = safely(
       () => a.trace(structuredClone(input), names ? { names } : {}),
       (e) => push(context, [{ code: 'EN-6', message: `tracer threw: ${errText(e)}` }]),
@@ -195,16 +204,30 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
     const label = ex.label ?? `Example ${n + 1}`;
     stats.examples++;
     if (options.inputs.validate) {
-      const v = safely(() => options.inputs.validate?.(ex.input), (e) => push(label, [{ code: 'EN-21', message: `validate threw: ${errText(e)}` }]));
+      const v = safely(
+        () => options.inputs.validate?.(ex.input),
+        (e) => push(label, [{ code: 'EN-21', message: `validate threw: ${errText(e)}` }]),
+      );
       if (v && !v.ok) push(label, [{ code: 'EN-21', message: `example input rejected: ${JSON.stringify(v.errors)}` }]);
     }
-    const ref = safely(() => options.reference(structuredClone(ex.input)), (e) => push(label, [{ code: 'EN-22', message: `reference threw: ${errText(e)}` }]));
+    const ref = safely(
+      () => options.reference(structuredClone(ex.input)),
+      (e) => push(label, [{ code: 'EN-22', message: `reference threw: ${errText(e)}` }]),
+    );
     if (ref !== undefined && !compare(ref, ex.expected)) {
-      push(label, [{ code: 'EN-22', message: `reference ${JSON.stringify(ref)} ≠ expected ${JSON.stringify(ex.expected)}` }]);
+      push(label, [
+        { code: 'EN-22', message: `reference ${JSON.stringify(ref)} ≠ expected ${JSON.stringify(ex.expected)}` },
+      ]);
     }
 
     const explainerFrames = safely(
-      () => options.explainer({ input: structuredClone(ex.input), expected: ex.expected, scenario: ex.scenario ?? null, watchOut: meta.watchOut ?? null }),
+      () =>
+        options.explainer({
+          input: structuredClone(ex.input),
+          expected: ex.expected,
+          scenario: ex.scenario ?? null,
+          watchOut: meta.watchOut ?? null,
+        }),
       (e) => push(`${label} · explainer`, [{ code: 'EN-6', message: `explainer threw: ${errText(e)}` }]),
     );
     if (explainerFrames) {
@@ -218,7 +241,9 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
         }),
       );
       if (options.leadPanel && !explainerFrames.every((f) => options.leadPanel! in f.panels)) {
-        push(`${label} · explainer`, [{ code: 'EN-9', message: `lead panel "${options.leadPanel}" missing from a frame` }]);
+        push(`${label} · explainer`, [
+          { code: 'EN-9', message: `lead panel "${options.leadPanel}" missing from a frame` },
+        ]);
       }
     }
 
@@ -229,7 +254,10 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
       for (const f of frames) emittedExamples.get(a.key)?.add(f.step);
       exampleTraces.get(a.key)?.push(frames);
       // EN-6: deterministic.
-      const again = safely(() => a.trace(structuredClone(ex.input), ex.scenario?.names ? { names: ex.scenario.names } : {}), () => undefined);
+      const again = safely(
+        () => a.trace(structuredClone(ex.input), ex.scenario?.names ? { names: ex.scenario.names } : {}),
+        () => undefined,
+      );
       if (!deepEqual(JSON.parse(JSON.stringify(frames)), JSON.parse(JSON.stringify(again ?? null)))) {
         push(ctx, [{ code: 'EN-6', message: 'tracing the same input twice gave different frames' }]);
       }
@@ -241,16 +269,32 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
   // ---- random inputs (EN-13, EN-22)
   for (const seed of seedList(options.randomCount ?? 200, options.seedBase ?? 1)) {
     const ctx = `random seed ${seed}`;
-    const input = safely(() => options.inputs.randomValid(seed), (e) => push(ctx, [{ code: 'EN-22', message: `randomValid threw: ${errText(e)}` }]));
+    const input = safely(
+      () => options.inputs.randomValid(seed),
+      (e) => push(ctx, [{ code: 'EN-22', message: `randomValid threw: ${errText(e)}` }]),
+    );
     if (!input) continue;
     stats.randomInputs++;
     if (options.inputs.validate) {
-      const v = safely(() => options.inputs.validate?.(input), (e) => push(ctx, [{ code: 'EN-21', message: `validate threw: ${errText(e)}` }]));
-      if (v && !v.ok) push(ctx, [{ code: 'EN-21', message: `randomValid produced an invalid input ${JSON.stringify(input)}: ${JSON.stringify(v.errors)}` }]);
+      const v = safely(
+        () => options.inputs.validate?.(input),
+        (e) => push(ctx, [{ code: 'EN-21', message: `validate threw: ${errText(e)}` }]),
+      );
+      if (v && !v.ok)
+        push(ctx, [
+          {
+            code: 'EN-21',
+            message: `randomValid produced an invalid input ${JSON.stringify(input)}: ${JSON.stringify(v.errors)}`,
+          },
+        ]);
     }
-    const expected = safely(() => options.reference(structuredClone(input)), (e) => push(ctx, [{ code: 'EN-22', message: `reference threw: ${errText(e)}` }]));
+    const expected = safely(
+      () => options.reference(structuredClone(input)),
+      (e) => push(ctx, [{ code: 'EN-22', message: `reference threw: ${errText(e)}` }]),
+    );
     if (expected === undefined) continue;
-    for (const a of options.approaches) runTrace(a, input, expected, `${ctx} · ${a.key} · input ${JSON.stringify(input)}`);
+    for (const a of options.approaches)
+      runTrace(a, input, expected, `${ctx} · ${a.key} · input ${JSON.stringify(input)}`);
   }
 
   // ---- snippets (EN-13, EN-14, EN-15)
@@ -261,18 +305,25 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
       const file = join(dir, `${a.key}.${LANGUAGE_EXTENSIONS[lang]}`);
       if (!existsSync(file)) continue;
       const source = readFileSync(file, 'utf8');
-      const parsed = safely(() => parseSnippet(source, lang), (e) => push(`${a.key}.${LANGUAGE_EXTENSIONS[lang]}`, [{ code: 'EN-12', message: errText(e) }]));
+      const parsed = safely(
+        () => parseSnippet(source, lang),
+        (e) => push(`${a.key}.${LANGUAGE_EXTENSIONS[lang]}`, [{ code: 'EN-12', message: errText(e) }]),
+      );
       if (!parsed) continue;
       keys[lang] = parsed.stepKeys;
       code[lang] = source;
     }
-    push(`${a.key} · step keys`, checkStepKeys({ all: emittedAll.get(a.key) ?? [], examples: emittedExamples.get(a.key) ?? [] }, keys));
+    push(
+      `${a.key} · step keys`,
+      checkStepKeys({ all: emittedAll.get(a.key) ?? [], examples: emittedExamples.get(a.key) ?? [] }, keys),
+    );
     push(`${a.key} · names`, checkVarNames(exampleTraces.get(a.key) ?? [], code));
 
     // Declared motions vs played engine effects.
     const played = observedEffectKinds(allTraces.get(a.key) ?? []);
     for (const k of played) {
-      if (!a.effectKinds.includes(k)) push(`${a.key} · signature`, [{ code: 'EN-26', message: `plays "${k}" but does not declare it` }]);
+      if (!a.effectKinds.includes(k))
+        push(`${a.key} · signature`, [{ code: 'EN-26', message: `plays "${k}" but does not declare it` }]);
     }
     for (const k of a.effectKinds) {
       if ((EFFECT_KINDS as readonly string[]).includes(k) && !played.has(k)) {
@@ -291,7 +342,10 @@ export function runProblemChecks(options: ProblemCheckOptions): ProblemCheckRepo
 export function formatViolations(violations: readonly Violation[], limit = 25): string {
   const lines = violations
     .slice(0, limit)
-    .map((v) => `- [${v.code}]${v.context ? ` ${v.context}` : ''}${v.frame !== undefined ? ` · frame ${v.frame}` : ''}: ${v.message}`);
+    .map(
+      (v) =>
+        `- [${v.code}]${v.context ? ` ${v.context}` : ''}${v.frame !== undefined ? ` · frame ${v.frame}` : ''}: ${v.message}`,
+    );
   if (violations.length > limit) lines.push(`… and ${violations.length - limit} more`);
   return lines.join('\n');
 }
@@ -300,7 +354,9 @@ export function formatViolations(violations: readonly Violation[], limit = 25): 
 export function assertProblemChecks(options: ProblemCheckOptions): ProblemCheckReport {
   const report = runProblemChecks(options);
   if (report.violations.length > 0) {
-    throw new Error(`${options.slug}: ${report.violations.length} violation(s)\n${formatViolations(report.violations)}`);
+    throw new Error(
+      `${options.slug}: ${report.violations.length} violation(s)\n${formatViolations(report.violations)}`,
+    );
   }
   return report;
 }

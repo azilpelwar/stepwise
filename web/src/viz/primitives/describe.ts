@@ -10,16 +10,20 @@ import { describeCalls } from './callStackDescribe';
 import { formatValue } from './format';
 import { describeList } from './listGeometry';
 import { describeQueue } from './queueDescribe';
+import { describeGrid } from './gridDescribe';
+import { describeGraph } from './graphGeometry';
 import { describeTree } from './treeGeometry';
 import { describeTimeline } from './timelineDescribe';
 
-const pointerBound = (index: number, length: number) => (index === -1 ? ' (before start)' : index === length ? ' (past end)' : '');
+const pointerBound = (index: number, length: number) =>
+  index === -1 ? ' (before start)' : index === length ? ' (past end)' : '';
 
 function describeString(id: string, state: PanelState): string[] {
   const s = state as StringViewState;
   const cells = (s.cells ?? []).filter((c) => !c.exit);
   const parts = [`${id} = ${JSON.stringify(cells.map((c) => c.value).join(''))}`];
-  for (const p of s.pointers ?? []) parts.push(`${p.name} = ${p.index}${pointerBound(p.index, (s.cells ?? []).length)}`);
+  for (const p of s.pointers ?? [])
+    parts.push(`${p.name} = ${p.index}${pointerBound(p.index, (s.cells ?? []).length)}`);
   return parts;
 }
 
@@ -46,7 +50,9 @@ export function describeDp(id: string, state: PanelState): string[] {
   const parts =
     rows.length <= 1
       ? [`${id} = [${(rows[0]?.cells ?? []).map((c) => cell(c.value)).join(', ')}]`]
-      : [`${id}: ${rows.map((r, k) => `${r.label || `row ${k}`} [${r.cells.map((c) => cell(c.value)).join(', ')}]`).join('; ')}`];
+      : [
+          `${id}: ${rows.map((r, k) => `${r.label || `row ${k}`} [${r.cells.map((c) => cell(c.value)).join(', ')}]`).join('; ')}`,
+        ];
   for (const t of s.tags ?? []) parts.push(`${t.name} = ${t.col}`);
   for (const p of s.paths ?? []) if (p.label) parts.push(p.label);
   return parts;
@@ -68,7 +74,8 @@ function describeRtree(id: string, state: PanelState): string[] {
 
 function describeHeap(id: string, state: PanelState): string[] {
   const s = state as HeapViewState;
-  const item = (i: { value: unknown; sub?: unknown }) => `${formatValue(i.value as never)}${i.sub !== undefined && i.sub !== null ? ` (${formatValue(i.sub as never)})` : ''}`;
+  const item = (i: { value: unknown; sub?: unknown }) =>
+    `${formatValue(i.value as never)}${i.sub !== undefined && i.sub !== null ? ` (${formatValue(i.sub as never)})` : ''}`;
   const items = s.items ?? [];
   const parts = [items.length === 0 ? `${id}: empty` : `${id}: ${items.map(item).join(', ')} (root first)`];
   if (s.limit !== undefined) parts.push(`size ${items.length} of at most ${s.limit}`);
@@ -80,7 +87,9 @@ function describeBucket(id: string, state: PanelState): string[] {
   const s = state as BucketViewState;
   const bins = (s.bins ?? []).filter((b) => b.items.length > 0);
   const parts = [
-    bins.length === 0 ? `${id}: all empty` : `${id}: ${bins.map((b) => `${b.label} [${b.items.map((i) => formatValue(i.value as never)).join(', ')}]`).join('; ')}`,
+    bins.length === 0
+      ? `${id}: all empty`
+      : `${id}: ${bins.map((b) => `${b.label} [${b.items.map((i) => formatValue(i.value as never)).join(', ')}]`).join('; ')}`,
   ];
   for (const p of s.pointers ?? []) parts.push(`${p.name} at ${s.bins?.[p.index]?.label ?? p.index}`);
   return parts;
@@ -138,6 +147,10 @@ export function describeFrame(narration: string, panels: Record<string, PanelSta
       parts.push(...describeRtree(id, state));
     } else if (state.kind === 'tree') {
       parts.push(...describeTree(id, state));
+    } else if (state.kind === 'graph') {
+      parts.push(...describeGraph(id, state));
+    } else if (state.kind === 'grid') {
+      parts.push(...describeGrid(id, state));
     } else if (state.kind === 'queue') {
       parts.push(...describeQueue(id, state));
     } else if (state.kind === 'timeline') {

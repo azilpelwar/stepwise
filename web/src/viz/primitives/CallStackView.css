@@ -74,3 +74,13 @@
   font: 400 12px var(--viz-sans);
   color: var(--ds-text-muted);
 }
+.viz-call-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  border-radius: 8px;
+  border: 1px dashed var(--ds-border-strong);
+  font: 400 12px var(--viz-sans);
+  color: var(--ds-text-muted);
+}

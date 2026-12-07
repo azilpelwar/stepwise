@@ -1,7 +1,19 @@
 import { useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { Difficulty, Pattern, ProblemListItem } from '@/api/types';
-import { Alert, Button, Card, CardHeader, EmptyState, Icon, Input, PageShell, Select, Skeleton, StatusDot } from '@/components/ui';
+import {
+  Alert,
+  Button,
+  Card,
+  CardHeader,
+  EmptyState,
+  Icon,
+  Input,
+  PageShell,
+  Select,
+  Skeleton,
+  StatusDot,
+} from '@/components/ui';
 import { ChipGroup } from '@/components/ui/ChipGroup';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { useCatalog } from '@/hooks/useCatalog';
@@ -121,7 +133,10 @@ export function Catalogue() {
       }
       actions={actions}
     >
-      <section aria-label="Filters" className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] lg:flex lg:flex-wrap lg:items-start lg:gap-x-5 lg:gap-y-4 xl:flex-nowrap">
+      <section
+        aria-label="Filters"
+        className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] lg:flex lg:flex-wrap lg:items-start lg:gap-x-5 lg:gap-y-4 xl:flex-nowrap"
+      >
         <div className="lg:w-56 lg:shrink-0">
           <Input
             label="Search"
@@ -141,7 +156,10 @@ export function Catalogue() {
             label="Pattern"
             value={filters.pattern ?? 'all'}
             onChange={(e) => update({ pattern: e.target.value === 'all' ? null : e.target.value })}
-            options={[{ value: 'all', label: 'All patterns' }, ...(patterns ?? []).map((p) => ({ value: p.slug, label: p.name }))]}
+            options={[
+              { value: 'all', label: 'All patterns' },
+              ...(patterns ?? []).map((p) => ({ value: p.slug, label: p.name })),
+            ]}
           />
         </div>
         <ChipGroup
@@ -222,7 +240,11 @@ function PatternCard({
       <section aria-label={pattern.name}>
         <CardHeader
           title={pattern.name}
-          actions={<span className="text-[13px] font-medium text-ds-muted">{plural(problems.length, 'problem', 'problems')}</span>}
+          actions={
+            <span className="text-[13px] font-medium text-ds-muted">
+              {plural(problems.length, 'problem', 'problems')}
+            </span>
+          }
         />
         <ul className="divide-y divide-ds-border">
           {problems.map((p) => (

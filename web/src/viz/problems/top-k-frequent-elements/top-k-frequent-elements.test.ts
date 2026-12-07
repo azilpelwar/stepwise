@@ -51,7 +51,11 @@ describe('top-k explainer (Input → Goal → Answer → Watch out)', () => {
       title: "Tonight's top 2 dishes",
       story: 'x',
       names: ex1Names,
-      mapping: [['nums', 'dishes ordered'], ['k', 'how many dishes to report'], ['answer', 'the dishes']],
+      mapping: [
+        ['nums', 'dishes ordered'],
+        ['k', 'how many dishes to report'],
+        ['answer', 'the dishes'],
+      ],
       narration: { goal: 'G', answer: 'A', watchOut: 'W' },
     },
     watchOut,
@@ -61,7 +65,11 @@ describe('top-k explainer (Input → Goal → Answer → Watch out)', () => {
     expect(frames.map((f) => f.chapter)).toEqual(['input', 'input', 'input', 'goal', 'answer', 'answer', 'watch-out']);
     expect(frames[0]?.enter).toBe(true);
     expect(frames[2]?.narration).toBe('k is 2: how many dishes to report.');
-    expect(frames[3]).toMatchObject({ narration: 'G', badge: { label: 'k', value: 2, emphasized: true }, goal: 'the 2 tallest columns' });
+    expect(frames[3]).toMatchObject({
+      narration: 'G',
+      badge: { label: 'k', value: 2, emphasized: true },
+      goal: 'the 2 tallest columns',
+    });
     expect(frames[5]).toMatchObject({ narration: 'A', output: [4, 1] });
     expect(frames[6]).toMatchObject({ narration: 'W', output: [1, 4] });
   });
@@ -76,10 +84,20 @@ describe('top-k explainer (Input → Goal → Answer → Watch out)', () => {
       ['3', '×1', 1],
     ]);
     expect(groups.bins[0]?.items[0]?.name).toBe('Pizza');
-    expect(frames[1]?.narration).toBe('Equal values stack into one column each: 4 Pizza 3 times, 1 Pasta twice, 2 Soup once, 3 Salad once.');
+    expect(frames[1]?.narration).toBe(
+      'Equal values stack into one column each: 4 Pizza 3 times, 1 Pasta twice, 2 Soup once, 3 Salad once.',
+    );
     const answer = frames[4]?.panels.groups as BucketViewState;
     expect(answer.bins.map((b) => b.state)).toEqual(['found', 'found', 'done', 'done']);
-    expect((frames[4]?.panels.nums as ArrayViewState).cells.map((c) => c.state)).toEqual(['found', 'found', 'found', 'done', 'found', 'found', 'done']);
+    expect((frames[4]?.panels.nums as ArrayViewState).cells.map((c) => c.state)).toEqual([
+      'found',
+      'found',
+      'found',
+      'done',
+      'found',
+      'found',
+      'done',
+    ]);
     expect(frames[4]?.narration).toBe('The 2 tallest: 4 Pizza 3 times, 1 Pasta twice.');
   });
 
@@ -120,19 +138,34 @@ describe('top-k heap trace (signature: a small heap guards the top k)', () => {
   });
 
   it('flies each value into its count row (value increments)', () => {
-    expect(frames[1]?.effects).toEqual([{ kind: 'fly', from: { panel: 'nums', id: '0' }, to: { panel: 'count', id: '4' }, label: '4' }]);
+    expect(frames[1]?.effects).toEqual([
+      { kind: 'fly', from: { panel: 'nums', id: '0' }, to: { panel: 'count', id: '4' }, label: '4' },
+    ]);
     expect(frames[1]?.narration).toBe('4 (Pizza) is new: count it once.');
-    expect((frames[6]?.panels.count as HashMapViewState).rows[0]).toEqual({ key: 4, value: 3, state: 'active', name: 'Pizza' });
+    expect((frames[6]?.panels.count as HashMapViewState).rows[0]).toEqual({
+      key: 4,
+      value: 3,
+      state: 'active',
+      name: 'Pizza',
+    });
     expect(frames[6]?.narration).toBe('4 (Pizza) again: it has now appeared 3 times.');
   });
 
   it('pushes (count, value) with a fly, swaps up, and evicts the root labelled "evicted"', () => {
     const push = frames[9] as Frame;
-    expect(push.effects).toEqual([{ kind: 'fly', from: { panel: 'count', id: '1' }, to: { panel: 'heap', id: '1' }, label: '(2, 1)' }]);
-    expect(heapOf(push).items.map((i) => [i.id, i.state])).toEqual([['4', 'default'], ['1', 'new']]);
+    expect(push.effects).toEqual([
+      { kind: 'fly', from: { panel: 'count', id: '1' }, to: { panel: 'heap', id: '1' }, label: '(2, 1)' },
+    ]);
+    expect(heapOf(push).items.map((i) => [i.id, i.state])).toEqual([
+      ['4', 'default'],
+      ['1', 'new'],
+    ]);
     const sift = frames[10] as Frame;
     expect(sift.narration).toBe('Count 2 < 3: (2, 1) swaps up past (3, 4).');
-    expect(heapOf(sift).items.map((i) => [i.id, i.sub, i.state])).toEqual([['1', '×2', 'compare'], ['4', '×3', 'compare']]);
+    expect(heapOf(sift).items.map((i) => [i.id, i.sub, i.state])).toEqual([
+      ['1', '×2', 'compare'],
+      ['4', '×3', 'compare'],
+    ]);
     const evict = frames[13] as Frame;
     expect(evict.keyMoment).toEqual({ label: 'Evicted the smallest' });
     expect(heapOf(evict).evicted).toEqual({ id: '2', value: 2, sub: '×1' });
@@ -150,7 +183,12 @@ describe('top-k heap trace (signature: a small heap guards the top k)', () => {
     expect(last.result).toEqual([1, 4]);
     expect(last.counter).toEqual({ label: 'heap operations', value: 9 });
     expect(last.keyMoment).toEqual({ label: 'Same answer, more work' });
-    expect(last.compare).toEqual({ mine: 9, optimal: 4, mineLabel: 'Heap · 9 operations', optimalLabel: 'Bucket sort · 4 items placed' });
+    expect(last.compare).toEqual({
+      mine: 9,
+      optimal: 4,
+      mineLabel: 'Heap · 9 operations',
+      optimalLabel: 'Bucket sort · 4 items placed',
+    });
   });
 
   it('sifts the moved item down after an eviction when needed', () => {
@@ -175,7 +213,9 @@ describe('top-k bucket sort trace (signature: shelves by frequency)', () => {
       'return',
     ]);
     const place = frames[8] as Frame;
-    expect(place.effects).toEqual([{ kind: 'fly', from: { panel: 'count', id: '4' }, to: { panel: 'buckets', id: '4' }, label: '4' }]);
+    expect(place.effects).toEqual([
+      { kind: 'fly', from: { panel: 'count', id: '4' }, to: { panel: 'buckets', id: '4' }, label: '4' },
+    ]);
     expect(place.narration).toBe('4 (Pizza) appears 3 times: put it on shelf 3.');
     expect(bucketsOf(place).bins[2]?.items).toEqual([{ id: '4', value: 4, state: 'new', name: 'Pizza' }]);
     expect(bucketsOf(place).bins).toHaveLength(7);
@@ -208,13 +248,19 @@ describe('top-k inputs (EN-21, EC-7)', () => {
     expect(v(ex1)).toEqual({ ok: true });
     expect(v({ nums: [5], k: 1 })).toEqual({ ok: true });
     expect(v({ nums: [1, 2.5], k: 1 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsFormat } });
-    expect(v({ nums: Array.from({ length: 13 }, () => 1), k: 1 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsLength } });
+    expect(v({ nums: Array.from({ length: 13 }, () => 1), k: 1 })).toEqual({
+      ok: false,
+      errors: { nums: MESSAGES.numsLength },
+    });
     expect(v({ nums: [21, 1], k: 1 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsRange } });
     expect(v({ nums: [-1, 1], k: 1 })).toEqual({ ok: false, errors: { nums: MESSAGES.numsRange } });
     expect(v({ nums: [1, 1, 2], k: 0 })).toEqual({ ok: false, errors: { k: MESSAGES.k } });
     expect(v({ nums: [1, 1, 2], k: 3 })).toEqual({ ok: false, errors: { k: MESSAGES.k } });
     expect(v({ nums: [1, 1, 2], k: 1.5 })).toEqual({ ok: false, errors: { k: MESSAGES.k } });
-    expect(v({ nums: [1, 2, 2, 3, 3], k: 1 })).toEqual({ ok: false, errors: { k: 'The top k values must be clear: no tie at position k' } });
+    expect(v({ nums: [1, 2, 2, 3, 3], k: 1 })).toEqual({
+      ok: false,
+      errors: { k: 'The top k values must be clear: no tie at position k' },
+    });
     expect(v({ nums: [7, 7, 8, 9], k: 2 })).toEqual({ ok: false, errors: { k: MESSAGES.tie } });
   });
 

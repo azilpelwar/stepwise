@@ -34,10 +34,12 @@ export const queueStateSchema = z
       if (item.id === QUEUE_FRONT_ID || item.id === QUEUE_BACK_ID) {
         ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `"${item.id}" is reserved` });
       }
-      if (ids.has(item.id)) ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `duplicate item id "${item.id}"` });
+      if (ids.has(item.id))
+        ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `duplicate item id "${item.id}"` });
       ids.add(item.id);
       // Only the front can leave: an exiting item behind a staying one is out of order.
-      if (item.exit && staying) ctx.addIssue({ code: 'custom', path: ['items', i, 'exit'], message: 'only items at the front can leave' });
+      if (item.exit && staying)
+        ctx.addIssue({ code: 'custom', path: ['items', i, 'exit'], message: 'only items at the front can leave' });
       if (!item.exit) staying = true;
     });
   });

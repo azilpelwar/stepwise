@@ -51,7 +51,13 @@ describe('longest-substring problem checks (EN-8, EN-13–EN-15, EN-22, EN-24–
       for (const a of approaches) {
         const frames = a.trace({ s });
         expect(frames.length).toBeLessThan(2000);
-        expect(checkTrace(frames, { declaredPanels: a.panelKinds, expected: longestSubstring.reference({ s }), counterLabel: a.counterLabel })).toEqual([]);
+        expect(
+          checkTrace(frames, {
+            declaredPanels: a.panelKinds,
+            expected: longestSubstring.reference({ s }),
+            counterLabel: a.counterLabel,
+          }),
+        ).toEqual([]);
       }
     }
   });
@@ -63,7 +69,10 @@ describe('longest-substring explainer', () => {
     title: 'Longest playlist without a repeat',
     story: 'x',
     names: NAMES,
-    mapping: [['s', 'the songs in play order'], ['answer', 'most songs in a row']] as Array<[string, string]>,
+    mapping: [
+      ['s', 'the songs in play order'],
+      ['answer', 'most songs in a row'],
+    ] as Array<[string, string]>,
     narration: { goal: 'G', answer: 'A', watchOut: 'W' },
   };
 
@@ -73,7 +82,15 @@ describe('longest-substring explainer', () => {
     expect(frames[0]).toMatchObject({ enter: true, narration: 's holds the songs in play order: 7 characters.' });
     expect(sOf(frames[0]).cells.map((c) => c.name)).toEqual(NAMES.s);
     expect(frames[1]?.narration).toBe('Some characters repeat: "b" 3 times.');
-    expect(sOf(frames[1]).cells.map((c) => c.state)).toEqual(['default', 'range', 'range', 'default', 'default', 'default', 'range']);
+    expect(sOf(frames[1]).cells.map((c) => c.state)).toEqual([
+      'default',
+      'range',
+      'range',
+      'default',
+      'default',
+      'default',
+      'range',
+    ]);
     expect(frames[2]?.goal).toBe('longest consecutive run, no repeats');
     expect(sOf(frames[2]).cells.every((c) => c.state === 'compare')).toBe(true);
     expect(sOf(frames[3]).ranges).toEqual([{ from: 2, to: 5, state: 'found' }]);
@@ -81,12 +98,25 @@ describe('longest-substring explainer', () => {
     expect(frames[5]).toMatchObject({ output: 4, narration: 'A' });
     const w = frames[6]!;
     expect(w).toMatchObject({ narration: 'W', enter: false });
-    expect(sOf(w).cells.map((c) => c.state)).toEqual(['rejected', 'rejected', 'default', 'rejected', 'rejected', 'rejected', 'default']);
+    expect(sOf(w).cells.map((c) => c.state)).toEqual([
+      'rejected',
+      'rejected',
+      'default',
+      'rejected',
+      'rejected',
+      'rejected',
+      'default',
+    ]);
     expect(sOf(w).arcs).toEqual([{ from: 1, to: 3, label: 'must be consecutive', state: 'rejected' }]);
   });
 
   it('Example 2 without a scenario: default narration, the run 2–5, the skipping pick x y z … w', () => {
-    const frames = longestSubstring.explainer({ input: { s: 'xyzxyw' }, expected: 4, scenario: null, watchOut: WATCH_OUT });
+    const frames = longestSubstring.explainer({
+      input: { s: 'xyzxyw' },
+      expected: 4,
+      scenario: null,
+      watchOut: WATCH_OUT,
+    });
     expect(frames[2]?.narration).toBe('Find the longest stretch of consecutive characters with no repeats.');
     expect(sOf(frames[3]).ranges).toEqual([{ from: 2, to: 5, state: 'found' }]);
     expect(frames[3]?.narration).toBe('"zxyw", from 2 to 5, has no repeats.');
@@ -95,7 +125,12 @@ describe('longest-substring explainer', () => {
   });
 
   it('a string whose distinct letters already sit together uses the demo pick for the watch-out', () => {
-    const frames = longestSubstring.explainer({ input: { s: 'zzzz' }, expected: 1, scenario: null, watchOut: WATCH_OUT });
+    const frames = longestSubstring.explainer({
+      input: { s: 'zzzz' },
+      expected: 1,
+      scenario: null,
+      watchOut: WATCH_OUT,
+    });
     const w = frames.at(-1)!;
     expect(text(sOf(w))).toBe(SKIP_DEMO);
     expect(w.enter).toBe(true);
@@ -104,7 +139,12 @@ describe('longest-substring explainer', () => {
   });
 
   it('a string with no repeats says it covers all of s', () => {
-    const frames = longestSubstring.explainer({ input: { s: 'abc' }, expected: 3, scenario: null, watchOut: WATCH_OUT });
+    const frames = longestSubstring.explainer({
+      input: { s: 'abc' },
+      expected: 3,
+      scenario: null,
+      watchOut: WATCH_OUT,
+    });
     expect(frames[1]?.narration).toBe('No character appears twice in s.');
     expect(frames[4]?.narration).toBe('It already covers all of s: there is nothing left to add.');
   });
@@ -119,7 +159,12 @@ describe('longest-substring explainer', () => {
   it('custom inputs give 6–20 frames ending on Watch out (FR-14)', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const input = longestSubstring.inputs.randomValid(seed);
-      const frames = longestSubstring.explainer({ input, expected: longestSubstring.reference(input), scenario: null, watchOut: WATCH_OUT });
+      const frames = longestSubstring.explainer({
+        input,
+        expected: longestSubstring.reference(input),
+        scenario: null,
+        watchOut: WATCH_OUT,
+      });
       expect(frames.length).toBeGreaterThanOrEqual(6);
       expect(frames.length).toBeLessThanOrEqual(20);
       expect(frames.at(-1)?.chapter).toBe('watch-out');
@@ -132,32 +177,78 @@ describe('longest-substring window-set trace (signature: shrink one step at a ti
     const frames = windowSet({ s: 'abbcdeb' }, { names: NAMES });
     expect(frames.map((f) => f.step)).toEqual([
       'init',
-      'extend', 'add', 'update-best',
-      'extend', 'add', 'update-best',
-      'extend', 'shrink', 'shrink', 'shrink', 'add', 'update-best',
-      'extend', 'add', 'update-best',
-      'extend', 'add', 'update-best',
-      'extend', 'add', 'update-best',
-      'extend', 'shrink', 'shrink', 'add', 'update-best',
+      'extend',
+      'add',
+      'update-best',
+      'extend',
+      'add',
+      'update-best',
+      'extend',
+      'shrink',
+      'shrink',
+      'shrink',
+      'add',
+      'update-best',
+      'extend',
+      'add',
+      'update-best',
+      'extend',
+      'add',
+      'update-best',
+      'extend',
+      'add',
+      'update-best',
+      'extend',
+      'shrink',
+      'shrink',
+      'add',
+      'update-best',
       'return',
     ]);
     const repeat = frames[8]!;
-    expect(repeat).toMatchObject({ keyMoment: { label: 'Repeat found' }, narration: '"b" is already in the window (at 1). Shrink from the left until it is gone.' });
-    expect(mapOf(repeat, 'window').rows).toEqual([{ key: 'a', state: 'default' }, { key: 'b', state: 'rejected' }]);
+    expect(repeat).toMatchObject({
+      keyMoment: { label: 'Repeat found' },
+      narration: '"b" is already in the window (at 1). Shrink from the left until it is gone.',
+    });
+    expect(mapOf(repeat, 'window').rows).toEqual([
+      { key: 'a', state: 'default' },
+      { key: 'b', state: 'rejected' },
+    ]);
     // One step per frame: left 1, then 2; the removed character is struck through, then gone.
     expect([ptr(frames[9], 'left'), ptr(frames[10], 'left')]).toEqual([1, 2]);
-    expect(mapOf(frames[9], 'window').rows).toEqual([{ key: 'b', state: 'default' }, { key: 'a', state: 'rejected' }]);
+    expect(mapOf(frames[9], 'window').rows).toEqual([
+      { key: 'b', state: 'default' },
+      { key: 'a', state: 'rejected' },
+    ]);
     expect(mapOf(frames[10], 'window').rows).toEqual([{ key: 'b', state: 'rejected' }]);
     expect(mapOf(frames[11], 'window').rows).toEqual([{ key: 'b', state: 'new' }]);
     expect(sOf(frames[9]).pointers.find((p) => p.name === 'left')?.primary).toBe(true);
     expect(frames[1]?.narration).toBe('Move right to 0: s[0] = "a" (Aria).');
     expect(frames[3]?.keyMoment).toEqual({ label: 'New longest' });
     // The best window stays behind as a ghost band.
-    expect(sOf(frames[26]).ranges).toEqual([{ from: 2, to: 5, state: 'ghost' }, { from: 3, to: 6, state: 'range' }]);
-    expect(frames[16]?.vars).toEqual([['s', '"abbcdeb"'], ['left', 2], ['right', 4], ['best', 2], ['window', '{"b", "c"}']]);
+    expect(sOf(frames[26]).ranges).toEqual([
+      { from: 2, to: 5, state: 'ghost' },
+      { from: 3, to: 6, state: 'range' },
+    ]);
+    expect(frames[16]?.vars).toEqual([
+      ['s', '"abbcdeb"'],
+      ['left', 2],
+      ['right', 4],
+      ['best', 2],
+      ['window', '{"b", "c"}'],
+    ]);
     const last = frames.at(-1)!;
-    expect(last).toMatchObject({ result: 4, keyMoment: { label: 'Same answer, more work' }, counter: { label: 'pointer moves', value: 10 } });
-    expect(last.compare).toEqual({ mine: 10, optimal: 9, mineLabel: 'Window with a set · 10 moves', optimalLabel: 'Window with jumps · 9 moves' });
+    expect(last).toMatchObject({
+      result: 4,
+      keyMoment: { label: 'Same answer, more work' },
+      counter: { label: 'pointer moves', value: 10 },
+    });
+    expect(last.compare).toEqual({
+      mine: 10,
+      optimal: 9,
+      mineLabel: 'Window with a set · 10 moves',
+      optimalLabel: 'Window with jumps · 9 moves',
+    });
     expect(sOf(last).ranges).toEqual([{ from: 2, to: 5, state: 'found' }]);
   });
 
@@ -173,7 +264,12 @@ describe('longest-substring window-set trace (signature: shrink one step at a ti
   it('Example 2 ties with jumping: keeps the §9 label, and says jumping saves nothing', () => {
     const last = windowSet({ s: 'xyzxyw' }).at(-1)!;
     expect(last.keyMoment).toEqual({ label: 'Same answer, more work' });
-    expect(last.compare).toEqual({ mine: 8, optimal: 8, mineLabel: 'Window with a set · 8 moves', optimalLabel: 'Window with jumps · 8 moves' });
+    expect(last.compare).toEqual({
+      mine: 8,
+      optimal: 8,
+      mineLabel: 'Window with a set · 8 moves',
+      optimalLabel: 'Window with jumps · 8 moves',
+    });
     expect(last.narration).toBe('Return 4. That took 8 pointer moves; jumping saves nothing on this input.');
   });
 
@@ -189,21 +285,50 @@ describe('longest-substring window-jump trace (signature: jump past the last cop
     const frames = windowJump({ s: 'abbcdeb' }, { names: NAMES });
     expect(frames.slice(0, 14).map((f) => f.step)).toEqual([
       'init',
-      'extend', 'lookup', 'record', 'update-best',
-      'extend', 'lookup', 'record', 'update-best',
-      'extend', 'lookup', 'jump', 'record', 'update-best',
+      'extend',
+      'lookup',
+      'record',
+      'update-best',
+      'extend',
+      'lookup',
+      'record',
+      'update-best',
+      'extend',
+      'lookup',
+      'jump',
+      'record',
+      'update-best',
     ]);
-    expect(frames[2]?.effects).toEqual([{ kind: 'fly', from: { panel: 's', id: '0' }, to: { panel: 'lastSeen', id: '~miss' }, label: 'a' }]);
+    expect(frames[2]?.effects).toEqual([
+      { kind: 'fly', from: { panel: 's', id: '0' }, to: { panel: 'lastSeen', id: '~miss' }, label: 'a' },
+    ]);
     expect(mapOf(frames[2], 'lastSeen').miss).toBe('a');
-    expect(frames[10]?.effects).toEqual([{ kind: 'fly', from: { panel: 's', id: '2' }, to: { panel: 'lastSeen', id: 'b' }, label: 'b' }]);
+    expect(frames[10]?.effects).toEqual([
+      { kind: 'fly', from: { panel: 's', id: '2' }, to: { panel: 'lastSeen', id: 'b' }, label: 'b' },
+    ]);
     const jump = frames[11]!;
-    expect(jump).toMatchObject({ keyMoment: { label: 'Jump' }, narration: 'Jump left from 0 straight to 1 + 1 = 2, past the old "b", in one move.' });
+    expect(jump).toMatchObject({
+      keyMoment: { label: 'Jump' },
+      narration: 'Jump left from 0 straight to 1 + 1 = 2, past the old "b", in one move.',
+    });
     expect(sOf(jump).arcs).toEqual([{ from: 0, to: 2, label: 'jump to 2', state: 'compare' }]);
     expect(ptr(jump, 'left')).toBe(2);
     expect(jump.panels.jump as NeedState).toEqual({ kind: 'need', label: 'jump', equation: 'left = 1 + 1 =', chip: 2 });
-    expect(mapOf(frames[12], 'lastSeen').rows.find((r) => r.key === 'b')).toEqual({ key: 'b', value: 2, state: 'active', name: 'Blue' });
+    expect(mapOf(frames[12], 'lastSeen').rows.find((r) => r.key === 'b')).toEqual({
+      key: 'b',
+      value: 2,
+      state: 'active',
+      name: 'Blue',
+    });
     expect(frames[12]?.narration).toBe('Update lastSeen["b"] from 1 to 2.');
-    expect(frames[13]?.vars).toEqual([['s', '"abbcdeb"'], ['left', 2], ['right', 2], ['ch', '"b"'], ['best', 2], ['lastSeen', '{"a": 0, "b": 2}']]);
+    expect(frames[13]?.vars).toEqual([
+      ['s', '"abbcdeb"'],
+      ['left', 2],
+      ['right', 2],
+      ['ch', '"b"'],
+      ['best', 2],
+      ['lastSeen', '{"a": 0, "b": 2}'],
+    ]);
     const last = frames.at(-1)!;
     expect(last).toMatchObject({ step: 'return', result: 4, counter: { label: 'pointer moves', value: 9 } });
     expect(last.compare).toBeUndefined();
@@ -254,7 +379,14 @@ describe('longest-substring inputs (EN-21, EC-7)', () => {
 
 describe('longest-substring reference and result details', () => {
   it.each([
-    ['', 0], ['q', 1], ['zzzz', 1], ['abba', 2], ['abbcdeb', 4], ['xyzxyw', 4], ['abcdcfgh', 5], ['abcdefghijkl', 12],
+    ['', 0],
+    ['q', 1],
+    ['zzzz', 1],
+    ['abba', 2],
+    ['abbcdeb', 4],
+    ['xyzxyw', 4],
+    ['abcdcfgh', 5],
+    ['abcdefghijkl', 12],
   ])('%j → %d', (s, want) => {
     expect(longestSubstring.reference({ s })).toBe(want);
     expect(longestRun(s) ? longestRun(s)!.to - longestRun(s)!.from + 1 : 0).toBe(want);
@@ -265,6 +397,8 @@ describe('longest-substring reference and result details', () => {
     expect(runDetails('xyzxyw', 4)).toEqual(['index 2 to 5 → "zxyw"']);
     expect(runDetails('zzzz', 1)).toEqual(['index 0 → "z"']);
     expect(runDetails('', 0)).toEqual(['empty string: no run at all']);
-    expect(longestSubstring.resultDetails({ s: 'abbcdeb' }, 4, NAMES)).toEqual(['index 2 to 5 → "bcde" · Blue to Echo']);
+    expect(longestSubstring.resultDetails({ s: 'abbcdeb' }, 4, NAMES)).toEqual([
+      'index 2 to 5 → "bcde" · Blue to Echo',
+    ]);
   });
 });

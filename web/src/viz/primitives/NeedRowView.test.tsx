@@ -48,7 +48,9 @@ describe('NeedRowView', () => {
   });
 
   it('shows a dashed "?" chip before the need is known', () => {
-    const { container } = renderInMotion(<NeedRowView state={need({ label: undefined, equation: 'need = target − num', chip: null })} />);
+    const { container } = renderInMotion(
+      <NeedRowView state={need({ label: undefined, equation: 'need = target − num', chip: null })} />,
+    );
     const chip = container.querySelector('.viz-probe');
     expect(chip).toHaveTextContent('?');
     expect(chip).not.toHaveAttribute('data-on');

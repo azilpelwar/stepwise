@@ -16,7 +16,11 @@ const WATCH_OUT = 'Brackets must close in the reverse order they opened. Crossin
 const approaches = Object.entries(validParentheses.approaches).map(([key, a]) => ({ key, ...a }));
 const sOf = (f: { panels: Record<string, unknown> } | undefined) => f?.panels.s as StringViewState;
 const stackOf = (f: Frame | undefined) => f?.panels.stack as StackViewState;
-const text = (st: StringViewState) => st.cells.filter((c) => !c.exit).map((c) => c.value).join('');
+const text = (st: StringViewState) =>
+  st.cells
+    .filter((c) => !c.exit)
+    .map((c) => c.value)
+    .join('');
 const stack = validParentheses.approaches.stack!.trace;
 const removePairs = validParentheses.approaches['remove-pairs']!.trace;
 
@@ -40,11 +44,23 @@ describe('valid-parentheses problem checks (EN-8, EN-13–EN-15, EN-22, EN-24–
   });
 
   it('every trace of the largest inputs stays under 2,000 frames (EN-5)', () => {
-    for (const s of ['(((((((())))))))', '((((((((((((((((', '{[({[({[]})]})]}', '()()()()()()()()', '([)]([)]([)]([)]']) {
+    for (const s of [
+      '(((((((())))))))',
+      '((((((((((((((((',
+      '{[({[({[]})]})]}',
+      '()()()()()()()()',
+      '([)]([)]([)]([)]',
+    ]) {
       for (const a of approaches) {
         const frames = a.trace({ s });
         expect(frames.length).toBeLessThan(2000);
-        expect(checkTrace(frames, { declaredPanels: a.panelKinds, expected: validParentheses.reference({ s }), counterLabel: a.counterLabel })).toEqual([]);
+        expect(
+          checkTrace(frames, {
+            declaredPanels: a.panelKinds,
+            expected: validParentheses.reference({ s }),
+            counterLabel: a.counterLabel,
+          }),
+        ).toEqual([]);
       }
     }
   });
@@ -55,28 +71,57 @@ describe('valid-parentheses explainer', () => {
     icon: 'code',
     title: 'Check brackets after formatting',
     story: 'x',
-    mapping: [['s', 'the brackets the formatter kept'], ['answer', 'whether the code balances']] as Array<[string, string]>,
+    mapping: [
+      ['s', 'the brackets the formatter kept'],
+      ['answer', 'whether the code balances'],
+    ] as Array<[string, string]>,
     narration: { goal: 'G', answer: 'A', watchOut: 'W' },
   };
 
   it('Example 1: characters enter, goal, nested found arcs, output true, then the crossing watch-out', () => {
-    const frames = validParentheses.explainer({ input: { s: '([]{})' }, expected: true, scenario, watchOut: WATCH_OUT });
-    expect(frames.map((f) => f.chapter)).toEqual(['input', 'input', 'goal', 'answer', 'answer', 'answer', 'answer', 'watch-out']);
+    const frames = validParentheses.explainer({
+      input: { s: '([]{})' },
+      expected: true,
+      scenario,
+      watchOut: WATCH_OUT,
+    });
+    expect(frames.map((f) => f.chapter)).toEqual([
+      'input',
+      'input',
+      'goal',
+      'answer',
+      'answer',
+      'answer',
+      'answer',
+      'watch-out',
+    ]);
     expect(frames[0]?.enter).toBe(true);
     expect(frames[0]?.narration).toBe('s holds the brackets the formatter kept: 6 characters.');
     expect(frames[2]?.goal).toBe('each opener closed by its own kind, innermost first');
     expect(sOf(frames[2]).cells.every((c) => c.state === 'compare')).toBe(true);
-    expect(sOf(frames[5]).arcs.map((a) => [a.from, a.to, a.state])).toEqual([[1, 2, 'found'], [3, 4, 'found'], [0, 5, 'found']]);
+    expect(sOf(frames[5]).arcs.map((a) => [a.from, a.to, a.state])).toEqual([
+      [1, 2, 'found'],
+      [3, 4, 'found'],
+      [0, 5, 'found'],
+    ]);
     expect(frames[6]).toMatchObject({ output: true, narration: 'A' });
     const w = frames[7]!;
     expect(text(sOf(w))).toBe(CROSSING);
-    expect(sOf(w).arcs.map((a) => [a.from, a.to, a.state])).toEqual([[0, 2, 'rejected'], [1, 3, 'rejected']]);
+    expect(sOf(w).arcs.map((a) => [a.from, a.to, a.state])).toEqual([
+      [0, 2, 'rejected'],
+      [1, 3, 'rejected'],
+    ]);
     expect(w.narration).toBe('W');
     expect(w.enter).toBe(true);
   });
 
   it('Example 2: the first broken pair is rejected and the output is false', () => {
-    const frames = validParentheses.explainer({ input: { s: '([)]' }, expected: false, scenario: null, watchOut: WATCH_OUT });
+    const frames = validParentheses.explainer({
+      input: { s: '([)]' },
+      expected: false,
+      scenario: null,
+      watchOut: WATCH_OUT,
+    });
     const broken = frames.find((f) => sOf(f).arcs.some((a) => a.state === 'rejected') && f.chapter === 'answer');
     expect(sOf(broken).arcs).toEqual([{ from: 1, to: 2, label: 'wrong kind', state: 'rejected' }]);
     expect(broken?.narration).toBe(') at 2 comes while [ at 1 is still open: wrong kind.');
@@ -85,7 +130,12 @@ describe('valid-parentheses explainer', () => {
   });
 
   it('empty input (EC-7) still has 6 frames and outputs true', () => {
-    const frames = validParentheses.explainer({ input: { s: '' }, expected: true, scenario: null, watchOut: WATCH_OUT });
+    const frames = validParentheses.explainer({
+      input: { s: '' },
+      expected: true,
+      scenario: null,
+      watchOut: WATCH_OUT,
+    });
     expect(frames).toHaveLength(6);
     expect(frames[0]?.narration).toBe('s is empty: there are no brackets at all.');
     expect(frames.find((f) => f.output !== undefined)?.output).toBe(true);
@@ -94,7 +144,12 @@ describe('valid-parentheses explainer', () => {
   it('custom inputs give 6–20 frames ending on Watch out (FR-14)', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const input = validParentheses.inputs.randomValid(seed);
-      const frames = validParentheses.explainer({ input, expected: validParentheses.reference(input), scenario: null, watchOut: WATCH_OUT });
+      const frames = validParentheses.explainer({
+        input,
+        expected: validParentheses.reference(input),
+        scenario: null,
+        watchOut: WATCH_OUT,
+      });
       expect(frames.length).toBeGreaterThanOrEqual(6);
       expect(frames.length).toBeLessThanOrEqual(20);
       expect(frames.at(-1)?.chapter).toBe('watch-out');
@@ -107,28 +162,54 @@ describe('valid-parentheses stack trace (signature: drop in, match the top)', ()
     const frames = stack({ s: '([]{})' });
     expect(frames.map((f) => f.step)).toEqual([
       'init',
-      'loop', 'push',
-      'loop', 'push',
-      'loop', 'check-top', 'pop',
-      'loop', 'push',
-      'loop', 'check-top', 'pop',
-      'loop', 'check-top', 'pop',
+      'loop',
+      'push',
+      'loop',
+      'push',
+      'loop',
+      'check-top',
+      'pop',
+      'loop',
+      'push',
+      'loop',
+      'check-top',
+      'pop',
+      'loop',
+      'check-top',
+      'pop',
       'return',
     ]);
-    expect(frames[2]?.effects).toEqual([{ kind: 'fly', from: { panel: 's', id: '0' }, to: { panel: 'stack', id: '0' }, label: '(' }]);
+    expect(frames[2]?.effects).toEqual([
+      { kind: 'fly', from: { panel: 's', id: '0' }, to: { panel: 'stack', id: '0' }, label: '(' },
+    ]);
     expect(stackOf(frames[2]).items).toEqual([{ id: '0', value: '(', state: 'new' }]);
-    expect(frames[6]?.effects).toEqual([{ kind: 'fly', from: { panel: 's', id: '2' }, to: { panel: 'stack', id: '1' }, label: ']' }]);
+    expect(frames[6]?.effects).toEqual([
+      { kind: 'fly', from: { panel: 's', id: '2' }, to: { panel: 'stack', id: '1' }, label: ']' },
+    ]);
     expect(stackOf(frames[6]).items.at(-1)).toMatchObject({ id: '1', state: 'found' });
     expect(stackOf(frames[7]).items.at(-1)).toMatchObject({ id: '1', exit: true });
     expect(sOf(frames[5]).pointers).toEqual([{ name: 'i', index: 2, primary: true }]);
-    expect(frames.at(-1)).toMatchObject({ result: true, keyMoment: { label: 'All matched' }, counter: { label: 'characters read', value: 6 } });
-    expect(frames[8]?.vars).toEqual([['s', '"([]{})"'], ['i', 3], ['ch', '{'], ['stack', '["("]']]);
+    expect(frames.at(-1)).toMatchObject({
+      result: true,
+      keyMoment: { label: 'All matched' },
+      counter: { label: 'characters read', value: 6 },
+    });
+    expect(frames[8]?.vars).toEqual([
+      ['s', '"([]{})"'],
+      ['i', 3],
+      ['ch', '{'],
+      ['stack', '["("]'],
+    ]);
   });
 
   it('Example 2: a mismatch rejects both and stops', () => {
     const frames = stack({ s: '([)]' });
     const km = frames.find((f) => f.keyMoment)!;
-    expect(km).toMatchObject({ step: 'check-top', keyMoment: { label: 'Mismatch' }, narration: ") can't close the [ on top: wrong kind." });
+    expect(km).toMatchObject({
+      step: 'check-top',
+      keyMoment: { label: 'Mismatch' },
+      narration: ") can't close the [ on top: wrong kind.",
+    });
     expect(stackOf(km).items.at(-1)?.state).toBe('rejected');
     expect(sOf(km).cells.map((c) => c.state)).toEqual(['done', 'rejected', 'rejected', 'default']);
     expect(frames.slice(-2).map((f) => f.step)).toEqual(['fail', 'return']);
@@ -144,7 +225,9 @@ describe('valid-parentheses stack trace (signature: drop in, match the top)', ()
 
   it('a closer on an empty stack flies to the "top" tag', () => {
     const km = stack({ s: ']' }).find((f) => f.keyMoment)!;
-    expect(km.effects).toEqual([{ kind: 'fly', from: { panel: 's', id: '0' }, to: { panel: 'stack', id: '~top' }, label: ']' }]);
+    expect(km.effects).toEqual([
+      { kind: 'fly', from: { panel: 's', id: '0' }, to: { panel: 'stack', id: '~top' }, label: ']' },
+    ]);
     expect(km.narration).toBe('] has nothing to close: the stack is empty.');
   });
 
@@ -163,10 +246,19 @@ describe('valid-parentheses remove-pairs trace (signature: collapse until stuck)
     const first = sOf(removes[0]);
     expect(first.cells.filter((c) => c.exit).map((c) => c.id)).toEqual(['1', '2']);
     expect(text(first)).toBe('({})');
-    expect(frames.filter((f) => f.step === 'pass-done').map((f) => f.keyMoment?.label ?? null)).toEqual([null, null, 'Empty: everything matched']);
+    expect(frames.filter((f) => f.step === 'pass-done').map((f) => f.keyMoment?.label ?? null)).toEqual([
+      null,
+      null,
+      'Empty: everything matched',
+    ]);
     const last = frames.at(-1)!;
     expect(last).toMatchObject({ result: true, keyMoment: { label: 'Same answer, more work' } });
-    expect(last.compare).toEqual({ mine: 7, optimal: 6, mineLabel: 'Remove pairs · 7 characters', optimalLabel: 'Stack · 6 characters' });
+    expect(last.compare).toEqual({
+      mine: 7,
+      optimal: 6,
+      mineLabel: 'Remove pairs · 7 characters',
+      optimalLabel: 'Stack · 6 characters',
+    });
   });
 
   it('Example 2: nothing collapses, "Stuck: nothing left to remove"', () => {
@@ -189,7 +281,9 @@ describe('valid-parentheses remove-pairs trace (signature: collapse until stuck)
       expect(frames.filter((f) => f.step === 'pass-done')).toHaveLength(1);
       expect(frames.at(-1)?.counter.value).toBe(s.length);
     }
-    const scans = removePairs({ s: '([)]' }).filter((f) => f.step === 'scan').map((f) => f.counter.value);
+    const scans = removePairs({ s: '([)]' })
+      .filter((f) => f.step === 'scan')
+      .map((f) => f.counter.value);
     expect(scans).toEqual([2, 3, 4]);
   });
 
@@ -233,8 +327,15 @@ describe('valid-parentheses inputs (EN-21, EC-7)', () => {
 
 describe('valid-parentheses reference and result details', () => {
   it.each([
-    ['', true], ['()', true], ['([]{})', true], ['{[()()]}', true],
-    ['([)]', false], ['((', false], [']', false], ['())(', false], ['}{', false],
+    ['', true],
+    ['()', true],
+    ['([]{})', true],
+    ['{[()()]}', true],
+    ['([)]', false],
+    ['((', false],
+    [']', false],
+    ['())(', false],
+    ['}{', false],
   ])('%j → %s', (s, want) => {
     expect(validParentheses.reference({ s })).toBe(want);
   });

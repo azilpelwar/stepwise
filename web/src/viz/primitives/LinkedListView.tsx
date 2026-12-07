@@ -17,7 +17,16 @@ import {
   type ListRange,
 } from '../engine/schemas/list';
 import { POINTER_STEP } from './arrayGeometry';
-import { arrowPath, endX, listGeometry, listPointerLevels, nodeX, slotCenter, type ListGeometry, type Target } from './listGeometry';
+import {
+  arrowPath,
+  endX,
+  listGeometry,
+  listPointerLevels,
+  nodeX,
+  slotCenter,
+  type ListGeometry,
+  type Target,
+} from './listGeometry';
 import { CellValue } from './CellValue';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
 import { elementProps } from './overlay/elements';
@@ -63,7 +72,19 @@ function Arrow({ d, tone, ghost }: { d: string; tone: 'default' | 'accent'; ghos
   );
 }
 
-function Node({ node, index, g, panelId, enterIndex }: { node: ListNodeState; index: number; g: ListGeometry; panelId?: string; enterIndex: number | null }) {
+function Node({
+  node,
+  index,
+  g,
+  panelId,
+  enterIndex,
+}: {
+  node: ListNodeState;
+  index: number;
+  g: ListGeometry;
+  panelId?: string;
+  enterIndex: number | null;
+}) {
   const motion = useVizMotion();
   const entering = useMountValue(enterIndex !== null && motion.effects);
   const style: CSSProperties = {
@@ -121,7 +142,13 @@ export function LinkedListView({ state, panelId, enter = false, rangeLabels = fa
   const arrows = state.nodes.map((node, i) => {
     const t = targetOf(state, i, node.next, ids);
     const tone: 'default' | 'accent' = node.state === 'active' || node.state === 'new' ? 'accent' : 'default';
-    return { key: `${node.id}>${targetKey(t, state.nodes)}`, d: arrowPath(g, n, i, t), tone, below: t.kind === 'below', i };
+    return {
+      key: `${node.id}>${targetKey(t, state.nodes)}`,
+      d: arrowPath(g, n, i, t),
+      tone,
+      below: t.kind === 'below',
+      i,
+    };
   });
   const endUsed = arrows.some((a) => a.key.endsWith('>end')) || pointedEnd;
   const previews = (state.preview ?? []).flatMap((p) => {
@@ -152,7 +179,11 @@ export function LinkedListView({ state, panelId, enter = false, rangeLabels = fa
           </div>
         ) : null}
         {n === 0 ? (
-          <div className="viz-empty viz-ll-empty" data-empty="true" style={{ left: g.offset, top: g.nodeTop + (g.C - 34) / 2, width: 64 }}>
+          <div
+            className="viz-empty viz-ll-empty"
+            data-empty="true"
+            style={{ left: g.offset, top: g.nodeTop + (g.C - 34) / 2, width: 64 }}
+          >
             empty
           </div>
         ) : null}
@@ -176,17 +207,32 @@ export function LinkedListView({ state, panelId, enter = false, rangeLabels = fa
         {arrows
           .filter((a) => a.below)
           .map((a) => (
-            <span key={`stub-${a.key}`} className="viz-ll-stub" style={{ left: nodeX(g, a.i) + g.C / 2, top: g.nodeTop + g.C + 15 }}>
+            <span
+              key={`stub-${a.key}`}
+              className="viz-ll-stub"
+              style={{ left: nodeX(g, a.i) + g.C / 2, top: g.nodeTop + g.C + 15 }}
+            >
               null
             </span>
           ))}
         {state.nodes.map((node, i) => (
-          <Node key={enter ? `${node.id}-enter` : node.id} node={node} index={i} g={g} panelId={panelId} enterIndex={enter ? i : null} />
+          <Node
+            key={enter ? `${node.id}-enter` : node.id}
+            node={node}
+            index={i}
+            g={g}
+            panelId={panelId}
+            enterIndex={enter ? i : null}
+          />
         ))}
         {g.named
           ? state.nodes.map((node, i) =>
               node.name ? (
-                <span key={`name-${node.id}`} className="viz-ll-name" style={{ left: nodeX(g, i) + g.C / 2, top: g.nodeTop + g.C + 33 }}>
+                <span
+                  key={`name-${node.id}`}
+                  className="viz-ll-name"
+                  style={{ left: nodeX(g, i) + g.C / 2, top: g.nodeTop + g.C + 33 }}
+                >
                   {node.name}
                 </span>
               ) : null,
@@ -199,7 +245,10 @@ export function LinkedListView({ state, panelId, enter = false, rangeLabels = fa
             data-primary={p.primary ? 'true' : undefined}
             data-index={p.index}
             data-level={levels[k]}
-            style={{ top: g.ptrTop - (levels[k] ?? 0) * POINTER_STEP, transform: `translateX(${slotCenter(g, p.index, n)}px) translateX(-50%)` }}
+            style={{
+              top: g.ptrTop - (levels[k] ?? 0) * POINTER_STEP,
+              transform: `translateX(${slotCenter(g, p.index, n)}px) translateX(-50%)`,
+            }}
           >
             {p.name}
           </div>

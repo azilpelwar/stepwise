@@ -3,15 +3,33 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { explain, inputs, reference, traceLoop, tracePairs } from './__fixtures__/sumAll';
 import { registerTestSchemas } from './__fixtures__/testSchemas';
-import { DEFAULT_CONTENT_DIR, assertProblemChecks, formatViolations, runProblemChecks, type ProblemCheckOptions } from './testing';
+import {
+  DEFAULT_CONTENT_DIR,
+  assertProblemChecks,
+  formatViolations,
+  runProblemChecks,
+  type ProblemCheckOptions,
+} from './testing';
 import type { Frame, Tracer } from './types';
 
 registerTestSchemas();
 
 const contentDir = fileURLToPath(new URL('./__fixtures__/content', import.meta.url));
 
-const loop = { key: 'loop', trace: traceLoop, panelKinds: { nums: 'test-array', total: 'test-map' }, effectKinds: ['fly'], counterLabel: 'numbers added' };
-const pairs = { key: 'pairs', trace: tracePairs, panelKinds: { nums: 'test-array' }, effectKinds: ['move'], counterLabel: 'reads' };
+const loop = {
+  key: 'loop',
+  trace: traceLoop,
+  panelKinds: { nums: 'test-array', total: 'test-map' },
+  effectKinds: ['fly'],
+  counterLabel: 'numbers added',
+};
+const pairs = {
+  key: 'pairs',
+  trace: tracePairs,
+  panelKinds: { nums: 'test-array' },
+  effectKinds: ['move'],
+  counterLabel: 'reads',
+};
 
 const options = (o: Partial<ProblemCheckOptions> = {}): ProblemCheckOptions => ({
   slug: 'sum-all',
@@ -24,7 +42,8 @@ const options = (o: Partial<ProblemCheckOptions> = {}): ProblemCheckOptions => (
   ...o,
 });
 
-const codes = (o: Partial<ProblemCheckOptions>) => [...new Set(runProblemChecks(options(o)).violations.map((v) => v.code))].sort();
+const codes = (o: Partial<ProblemCheckOptions>) =>
+  [...new Set(runProblemChecks(options(o)).violations.map((v) => v.code))].sort();
 
 describe('runProblemChecks', () => {
   it('passes a correct problem and counts its work', () => {
@@ -83,23 +102,33 @@ describe('runProblemChecks', () => {
 
   it('EN-15: a variable name not in the code', () => {
     const renamed: Tracer = (input, o) =>
-      traceLoop(input, o).map((f) => ({ ...f, vars: f.vars.map(([n, val]) => [n === 'num' ? 'value' : n, val] as [string, typeof val]) }));
+      traceLoop(input, o).map((f) => ({
+        ...f,
+        vars: f.vars.map(([n, val]) => [n === 'num' ? 'value' : n, val] as [string, typeof val]),
+      }));
     expect(codes({ approaches: [{ ...loop, trace: renamed }, pairs] })).toEqual(['EN-15']);
   });
 
   it('EN-26: a re-skinned second approach, and undeclared or unplayed effects', () => {
-    expect(codes({ approaches: [loop, { ...pairs, key: 'pairs', panelKinds: { nums: 'test-array' }, effectKinds: ['fly'] }] })).toContain('EN-26');
+    expect(
+      codes({
+        approaches: [loop, { ...pairs, key: 'pairs', panelKinds: { nums: 'test-array' }, effectKinds: ['fly'] }],
+      }),
+    ).toContain('EN-26');
     // Different panels but the same motions and the same counter: two of three shared → a re-skin.
-    const reskin = runProblemChecks(options({ approaches: [loop, { ...pairs, effectKinds: ['fly'], counterLabel: 'numbers added' }] })).violations;
+    const reskin = runProblemChecks(
+      options({ approaches: [loop, { ...pairs, effectKinds: ['fly'], counterLabel: 'numbers added' }] }),
+    ).violations;
     expect(reskin.some((v) => v.code === 'VS-41')).toBe(true);
     expect(codes({ approaches: [{ ...loop, effectKinds: [] }, pairs] })).toContain('EN-26');
   });
 
   it('FR-23: the non-default approach must end on comparison bars', () => {
-    const noBars: Tracer = (input, o) => tracePairs(input, o).map((f) => {
-      const { compare: _c, ...rest } = f;
-      return rest;
-    });
+    const noBars: Tracer = (input, o) =>
+      tracePairs(input, o).map((f) => {
+        const { compare: _c, ...rest } = f;
+        return rest;
+      });
     expect(codes({ approaches: [loop, { ...pairs, trace: noBars }] })).toEqual(['FR-23']);
   });
 
@@ -112,7 +141,19 @@ describe('runProblemChecks', () => {
   });
 
   it('EN-6: a throwing or non-deterministic tracer', () => {
-    expect(codes({ approaches: [loop, { ...pairs, trace: () => { throw new Error('boom'); } }] })).toContain('EN-6');
+    expect(
+      codes({
+        approaches: [
+          loop,
+          {
+            ...pairs,
+            trace: () => {
+              throw new Error('boom');
+            },
+          },
+        ],
+      }),
+    ).toContain('EN-6');
     let n = 0;
     const flaky: Tracer = (input, o) => {
       const f = traceLoop(input, o);
@@ -129,8 +170,14 @@ describe('runProblemChecks', () => {
   it('EN-9: lead panel declared by every approach unless exempt', () => {
     expect(codes({ leadPanel: 'nums' })).toEqual([]);
     const v = runProblemChecks(options({ leadPanel: 'total' })).violations;
-    expect(v.filter((x) => x.code === 'EN-9').map((x) => x.context)).toEqual(expect.arrayContaining(['pairs · lead panel']));
-    expect(runProblemChecks(options({ leadPanel: 'total', leadPanelExempt: ['pairs'] })).violations.some((x) => x.context === 'pairs · lead panel')).toBe(false);
+    expect(v.filter((x) => x.code === 'EN-9').map((x) => x.context)).toEqual(
+      expect.arrayContaining(['pairs · lead panel']),
+    );
+    expect(
+      runProblemChecks(options({ leadPanel: 'total', leadPanelExempt: ['pairs'] })).violations.some(
+        (x) => x.context === 'pairs · lead panel',
+      ),
+    ).toBe(false);
   });
 
   it('orderInsensitive compares answers as sets', () => {
@@ -139,8 +186,15 @@ describe('runProblemChecks', () => {
   });
 
   it('assertProblemChecks throws with a readable list', () => {
-    expect(() => assertProblemChecks(options({ reference: () => 0 }))).toThrow(/sum-all: \d+ violation\(s\)\n- \[EN-22\]/);
+    expect(() => assertProblemChecks(options({ reference: () => 0 }))).toThrow(
+      /sum-all: \d+ violation\(s\)\n- \[EN-22\]/,
+    );
     expect(formatViolations([{ code: 'EN-1', message: 'x', frame: 2, context: 'c' }])).toBe('- [EN-1] c · frame 2: x');
-    expect(formatViolations(Array.from({ length: 3 }, () => ({ code: 'X', message: 'm' })), 1)).toMatch(/and 2 more/);
+    expect(
+      formatViolations(
+        Array.from({ length: 3 }, () => ({ code: 'X', message: 'm' })),
+        1,
+      ),
+    ).toMatch(/and 2 more/);
   });
 });

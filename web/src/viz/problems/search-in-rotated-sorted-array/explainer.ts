@@ -18,7 +18,9 @@ export const explainSearch: ProblemExplainer = ({ input, expected, scenario, wat
   const r = rotationPoint(nums);
   const answer = typeof expected === 'number' ? expected : nums.indexOf(target);
   const meaning = (field: string) => scenario?.mapping.find(([from]) => from === field)?.[1];
-  const cells = (state: (k: number) => VisualState, arcs: ArrayArc[] = []) => ({ nums: numsPanel(nums, state, { arcs }) });
+  const cells = (state: (k: number) => VisualState, arcs: ArrayArc[] = []) => ({
+    nums: numsPanel(nums, state, { arcs }),
+  });
   const answerState = (k: number): VisualState => (k === answer ? 'found' : 'done');
   const badge = { label: 'target', value: target };
   const numsMeaning = meaning('nums');
@@ -58,7 +60,8 @@ export const explainSearch: ProblemExplainer = ({ input, expected, scenario, wat
     },
     {
       chapter: 'answer',
-      narration: answer >= 0 ? `nums[${answer}] = ${target}: the target is at position ${answer}.` : `${target} is not in nums.`,
+      narration:
+        answer >= 0 ? `nums[${answer}] = ${target}: the target is at position ${answer}.` : `${target} is not in nums.`,
       panels: cells(answerState),
       badge,
       goal: '',
@@ -76,7 +79,12 @@ export const explainSearch: ProblemExplainer = ({ input, expected, scenario, wat
   if (watchOut) {
     const arc: ArrayArc =
       n <= 1 || r === 0
-        ? { from: 0, to: Math.max(0, n - 1), label: n <= 1 ? 'one value: no drop' : 'no drop: rotated 0 times', state: 'rejected' }
+        ? {
+            from: 0,
+            to: Math.max(0, n - 1),
+            label: n <= 1 ? 'one value: no drop' : 'no drop: rotated 0 times',
+            state: 'rejected',
+          }
         : { from: r - 1, to: r, label: `${nums[r - 1]} → ${nums[r]}: the only drop`, state: 'rejected' };
     frames.push({
       chapter: 'watch-out',

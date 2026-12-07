@@ -61,21 +61,30 @@ export const seriesStateSchema = z
     const n = s.points.length;
     (s.pointers ?? []).forEach((p, i) => {
       if (!Number.isInteger(p.index) || p.index < -1 || p.index > n) {
-        ctx.addIssue({ code: 'custom', path: ['pointers', i, 'index'], message: `EN-11: pointer "${p.name}" index ${p.index} is outside [-1, ${n}]` });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['pointers', i, 'index'],
+          message: `EN-11: pointer "${p.name}" index ${p.index} is outside [-1, ${n}]`,
+        });
       }
     });
     for (const key of ['brackets', 'arrows'] as const) {
       (s[key] ?? []).forEach((b, i) => {
         for (const end of ['from', 'to'] as const) {
           if (b[end] < 0 || b[end] >= n) {
-            ctx.addIssue({ code: 'custom', path: [key, i, end], message: `${key}[${i}].${end} ${b[end]} is outside [0, ${n - 1}]` });
+            ctx.addIssue({
+              code: 'custom',
+              path: [key, i, end],
+              message: `${key}[${i}].${end} ${b[end]} is outside [0, ${n - 1}]`,
+            });
           }
         }
       });
     }
     const ids = new Set<string>();
     (s.lines ?? []).forEach((l, i) => {
-      if (ids.has(l.id)) ctx.addIssue({ code: 'custom', path: ['lines', i, 'id'], message: `duplicate line id "${l.id}"` });
+      if (ids.has(l.id))
+        ctx.addIssue({ code: 'custom', path: ['lines', i, 'id'], message: `duplicate line id "${l.id}"` });
       ids.add(l.id);
     });
     if (s.domain && !(s.domain.min < s.domain.max)) {

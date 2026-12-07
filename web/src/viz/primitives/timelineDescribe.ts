@@ -13,6 +13,12 @@ export function describeTimeline(id: string, state: PanelState): string[] {
   ];
   if (s.sweep) parts.push(`sweep at ${s.sweep.at}`);
   const events = s.events ?? [];
-  if (events.length) parts.push(`${events.length} events: ${[...events].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((e) => `${e.delta > 0 ? '+1' : '−1'} at ${e.at}`).join(', ')}`);
+  if (events.length)
+    parts.push(
+      `${events.length} events: ${[...events]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((e) => `${e.delta > 0 ? '+1' : '−1'} at ${e.at}`)
+        .join(', ')}`,
+    );
   return parts;
 }

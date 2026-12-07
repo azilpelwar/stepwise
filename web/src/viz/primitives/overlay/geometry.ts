@@ -42,4 +42,3 @@ export function linkGeometry(from: Box, to: Box, anchor: Box): { d: string; end:
   const my = (y1 + y2) / 2;
   return { d: `M${x1} ${y1} C${x1} ${my},${x2} ${my},${x2} ${y2}`, end: { x: x2, y: y2 } };
 }
-

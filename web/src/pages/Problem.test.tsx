@@ -12,7 +12,9 @@ vi.mock('@/api/client', async (orig) => ({ ...(await orig<typeof import('@/api/c
 
 function serve(detail: unknown = TWO_SUM) {
   vi.mocked(apiGet).mockImplementation((path: string) =>
-    path === '/problems/two-sum' ? Promise.resolve(detail as never) : Promise.reject(new ApiError(404, 'not_found', 'Problem not found')),
+    path === '/problems/two-sum'
+      ? Promise.resolve(detail as never)
+      : Promise.reject(new ApiError(404, 'not_found', 'Problem not found')),
   );
 }
 
@@ -76,7 +78,9 @@ describe('Problem screen: Stage 1', () => {
     expect(screen.queryByRole('group', { name: 'Approach' })).toBeNull();
 
     expect(screen.getByRole('list', { name: 'Input and output' }).children).toHaveLength(3);
-    expect(screen.getAllByRole('button', { pressed: true }).some((b) => b.textContent?.includes('Example 1'))).toBe(true);
+    expect(screen.getAllByRole('button', { pressed: true }).some((b) => b.textContent?.includes('Example 1'))).toBe(
+      true,
+    );
     expect(screen.getByTestId('example-1')).toHaveTextContent('nums = [3, 8, 11, 5], target = 13 → [1, 3]');
     expect(screen.getByTestId('example-1')).toHaveTextContent('Spend a gift card exactly');
     expect(screen.getByTestId('example-3')).toHaveTextContent('Edge: duplicate values');
@@ -88,7 +92,8 @@ describe('Problem screen: Stage 1', () => {
     expect(screen.getByText('Notebook')).toBeInTheDocument();
     expect(readout()).toBe('Step 1 of 6');
     expect(screen.getByRole('img', { name: /nums holds the item prices/ })).toBeInTheDocument();
-    for (const label of ['Input', 'Goal', 'Answer', 'Watch out']) expect(screen.getByRole('button', { name: `Jump to ${label}` })).toBeInTheDocument();
+    for (const label of ['Input', 'Goal', 'Answer', 'Watch out'])
+      expect(screen.getByRole('button', { name: `Jump to ${label}` })).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Speed' })).toBeNull();
 
     expect(screen.getByRole('heading', { name: 'Solution hidden' })).toBeInTheDocument();
@@ -199,7 +204,8 @@ describe('Problem screen: reveal and Stage 2', () => {
     const second = stages.parentElement!;
     expect(second).toBe(titleRow.nextElementSibling);
     expect(within(second).getByRole('group', { name: 'Approach' })).toBeInTheDocument();
-    for (const name of ['Bookmark', 'Copy link']) expect(within(second).getByRole('button', { name })).toBeInTheDocument();
+    for (const name of ['Bookmark', 'Copy link'])
+      expect(within(second).getByRole('button', { name })).toBeInTheDocument();
     expect(within(second).getByRole('link', { name: /Open on LeetCode/ })).toBeInTheDocument();
   });
 
@@ -213,7 +219,9 @@ describe('Problem screen: reveal and Stage 2', () => {
     expect(code.querySelector('[data-prev="true"]')).toHaveTextContent('for i, num in enumerate(nums):');
     await userEvent.click(screen.getByRole('tab', { name: 'JavaScript' }));
     expect(readout()).toBe(step);
-    expect(screen.getByTestId('code').querySelector('[data-current="true"]')).toHaveTextContent('const need = target - num;');
+    expect(screen.getByTestId('code').querySelector('[data-current="true"]')).toHaveTextContent(
+      'const need = target - num;',
+    );
     expect(localStorage.getItem('stepwise.lang')).toBe('javascript');
   });
 
@@ -362,7 +370,9 @@ describe('Problem screen: custom input (FR-40, FR-41, EC-8, EC-9, EC-23)', () =>
     await userEvent.clear(panel.getByLabelText('target'));
     await userEvent.type(panel.getByLabelText('target'), '3');
     await userEvent.click(panel.getByRole('button', { name: 'Run' }));
-    expect(screen.getByTestId('form-error')).toHaveTextContent('This input is too large to animate. Try a smaller one.');
+    expect(screen.getByTestId('form-error')).toHaveTextContent(
+      'This input is too large to animate. Try a smaller one.',
+    );
     expect(screen.getByTestId('problem-bar')).toHaveTextContent('Example 1');
   });
 });
@@ -417,7 +427,9 @@ describe('Problem screen: header actions (FR-49, FR-50, EC-15)', () => {
     await open('/p/two-sum?view=solution');
     await userEvent.keyboard('{ArrowRight}{ArrowRight}');
     await userEvent.click(screen.getByRole('button', { name: 'Copy link' }));
-    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/p\/two-sum\?view=solution&approach=hash-map&lang=python&ex=1&frame=2$/));
+    expect(writeText).toHaveBeenCalledWith(
+      expect.stringMatching(/\/p\/two-sum\?view=solution&approach=hash-map&lang=python&ex=1&frame=2$/),
+    );
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
@@ -426,7 +438,9 @@ describe('Problem screen: header actions (FR-49, FR-50, EC-15)', () => {
     await open();
     await userEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     const box = await screen.findByLabelText('Press Ctrl+C to copy');
-    expect((box as HTMLInputElement).value).toMatch(/\/p\/two-sum\?view=problem&approach=hash-map&lang=python&ex=1&frame=0$/);
+    expect((box as HTMLInputElement).value).toMatch(
+      /\/p\/two-sum\?view=problem&approach=hash-map&lang=python&ex=1&frame=0$/,
+    );
     expect(box).toHaveFocus();
   });
 

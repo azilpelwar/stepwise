@@ -32,8 +32,16 @@ export const traceIterative: Tracer = (input, options) => {
   const band = (to: number): ListRange[] => (to >= 0 ? [{ from: 0, to, label: 'reversed', state: 'range' }] : []);
   // The first node's null arrow ends at the start slot once it is flipped (also for a one-node list).
   const panel = (state: (k: number) => VisualState, ptrs: ListPointer[], reversedTo: number) =>
-    listPanel(values, next, state, names, { pointers: ptrs, ranges: band(reversedTo) }, reversedTo >= 0 ? ['start'] : []);
-  const push = (f: Omit<Frame, 'counter'>) => frames.push({ ...f, counter: { label: ITERATIVE_COUNTER, value: flips } });
+    listPanel(
+      values,
+      next,
+      state,
+      names,
+      { pointers: ptrs, ranges: band(reversedTo) },
+      reversedTo >= 0 ? ['start'] : [],
+    );
+  const push = (f: Omit<Frame, 'counter'>) =>
+    frames.push({ ...f, counter: { label: ITERATIVE_COUNTER, value: flips } });
 
   push({
     step: 'init',

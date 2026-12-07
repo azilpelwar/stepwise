@@ -13,9 +13,26 @@ import mergeIntervals from './index';
 import { MESSAGES } from './inputs';
 
 const watchOut = 'Intervals that touch at an end point overlap and must merge.';
-const ex1 = { intervals: [[9, 11], [14, 16], [10, 12], [15, 17], [18, 19]] };
-const ex1Out = [[9, 12], [14, 17], [18, 19]];
-const ex2 = { intervals: [[2, 4], [4, 7]] };
+const ex1 = {
+  intervals: [
+    [9, 11],
+    [14, 16],
+    [10, 12],
+    [15, 17],
+    [18, 19],
+  ],
+};
+const ex1Out = [
+  [9, 12],
+  [14, 17],
+  [18, 19],
+];
+const ex2 = {
+  intervals: [
+    [2, 4],
+    [4, 7],
+  ],
+};
 const tl = (f: { panels: Record<string, unknown> } | undefined) => f?.panels.timeline as TimelineViewState;
 const count = (f: { panels: Record<string, unknown> } | undefined) => f?.panels.count as SeriesViewState;
 const approaches = Object.entries(mergeIntervals.approaches).map(([key, a]) => ({ key, ...a }));
@@ -23,7 +40,10 @@ const scenario: Scenario = {
   icon: 'calendar',
   title: 'Merge busy blocks in a calendar',
   story: 'x',
-  mapping: [['intervals', 'meetings as [start hour, end hour]'], ['answer', 'busy blocks']],
+  mapping: [
+    ['intervals', 'meetings as [start hour, end hour]'],
+    ['answer', 'busy blocks'],
+  ],
   narration: { goal: 'G', answer: 'A', watchOut: 'W' },
 };
 
@@ -55,8 +75,16 @@ describe('merge-intervals explainer (§9 P12)', () => {
   it('plays Input → Goal → Answer → Watch out in 7 frames; bars drop in input order', () => {
     expect(frames.map((f) => f.chapter)).toEqual(['input', 'input', 'goal', 'goal', 'answer', 'answer', 'watch-out']);
     expect(frames[0]?.enter).toBe(true);
-    expect(frames[0]?.narration).toBe('intervals holds the meetings as [start hour, end hour]: one bar per interval, in input order.');
-    expect(tl(frames[0]).bars.map((b) => [b.start, b.end, b.lane])).toEqual([[9, 11, 0], [14, 16, 1], [10, 12, 2], [15, 17, 3], [18, 19, 4]]);
+    expect(frames[0]?.narration).toBe(
+      'intervals holds the meetings as [start hour, end hour]: one bar per interval, in input order.',
+    );
+    expect(tl(frames[0]).bars.map((b) => [b.start, b.end, b.lane])).toEqual([
+      [9, 11, 0],
+      [14, 16, 1],
+      [10, 12, 2],
+      [15, 17, 3],
+      [18, 19, 4],
+    ]);
     expect(tl(frames[0]).output).toEqual([]);
   });
 
@@ -64,21 +92,33 @@ describe('merge-intervals explainer (§9 P12)', () => {
     expect(frames[2]?.goal).toBe(GOAL_LINE);
     expect(frames[2]?.narration).toBe('G');
     expect(tl(frames[2]).bars.every((b) => b.state === 'compare')).toBe(true);
-    expect(frames[3]?.narration).toBe('For example, [9, 11] and [10, 12] share part of the line, so they belong together.');
+    expect(frames[3]?.narration).toBe(
+      'For example, [9, 11] and [10, 12] share part of the line, so they belong together.',
+    );
   });
 
   it('shows the merged bars found on the output lane, then the output list', () => {
-    expect(tl(frames[4]).output.map((o) => [o.start, o.end, o.state])).toEqual([[9, 12, 'found'], [14, 17, 'found'], [18, 19, 'found']]);
+    expect(tl(frames[4]).output.map((o) => [o.start, o.end, o.state])).toEqual([
+      [9, 12, 'found'],
+      [14, 17, 'found'],
+      [18, 19, 'found'],
+    ]);
     expect(frames[5]?.output).toEqual(ex1Out);
     expect(frames[5]?.narration).toBe('A');
-    expect(mergeIntervals.resultDetails(ex1, ex1Out)).toEqual(['[9, 12] from [9, 11] + [10, 12]', '[14, 17] from [14, 16] + [15, 17]', '[18, 19] on its own']);
+    expect(mergeIntervals.resultDetails(ex1, ex1Out)).toEqual([
+      '[9, 12] from [9, 11] + [10, 12]',
+      '[14, 17] from [14, 16] + [15, 17]',
+      '[18, 19] on its own',
+    ]);
   });
 
   it('watch out: touching intervals merge (sweep marks the touch point)', () => {
     const touch = mergeIntervals.explainer({ input: ex2, expected: [[2, 7]], scenario: null, watchOut });
     const last = touch.at(-1);
     expect(last?.chapter).toBe('watch-out');
-    expect(last?.narration).toBe('[2, 4] ends at 4 where [4, 7] starts. Touching counts as overlapping, so they merge.');
+    expect(last?.narration).toBe(
+      '[2, 4] ends at 4 where [4, 7] starts. Touching counts as overlapping, so they merge.',
+    );
     expect(tl(last).sweep).toEqual({ at: 4, label: 'touch' });
     expect(tl(last).bars.map((b) => b.state)).toEqual(['found', 'found']);
     expect(tl(frames.at(-1)).sweep).toEqual({ at: 12, label: 'touch' });
@@ -87,13 +127,25 @@ describe('merge-intervals explainer (§9 P12)', () => {
   it('custom inputs give 6–20 frames and read without a scenario (EN-10)', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const input = mergeIntervals.inputs.randomValid(seed);
-      const f = mergeIntervals.explainer({ input, expected: mergeIntervals.reference(input), scenario: null, watchOut });
+      const f = mergeIntervals.explainer({
+        input,
+        expected: mergeIntervals.reference(input),
+        scenario: null,
+        watchOut,
+      });
       expect(f.length).toBeGreaterThanOrEqual(6);
       expect(f.length).toBeLessThanOrEqual(20);
       for (const x of f) for (const p of Object.values(x.panels)) expect(validatePanel(p)).toMatchObject({ ok: true });
     }
-    const one = mergeIntervals.explainer({ input: { intervals: [[5, 6]] }, expected: [[5, 6]], scenario: null, watchOut });
-    expect(one[0]?.narration).toBe('intervals is a list of 1 interval, each [start, end]: one bar per interval, in input order.');
+    const one = mergeIntervals.explainer({
+      input: { intervals: [[5, 6]] },
+      expected: [[5, 6]],
+      scenario: null,
+      watchOut,
+    });
+    expect(one[0]?.narration).toBe(
+      'intervals is a list of 1 interval, each [start, end]: one bar per interval, in input order.',
+    );
     expect(one[3]?.narration).toBe('With a single interval there is nothing to combine.');
   });
 });
@@ -135,7 +187,16 @@ describe('merge-intervals sort and sweep (signature: sort, then stretch)', () =>
     expect(last.result).toEqual(ex1Out);
     expect(tl(last).output.every((o) => o.state === 'found')).toBe(true);
     expect(last.vars).toEqual([
-      ['intervals', [[9, 11], [10, 12], [14, 16], [15, 17], [18, 19]]],
+      [
+        'intervals',
+        [
+          [9, 11],
+          [10, 12],
+          [14, 16],
+          [15, 17],
+          [18, 19],
+        ],
+      ],
       ['merged', ex1Out],
       ['start', '—'],
       ['end', '—'],
@@ -144,9 +205,13 @@ describe('merge-intervals sort and sweep (signature: sort, then stretch)', () =>
 
   it('touching counts as overlap; a single interval ends on "Nothing to merge"', () => {
     const touch = mergeIntervals.approaches['sort-and-sweep']!.trace(ex2);
-    expect(touch.map((f) => f.narration)).toContain('Read [4, 7]. It starts at 4, exactly where the group ends: touching counts as overlap.');
+    expect(touch.map((f) => f.narration)).toContain(
+      'Read [4, 7]. It starts at 4, exactly where the group ends: touching counts as overlap.',
+    );
     const one = mergeIntervals.approaches['sort-and-sweep']!.trace({ intervals: [[5, 6]] });
-    expect(one.filter((f) => f.keyMoment).map((f) => [f.step, f.keyMoment?.label])).toEqual([['return', 'Nothing to merge']]);
+    expect(one.filter((f) => f.keyMoment).map((f) => [f.step, f.keyMoment?.label])).toEqual([
+      ['return', 'Nothing to merge'],
+    ]);
   });
 });
 
@@ -154,18 +219,48 @@ describe('merge-intervals event count (signature: +1 at a start, −1 at an end)
   const frames = mergeIntervals.approaches['event-count']!.trace(ex2);
 
   it('makes, sorts and reads events; starts before ends at the same point', () => {
-    expect(frames.map((f) => f.step)).toEqual(['init', 'make-events', 'make-events', 'sort-events', 'open', 'open', 'close', 'close', 'return']);
+    expect(frames.map((f) => f.step)).toEqual([
+      'init',
+      'make-events',
+      'make-events',
+      'sort-events',
+      'open',
+      'open',
+      'close',
+      'close',
+      'return',
+    ]);
     const sorted = tl(frames[3]).events ?? [];
-    expect(sorted.map((e) => [e.id, e.order])).toEqual([['s0', 1], ['e0', 3], ['s1', 2], ['e1', 4]]);
-    expect(frames[3]?.vars[0]).toEqual(['events', [[2, 1], [4, 1], [4, -1], [7, -1]]]);
+    expect(sorted.map((e) => [e.id, e.order])).toEqual([
+      ['s0', 1],
+      ['e0', 3],
+      ['s1', 2],
+      ['e1', 4],
+    ]);
+    expect(frames[3]?.vars[0]).toEqual([
+      'events',
+      [
+        [2, 1],
+        [4, 1],
+        [4, -1],
+        [7, -1],
+      ],
+    ]);
     expect(frames.at(-1)?.counter).toEqual({ label: 'events read', value: 4 });
   });
 
   it('steps the count line up and down, flying each event into it', () => {
     expect(count(frames[2]).points).toEqual([]);
     expect(count(frames[7]).mode).toBe('step');
-    expect(count(frames[7]).points.map((p) => [p.value, p.label])).toEqual([[1, '2'], [2, '4'], [1, '4'], [0, '7']]);
-    expect(frames[5]?.effects).toEqual([{ kind: 'fly', from: { panel: 'timeline', id: 's1' }, to: { panel: 'count', id: '1' }, label: '+1' }]);
+    expect(count(frames[7]).points.map((p) => [p.value, p.label])).toEqual([
+      [1, '2'],
+      [2, '4'],
+      [1, '4'],
+      [0, '7'],
+    ]);
+    expect(frames[5]?.effects).toEqual([
+      { kind: 'fly', from: { panel: 'timeline', id: 's1' }, to: { panel: 'count', id: '1' }, label: '+1' },
+    ]);
   });
 
   it('opens a span when the count leaves 0 and closes it when it returns to 0', () => {
@@ -197,7 +292,12 @@ describe('merge-intervals event count (signature: +1 at a start, −1 at an end)
   it('ends on "Same answer, more memory" comparing stored entries (D-025: equal time complexity)', () => {
     const last = frames.at(-1) as Frame;
     expect(last.keyMoment).toEqual({ label: 'Same answer, more memory' });
-    expect(last.compare).toEqual({ mine: 5, optimal: 1, mineLabel: 'Event count · 5 entries', optimalLabel: 'Sort and sweep · 1 entry' });
+    expect(last.compare).toEqual({
+      mine: 5,
+      optimal: 1,
+      mineLabel: 'Event count · 5 entries',
+      optimalLabel: 'Sort and sweep · 1 entry',
+    });
     expect(last.result).toEqual([[2, 7]]);
   });
 });
@@ -210,7 +310,10 @@ describe('merge-intervals inputs (EN-21, EC-7)', () => {
     expect(v({ intervals: Array.from({ length: 8 }, () => [3, 3]) })).toEqual({ ok: true });
     expect(v({ intervals: [[1, 2, 3]] })).toEqual({ ok: false, errors: { intervals: MESSAGES.intervalsFormat } });
     expect(v({ intervals: [[1, 2.5]] })).toEqual({ ok: false, errors: { intervals: MESSAGES.intervalsFormat } });
-    expect(v({ intervals: Array.from({ length: 9 }, () => [1, 2]) })).toEqual({ ok: false, errors: { intervals: MESSAGES.intervalsLength } });
+    expect(v({ intervals: Array.from({ length: 9 }, () => [1, 2]) })).toEqual({
+      ok: false,
+      errors: { intervals: MESSAGES.intervalsLength },
+    });
     expect(v({ intervals: [[-1, 2]] })).toEqual({ ok: false, errors: { intervals: MESSAGES.intervalsRange } });
     expect(v({ intervals: [[3, 25]] })).toEqual({ ok: false, errors: { intervals: MESSAGES.intervalsRange } });
     expect(v({ intervals: [[5, 4]] })).toEqual({ ok: false, errors: { intervals: MESSAGES.intervalsOrder } });
@@ -230,7 +333,25 @@ describe('merge-intervals inputs (EN-21, EC-7)', () => {
   it('generates valid random inputs deterministically; the reference handles touching and gaps', () => {
     for (let seed = 1; seed <= 300; seed++) expect(v(mergeIntervals.inputs.randomValid(seed))).toEqual({ ok: true });
     expect(mergeIntervals.inputs.randomValid(7)).toEqual(mergeIntervals.inputs.randomValid(7));
-    expect(mergeIntervals.reference({ intervals: [[1, 2], [3, 4]] })).toEqual([[1, 2], [3, 4]]);
-    expect(mergeIntervals.reference({ intervals: [[3, 4], [1, 3], [4, 4]] })).toEqual([[1, 4]]);
+    expect(
+      mergeIntervals.reference({
+        intervals: [
+          [1, 2],
+          [3, 4],
+        ],
+      }),
+    ).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+    expect(
+      mergeIntervals.reference({
+        intervals: [
+          [3, 4],
+          [1, 3],
+          [4, 4],
+        ],
+      }),
+    ).toEqual([[1, 4]]);
   });
 });

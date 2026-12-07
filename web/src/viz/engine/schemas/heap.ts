@@ -42,7 +42,8 @@ export const heapStateSchema = z
       if (item.id.startsWith('@') || item.id === EVICTED_ID) {
         ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `"${item.id}" is reserved` });
       }
-      if (ids.has(item.id)) ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `duplicate item id "${item.id}"` });
+      if (ids.has(item.id))
+        ctx.addIssue({ code: 'custom', path: ['items', i, 'id'], message: `duplicate item id "${item.id}"` });
       ids.add(item.id);
     });
     if (s.slots !== undefined && s.items.length > s.slots) {

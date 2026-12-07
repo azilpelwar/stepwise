@@ -23,7 +23,10 @@ export const explainTopK: ProblemExplainer = ({ input, scenario, watchOut }) => 
   const ranked = [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([v]) => v);
   const top = ranked.slice(0, Math.max(0, k));
 
-  const groups = (state: (v: number) => VisualState, bin: (v: number) => VisualState = () => 'default'): BucketViewState => ({
+  const groups = (
+    state: (v: number) => VisualState,
+    bin: (v: number) => VisualState = () => 'default',
+  ): BucketViewState => ({
     kind: 'bucket',
     orient: 'columns',
     bins: [...count].map(([v, c]) => ({
@@ -33,7 +36,9 @@ export const explainTopK: ProblemExplainer = ({ input, scenario, watchOut }) => 
       items: nums.flatMap((x, i) => {
         if (x !== v) return [];
         const name = names[i];
-        return [name ? { id: String(i), value: x, state: state(v), name } : { id: String(i), value: x, state: state(v) }];
+        return [
+          name ? { id: String(i), value: x, state: state(v), name } : { id: String(i), value: x, state: state(v) },
+        ];
       }),
     })),
     pointers: [],
@@ -66,7 +71,10 @@ export const explainTopK: ProblemExplainer = ({ input, scenario, watchOut }) => 
         `Equal values stack into one column each: ${tally.slice(0, 3).join(', ')}, …`,
         'Equal values stack into one column each, as tall as the value is frequent.',
       ),
-      panels: panels(() => 'default', () => 'range'),
+      panels: panels(
+        () => 'default',
+        () => 'range',
+      ),
       goal: '',
     },
     {
@@ -96,7 +104,12 @@ export const explainTopK: ProblemExplainer = ({ input, scenario, watchOut }) => 
     },
     {
       chapter: 'answer',
-      narration: scenario?.narration.answer ?? fit(`Return their values, ${listText(top)}. Any order is accepted.`, 'Return their values. Any order is accepted.'),
+      narration:
+        scenario?.narration.answer ??
+        fit(
+          `Return their values, ${listText(top)}. Any order is accepted.`,
+          'Return their values. Any order is accepted.',
+        ),
       panels: panels(isTop, isTop),
       badge,
       output: top,

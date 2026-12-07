@@ -18,3 +18,5 @@ import './queue';
 import './timeline';
 import './heap';
 import './bucket';
+import './grid';
+import './graph';

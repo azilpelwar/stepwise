@@ -131,7 +131,12 @@ export type TreeExtras = {
   ghostLabel?: string;
 };
 
-function nodeStates(t: Tree, values: ReadonlyArray<number | null>, names: Names, state: (id: string) => VisualState): TreeNodeState[] {
+function nodeStates(
+  t: Tree,
+  values: ReadonlyArray<number | null>,
+  names: Names,
+  state: (id: string) => VisualState,
+): TreeNodeState[] {
   return [...t.nodes.values()]
     .sort((a, b) => a.index - b.index)
     .map((n) => {
