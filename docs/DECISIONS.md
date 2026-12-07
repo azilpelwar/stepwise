@@ -1,0 +1,156 @@
+# Decisions
+
+Suspicious spec content: none found (`scripts/spec-scan.sh`: 3 hits, all benign: the leetcode.com URL in the
+example JSON and in CT-8, and the `base64url` deep-link parameter in FR-49).
+
+## D-001 UI layer: yes
+Context: SPEC.md line 24 "Stepwise is a free, no-login web app", §3 Screens (lines 67-74).
+Decision: the project has a UI. `docs/SCREENS.md` exists, `web/` is built with the harness frontend profile.
+
+## D-002 Runtime profile
+Context: NFR-8 (line 673) "API on port 3000, web on port 8080, `GET /health` → `200 {"status":"ok"}` within 180 seconds".
+Decision: `harness.env` keeps APP_PORT=3000, WEB_PORT=8080, HEALTH_PATH=/health, HEALTH_BODY={"status":"ok"},
+BOOT_TIMEOUT=180. SPEC_ID_PATTERN=`(FR|VS|EN|CT|NFR|EC|AC)-[0-9]+|P[0-9]{2}` (line 5), set by the human.
+
+## D-003 Error shape follows the spec
+Context: FR-57 (line 220) gives `404 {"error":"not_found","message":"Problem not found"}`; the harness default is
+`{ "error": { "code", "message", "details" } }`.
+Decision: every error uses the spec's flat shape `{ "error": "<snake_code>", "message": "..." }`.
+Trade-off: no `details` array; the API has no request bodies, so there are no field errors to carry.
+
+## D-004 No auth, no users
+Context: §1.2 (line 44) "No accounts, no server-side user data". Decision: the harness auth, ownership and JWT
+rules do not apply; no `@fastify/jwt`, no users table. Rate limiting, helmet and input validation still apply.
+
+## D-005 Content files are the source of truth; the DB is a cache
+Context: §8.4 (lines 459-481), CT-5. Decision: `content/` is copied into the app image; the seeder validates it with
+zod (failing startup with "<file>: <field>: <reason>"), computes a sha256 over every file's path and bytes, and
+re-seeds in one transaction only when that hash differs from `content_state.content_hash`. Removed problems are deleted.
+
+## D-006 Tracers, explainers and custom input run in the browser
+Context: §7 puts tracers in `web/src/viz/problems/<slug>/` (line 471). Decision: the API serves content only. The
+web app imports the tracer chunk for the problem, runs it on the example or custom input, and validates custom
+input client-side with the §9 limits and messages. Nothing user-supplied ever reaches the server (NFR-5).
+
+## D-007 Extra per-problem module `inputs.ts`
+Context: EN-13 and EN-22 need "200 seeded random valid inputs"; §7.5 needs validators. The file list (line 471) does
+not name a home. Decision: `web/src/viz/problems/<slug>/inputs.ts` exports `limits`, `validate(input) →
+{ ok } | { errors: Record<field, message> }` and `randomValid(seed) → input` (mulberry32 PRNG).
+
+## D-008 Snippet tokenizer
+Context: FR-59, EN-12. Decision: a small hand-written tokenizer in `src/content/tokenize.ts` for Python and
+JS/TS (keywords per language, numbers, strings incl. template literals and f-strings as one `str` token, comments,
+identifiers, punctuation, whitespace). Markers are matched only at the end of a line (`\s+#@\s*keys$` /
+`\s+//@\s*keys$`). Collapsed blocks: lines between `#region helpers` / `#endregion` (`//#region` in JS/TS) go to
+`helpers`; `definitions` likewise. Region marker lines are dropped.
+
+## D-009 Methods and unknown routes
+Decision: GET/HEAD only; other methods → 405 with `Allow`; unknown routes → 404 in the spec shape.
+
+## D-010 Before seeding
+Context: FR-56 "/health 200 once seeding is done". Decision: the server listens only after seeding, so in practice
+nothing answers before; if a re-seed ever runs while listening, `/api/*` returns 503 `starting`.
+
+## D-011 Malformed slug is 404, not 400
+Context: FR-57 names one response for an unknown slug. A malformed slug cannot name a problem, so it gets the same
+404 body. The slug pattern is still validated before SQL.
+
+## D-012 Vite dev proxy keeps `/api`
+Context: the scaffold template strips `/api` in the dev proxy; the spec puts routes under `/api` (line 179).
+Decision: neither Vite nor nginx strips the prefix. Fastify registers routes under `/api`.
+
+## D-013 JetBrains Mono added
+Context: VS-2 requires JetBrains Mono 400/500 self-hosted. Decision: add `@fontsource/jetbrains-mono` to `web/`
+(outside the harness stack table; required by the spec). Ligatures off via `font-variant-ligatures: none`.
+
+## D-014 Scenario icons
+Context: §8.3 `icon` is "one name from the Icon registry". Decision: scenario icons are semantic names registered in
+`web/src/components/ui/Icon.tsx` and mapped to Line Awesome icons (the harness's one icon set). The content
+validator rejects unknown icon names using a list exported from `content/icons.json` shared by API and web.
+
+## D-015 Verifier image and `make verify`
+Context: EN-23. Decision: `verifier/Dockerfile` FROM `python:3.12-slim` with Node 22 copied from `node:22-slim`
+and TypeScript 5 installed globally. `verifier/run.py` runs each problem's `tests.json` against each `<approach>.py`;
+`verifier/run.mjs` does the same for `.js` and for `.ts` after `tsc --strict`. Target `verify` lives in
+`Makefile.local`. `make check` also runs it when Docker is available (`SKIP_VERIFY=1` skips).
+
+## D-016 Engine checks run in Vitest
+Context: EN-22, EN-25, EN-26, EN-13–EN-15. Decision: `web/src/viz/problems/<slug>/<slug>.test.ts` run the tracers
+on the 3 examples and 200 seeded random inputs and assert reference equality, frame invariants, key-moment
+presence and step-key consistency against the content snippets (read from `content/` at test time). One shared
+helper `web/src/viz/engine/testing.ts` does the work; each problem's test is a few lines.
+
+## D-017 Visual regression
+Context: EN-27, VS-60, AC-9. Decision: Playwright `toHaveScreenshot` baselines committed under
+`web/e2e/__screenshots__/` for the EN-27 frames, light and dark. AC-9 is checked by a Playwright spec that loads
+`docs/design/prototype-two-sum.html` and the production Two Sum page at 1280×800 and 390×844 in both themes and
+records the pixel-diff ratio of the visualization card; checks and threshold are set by D-024 and the human's
+review of the screenshots is listed in REPORT.md.
+
+## D-018 Deployment is out of the auto run
+Context: NFR-7 names `stepwise.zilpelwar.com`. Decision: the build delivers `docker compose up --build`; DNS, TLS
+and the reverse proxy are the human's (PREFLIGHT P-2). README lists the live URL as planned until deployed.
+The live-domain part is its own audit row S-14 and stays a gap (not `delivered`) until the human deploys; the
+live-URL part of CT-10 is noted on the CT-10 row the same way.
+
+## D-019 CSP
+Context: NFR-5. Decision: nginx sends `Content-Security-Policy: default-src 'self'; script-src 'self'
+'sha256-<theme script hash>'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self';
+frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Inline `style` attributes from React use CSSOM
+(allowed); no `<style>` tags injected at runtime. The hash is computed at build time by a Vite plugin.
+
+## D-020 Problem slugs and ordering
+Decision: problem slugs equal LeetCode slugs (CT-8): two-sum, valid-parentheses, best-time-to-buy-and-sell-stock,
+longest-substring-without-repeating-characters, search-in-rotated-sorted-array, reverse-linked-list,
+invert-binary-tree, number-of-islands, course-schedule, climbing-stairs, longest-common-subsequence,
+merge-intervals, top-k-frequent-elements. `sortOrder` within a pattern follows §8.1's listing order
+(e.g. Arrays & Hashing: P01 = 1, P13 = 2).
+
+## D-021 localStorage keys
+FR-34/35/49/50/52 name `stepwise.speed`, `stepwise.lang`, `stepwise.viewed`, `stepwise.revealed`,
+`stepwise.bookmarks`, `theme`. Two more are needed: `stepwise.lastOpened` (catalogue "Continue", line 71) and
+`stepwise.explainerPlayed` (FR-16 "autoplay once per problem per browser"). Sets are stored as JSON arrays of slugs.
+Every access goes through one `storage.ts` wrapper that swallows errors (FR-51, EC-12).
+
+## D-022 List `pattern` field is the slug
+Context: FR-54 (line 184) lists `pattern` without a type; the detail example (line 192) uses `{ slug, name }`.
+Decision: the list returns the pattern slug string (compact, and the catalogue already has names from
+`/api/patterns`); the detail returns `{ slug, name }` as shown.
+
+## D-023 Frame interval per speed
+Context: FR-29 (line 130) 1× = 900 ms per frame; VS-31 (line 292) scales durations 2× halves, 4× quarters,
+0.5× × 1.6. Decision: one factor per speed applies to both the autoplay frame interval and every motion duration:
+0.5× → ×1.6 (1440 ms), 1× → ×1 (900 ms), 2× → ×0.5 (450 ms), 4× → ×0.25 (225 ms). Key-moment hold = 2.5 × interval.
+
+## D-024 Prototype match check (AC-9, VS-60) — product-owner, AUTO-DECISIONS D-1
+Structural computed-style comparison of matched elements plus a pixelmatch diff of the viz card (threshold 0.1,
+fail above ratio 0.05, `AC9_MAX_DIFF_RATIO`) at 1280×800 and 390×844, light and dark, reduced motion, on four
+Example 1 states; prototype Google Fonts routed to the self-hosted files in the test only. AC-9 and VS-60 stay
+`partial` until the human signs off the screenshots in `.harness/screenshots/ac9/`.
+
+## D-025 Comparison bars — product-owner, AUTO-DECISIONS D-3
+Different time complexity → compare each approach's own counter, label "Same answer, more work". Equal time
+complexity (P06, P07, P08, P09, P11) → compare peak extra memory (call depth / queue / rows), label from §9 where
+given (P06 "Same answer, more work", P11 "Same answer, less memory"), else computed "Same answer, more|less|same
+memory". Bar labels "<approach> · <n> <unit>".
+
+## D-026 Cache headers scope
+FR-58 "Responses carry Cache-Control". Applied to every `/api/*` response including 304 and 404; 429, 500 and 503
+send `no-store` so transient errors are not cached. ETag only on 200/304. `/health` is not cached.
+
+## D-027 Catalogue primary action label
+Line 71 says "Continue". The button text is exactly "Continue"; the last problem's title shows as muted text next to
+it, so the label matches the spec and the target is still visible.
+
+## D-028 Scenario names — product-owner, AUTO-DECISIONS D-2
+`names` only where the spec gives them: an explicit list, a story that names the elements one to one, or a
+truncated list that authors complete. P07 Ex1: CEO, Ops, Tech, Supply, Support, Web, Data. P06 Ex1 Typed, Bolded,
+Moved, Deleted; Ex2 Home, Office. P09 Ex1 Intro, Data Struct, Databases, Sys Design; Ex2 Compile, Link, Package.
+The validator checks names length = element count and ≤ 12 chars.
+
+## D-029 NFR-1 measurement — product-owner, AUTO-DECISIONS D-4
+Playwright + CDP (CPU ×4, 150 ms / 1.6 Mbps / 750 kbps, 390×844 DPR 3, cold cache) against the compose build;
+performance marks `catalogue:interactive`, `problem:api-response`, `problem:first-frame`; medians of 5 runs
+(< 2000 ms, < 1500 ms); rAF sampling at max input (median ≤ 17.5 ms, p95 ≤ 25 ms, ≤ 5% over 25 ms, after an idle
+calibration); a Vite manifest check that each problem is its own lazy chunk. The timing parts stay `partial`
+(emulated, not a real phone); the code-split part can be `delivered`.
