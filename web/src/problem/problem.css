@@ -327,6 +327,10 @@
   padding: 0;
   overflow: hidden;
 }
+.sw-viz {
+  /* The prototype's body line height (15px/1.6): header, chips, labels and player text (AC-9). */
+  line-height: 1.6;
+}
 .sw-ch {
   display: flex;
   align-items: center;
@@ -476,14 +480,16 @@
 }
 
 /* IO row → explainer highlight (FR-9) */
-.sw-stage-wrap[data-io='badge'] .viz-lead .viz-scroll {
+.sw-stage-wrap[data-io='badge'] .viz-lead .viz-scroll,
+.sw-stage-wrap[data-io='badge'] .viz-lead .viz-ll-fit {
   opacity: 0.35;
 }
 .sw-stage-wrap .sw-io-hl .viz-arr,
 .sw-stage-wrap .sw-io-hl > .viz-label {
   border-radius: 10px;
 }
-.sw-stage-wrap .sw-io-hl .viz-scroll {
+.sw-stage-wrap .sw-io-hl .viz-scroll,
+.sw-stage-wrap .sw-io-hl .viz-ll-fit {
   border-radius: 10px;
   background: var(--ds-accent-soft);
   box-shadow: 0 0 0 1px var(--ds-accent-border);
@@ -1100,16 +1106,18 @@
   .sw-io li {
     grid-template-columns: 64px 56px 1fr;
   }
-  /* Phones: the seven controls (with the wider "Replay") stay on one row down to 375px. */
-  .sw-player {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
+  /* Phones, player in the card (Stage 1): the prototype's phone player (20px sides, 34px buttons, AC-9); the controls
+     wrap to a second row where they do not fit, as there. */
   .sw-pb {
-    width: 32px;
+    width: 34px;
   }
   .sw-pb.sw-play {
     margin: 0 2px;
+  }
+  /* Phones, fixed player (Stage 2, VS-61): the seven controls (with the wider "Replay") stay on one row down to
+     375px so the bar keeps its fixed height. */
+  .sw-player-fixed .sw-pb {
+    width: 32px;
   }
   /* Phones: the three language tabs and "Copy code" fit in one row at 375px (no clipped tab). */
   .sw-tabs {

@@ -4,7 +4,8 @@
  * paths (a backtrack path, or climbs drawn as hops), pointer tags (VS-3) and a staircase mode for 1-D tables (P10).
  * Rows keep their `key`, so a row that rolls (P11 two-row mode) moves instead of re-entering.
  */
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
+import { useBoxWidth, useKeepInView } from './keepInView';
 import type { DPArrow, DPCell, DPPath, DPTableViewState, DPTag } from '../engine/schemas/dp';
 import { arrowCurve, cellBox, colCenter, dpGeometry, pathCurves, type DPGeometry } from './dpGeometry';
 import { elementProps } from './overlay/elements';
@@ -181,6 +182,7 @@ export function DPTableView({ state, panelId, enter = false }: DPTableViewProps)
   const compact = useCompact();
   const g = dpGeometry(state, compact);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const available = useBoxWidth(scrollRef);
 
   // VS-55: below 640px the table may scroll inside its panel; keep the active cell in view.
   let focusX = -1;
@@ -190,13 +192,7 @@ export function DPTableView({ state, panelId, enter = false }: DPTableViewProps)
     }),
   );
   const C = g.C;
-  useLayoutEffect(() => {
-    const box = scrollRef.current;
-    if (!box || focusX < 0 || box.scrollWidth <= box.clientWidth) return;
-    if (focusX < box.scrollLeft || focusX + C > box.scrollLeft + box.clientWidth) {
-      box.scrollLeft = Math.max(0, focusX - (box.clientWidth - C) / 2);
-    }
-  }, [focusX, C]);
+  useKeepInView(scrollRef, focusX, C, available, g.width);
 
   if (g.rows === 0 || g.cols === 0) {
     return (
@@ -211,7 +207,7 @@ export function DPTableView({ state, panelId, enter = false }: DPTableViewProps)
 
   return (
     <>
-      <div className="viz-scroll" ref={scrollRef}>
+      <div className="viz-scroll" ref={scrollRef} data-may-scroll="">
         <div
           className={`viz-dp${compact ? ' viz-compact' : ''}`}
           data-panel-kind="dp"

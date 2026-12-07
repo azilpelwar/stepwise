@@ -3,7 +3,8 @@
  * range bands with bracket ends; labelled arcs (incl. a self-loop); folded (discarded) regions.
  * Geometry reproduces the prototype's `.arrbox` (52px cells / 10px gaps; 38px / 6px below 640px).
  */
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useRef, type CSSProperties } from 'react';
+import { useKeepInView, useMeasuredWidth } from './keepInView';
 import type { ArrayArc, ArrayCell, ArrayFold, ArrayPointer, ArrayRange, ArrayViewState } from '../engine/schemas/array';
 import {
   POINTER_STEP,
@@ -180,21 +181,6 @@ function Range({ range, g }: { range: ArrayRange; g: Geometry }) {
 }
 
 /** Width available to the array (its scroll box), re-measured on resize (EC-5). 0 when unknown (jsdom). */
-function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number {
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setWidth(el.clientWidth);
-    measure();
-    if (typeof ResizeObserver !== 'function') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return width;
-}
-
 export function ArrayView({
   state,
   panelId,
@@ -206,7 +192,7 @@ export function ArrayView({
 }: ArrayViewProps) {
   const compact = useCompact();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const available = useAvailableWidth(scrollRef);
+  const available = useMeasuredWidth(scrollRef);
   const lane = rangeLabels || hasRangeLabels(state);
   // VS-3: cell centres do not depend on the tag rows, so measure them flat, then stack tags that would touch.
   const flat = geometry(state, compact, tall, [0], noPointerRow, lane, available);
@@ -222,13 +208,7 @@ export function ArrayView({
   // VS-55: below 640px the array may scroll inside its panel; keep the active element in view.
   const focusX = focusIndex >= 0 ? cellX(g, focusIndex) : -1;
   const cellSize = g.C;
-  useLayoutEffect(() => {
-    const box = scrollRef.current;
-    if (!box || focusX < 0 || box.scrollWidth <= box.clientWidth) return;
-    if (focusX < box.scrollLeft || focusX + cellSize > box.scrollLeft + box.clientWidth) {
-      box.scrollLeft = Math.max(0, focusX - (box.clientWidth - cellSize) / 2);
-    }
-  }, [focusX, cellSize]);
+  useKeepInView(scrollRef, focusX, cellSize, available, g.width);
 
   if (n === 0) {
     return (
@@ -247,7 +227,7 @@ export function ArrayView({
   const showRuns = runs && state.arcs.length === 0 && values.every((v): v is number => typeof v === 'number');
 
   return (
-    <div className="viz-scroll" ref={scrollRef}>
+    <div className="viz-scroll" ref={scrollRef} data-may-scroll="">
       <div
         className={`viz-arr${compact ? ' viz-compact' : ''}${!compact && g.C < 40 ? ' viz-arr-small' : ''}`}
         style={{ width: g.width, height: g.height }}

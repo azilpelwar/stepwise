@@ -9,6 +9,12 @@ const FOOTER =
 const REPO = 'https://github.com/azilpelwar/stepwise';
 const DOC_PATHS = ['SPEC.md', 'docs/PLAN.md', 'docs/DECISIONS.md', 'docs/design/prototype-two-sum.html'];
 
+/** /about is a lazy route (NFR-1): wait for its chunk before asserting. */
+async function renderAbout() {
+  renderRoute('/about');
+  await screen.findByRole('heading', { level: 2, name: 'What Stepwise is' });
+}
+
 function section(name: string) {
   return screen.getByRole('region', { name });
 }
@@ -18,8 +24,8 @@ describe('About (FR-43, FR-44)', () => {
     vi.unstubAllEnvs();
   });
 
-  it('renders every FR-43 section under one h1, headings in order', () => {
-    renderRoute('/about');
+  it('renders every FR-43 section under one h1, headings in order', async () => {
+    await renderAbout();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'About Stepwise' })).toBeInTheDocument();
     for (const name of [
@@ -39,14 +45,14 @@ describe('About (FR-43, FR-44)', () => {
     }
   });
 
-  it('marks About as the current nav item', () => {
-    renderRoute('/about');
+  it('marks About as the current nav item', async () => {
+    await renderAbout();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('lists the player shortcuts exactly as FR-24..FR-28 name the keys', () => {
-    renderRoute('/about');
+  it('lists the player shortcuts exactly as FR-24..FR-28 name the keys', async () => {
+    await renderAbout();
     const table = within(section('Player shortcuts')).getByRole('table', { name: 'Player keyboard shortcuts' });
     const rows = within(table).getAllByRole('row').slice(1);
     const keys = rows.map((r) => [...r.querySelectorAll('td')[0]!.querySelectorAll('kbd')].map((k) => k.textContent));
@@ -56,8 +62,8 @@ describe('About (FR-43, FR-44)', () => {
     expect(rows[4]).toHaveTextContent(/scrubber/);
   });
 
-  it('draws all nine §6.1 states with the real ArrayView, plus a pointer tag and a range band', () => {
-    renderRoute('/about');
+  it('draws all nine §6.1 states with the real ArrayView, plus a pointer tag and a range band', async () => {
+    await renderAbout();
     const legend = section('What the colours and marks mean');
     for (const state of VISUAL_STATES) {
       const item = legend.querySelector(`[data-legend="${state}"]`);
@@ -73,16 +79,16 @@ describe('About (FR-43, FR-44)', () => {
     expect(ptrs[0]).toHaveAttribute('data-primary', 'true');
   });
 
-  it('shows the FR-2 disclaimer and the MIT licence', () => {
-    renderRoute('/about');
+  it('shows the FR-2 disclaimer and the MIT licence', async () => {
+    await renderAbout();
     expect(within(section('Credits and disclaimer')).getByText(FOOTER)).toBeInTheDocument();
     expect(section('Licence')).toHaveTextContent(/MIT licence/);
   });
 
-  it('links the build documents to the repository when VITE_REPO_URL is set', () => {
+  it('links the build documents to the repository when VITE_REPO_URL is set', async () => {
     vi.stubEnv('VITE_REPO_URL', `${REPO}/`);
     vi.stubEnv('VITE_HAS_REPORT', 'false');
-    renderRoute('/about');
+    await renderAbout();
     const built = section('How Stepwise was built');
     const links = within(built).getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual(DOC_PATHS.map((p) => `${REPO}/blob/main/${p}`));
@@ -99,18 +105,18 @@ describe('About (FR-43, FR-44)', () => {
     expect(sentences.length).toBeLessThanOrEqual(5);
   });
 
-  it('adds docs/auto/REPORT.md when it existed at build time', () => {
+  it('adds docs/auto/REPORT.md when it existed at build time', async () => {
     vi.stubEnv('VITE_REPO_URL', REPO);
     vi.stubEnv('VITE_HAS_REPORT', 'true');
-    renderRoute('/about');
+    await renderAbout();
     const report = within(section('How Stepwise was built')).getByRole('link', { name: /docs\/auto\/REPORT\.md/ });
     expect(report).toHaveAttribute('href', `${REPO}/blob/main/docs/auto/REPORT.md`);
   });
 
-  it('shows the file names without links when VITE_REPO_URL is unset', () => {
+  it('shows the file names without links when VITE_REPO_URL is unset', async () => {
     vi.stubEnv('VITE_REPO_URL', '');
     vi.stubEnv('VITE_HAS_REPORT', 'false');
-    renderRoute('/about');
+    await renderAbout();
     const built = section('How Stepwise was built');
     expect(within(built).queryAllByRole('link')).toHaveLength(0);
     for (const p of DOC_PATHS) expect(within(built).getByText(p)).toBeInTheDocument();

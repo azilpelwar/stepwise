@@ -10,6 +10,7 @@ import type { ProblemDetail, SnippetLanguage } from '@/api/types';
 import { Alert } from '@/components/ui';
 import { getAppliedTheme } from '@/design/tokens';
 import { useStoredSet } from '@/hooks/useStoredSet';
+import { PERF_MARKS, markAfterPaint } from '@/lib/perf';
 import { STORAGE_KEYS, addToSet, getString, hasInSet, removeFromSet, setString } from '@/lib/storage';
 import { chapterStartIndices, clampFrame, keyMomentIndices } from '@/viz/engine/player';
 import { parseSpeed, type Speed } from '@/viz/engine/timing';
@@ -240,6 +241,9 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   useEffect(() => {
     stageRef.current = stage;
   }, [stage]);
+
+  // NFR-1 (D-029): the first frame of the visualization is on screen.
+  useEffect(() => markAfterPaint(PERF_MARKS.problemFirstFrame), []);
 
   // ---- once per page view
   useEffect(() => {

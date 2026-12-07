@@ -8,7 +8,8 @@
  * Long strings shrink their cells to fit the panel on desktop (VS-55); below 640px they scroll and keep the active
  * cell in view.
  */
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useRef, type CSSProperties } from 'react';
+import { useKeepInView, useMeasuredWidth } from './keepInView';
 import {
   stringCellId,
   type StringArc,
@@ -164,21 +165,6 @@ function Range({ range, g }: { range: StringRange; g: StringGeometry }) {
 }
 
 /** Width available to the string (its scroll box), re-measured on resize (EC-5). 0 when unknown (jsdom). */
-function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number {
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setWidth(el.clientWidth);
-    measure();
-    if (typeof ResizeObserver !== 'function') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return width;
-}
-
 export function StringView({
   state,
   panelId,
@@ -190,7 +176,7 @@ export function StringView({
 }: StringViewProps) {
   const compact = useCompact();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const available = useAvailableWidth(scrollRef);
+  const available = useMeasuredWidth(scrollRef);
   const n = state.cells.length;
   const visibleCount = state.cells.filter((c) => !c.exit).length;
   const room = arcRoom === true ? Math.max(1, Math.floor(visibleCount / 2)) : typeof arcRoom === 'number' ? arcRoom : 0;
@@ -216,17 +202,11 @@ export function StringView({
   const focusX = focusIndex >= 0 ? slotX(g, focusIndex) : -1;
   const cellSize = g.C;
   // VS-55: below 640px the string may scroll inside its panel; keep the active character in view.
-  useLayoutEffect(() => {
-    const box = scrollRef.current;
-    if (!box || focusX < 0 || box.scrollWidth <= box.clientWidth) return;
-    if (focusX < box.scrollLeft || focusX + cellSize > box.scrollLeft + box.clientWidth) {
-      box.scrollLeft = Math.max(0, focusX - (box.clientWidth - cellSize) / 2);
-    }
-  }, [focusX, cellSize]);
+  useKeepInView(scrollRef, focusX, cellSize, available, g.width);
 
   if (n === 0) {
     return (
-      <div className="viz-scroll" ref={scrollRef}>
+      <div className="viz-scroll" ref={scrollRef} data-may-scroll="">
         <div className="viz-empty viz-str-empty" data-empty="true" data-panel-kind="string">
           empty
         </div>
@@ -241,7 +221,7 @@ export function StringView({
   const small = g.C < 40;
 
   return (
-    <div className="viz-scroll" ref={scrollRef}>
+    <div className="viz-scroll" ref={scrollRef} data-may-scroll="">
       <div
         className={`viz-str${compact ? ' viz-compact' : ''}${small ? ' viz-str-small' : ''}`}
         style={{ width: g.width, height: g.height }}

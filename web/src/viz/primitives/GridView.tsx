@@ -5,7 +5,8 @@
  * segments draw (`connect`); straight links between cells, their labels in a lane under the cells (clear of values). Cells shrink to fit the panel width, so the largest
  * custom grid never scrolls (D-040 e2e check at 1024 and 375).
  */
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useRef, type CSSProperties } from 'react';
+import { useMeasuredWidth } from './keepInView';
 import type { GridCell, GridLink, GridPath, GridViewState } from '../engine/schemas/grid';
 import { CellValue } from './CellValue';
 import {
@@ -43,21 +44,6 @@ const STROKE: Record<GridLink['state'] | GridPath['state'], string> = {
 };
 
 /** Width available to the grid (its box), re-measured on resize (EC-5). 0 when unknown (jsdom). */
-function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number {
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setWidth(el.clientWidth);
-    measure();
-    if (typeof ResizeObserver !== 'function') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return width;
-}
-
 function Cell({
   cell,
   r,
@@ -132,7 +118,7 @@ const valueGap = (g: GridGeometry) => Math.max(6, Math.min(11, g.C * 0.24));
 export function GridView({ state, panelId, enter = false, pointerRows = 0 }: GridViewProps) {
   const compact = useCompact();
   const boxRef = useRef<HTMLDivElement>(null);
-  const available = useAvailableWidth(boxRef);
+  const available = useMeasuredWidth(boxRef);
   const flat = gridGeometry(state, compact, available, [0], pointerRows);
   const levels = gridTagLevels(state.pointers, (c) => colCenter(flat, c));
   const g = gridGeometry(state, compact, available, levels, pointerRows);
@@ -141,7 +127,7 @@ export function GridView({ state, panelId, enter = false, pointerRows = 0 }: Gri
 
   if (rows === 0 || cols === 0) {
     return (
-      <div className="viz-scroll" ref={boxRef}>
+      <div className="viz-scroll" ref={boxRef} data-may-scroll="">
         <div className="viz-empty" style={{ width: 52 * 3, margin: '0 auto' }} data-empty="true" data-panel-kind="grid">
           empty
         </div>
@@ -155,7 +141,7 @@ export function GridView({ state, panelId, enter = false, pointerRows = 0 }: Gri
   const pathStroke = STROKE[state.path?.state ?? 'compare'];
 
   return (
-    <div className="viz-scroll" ref={boxRef}>
+    <div className="viz-scroll" ref={boxRef} data-may-scroll="">
       <div
         className={`viz-grid${compact ? ' viz-compact' : ''}${g.C < 36 ? ' viz-grid-small' : ''}`}
         style={{ width: g.width, height: g.height }}

@@ -6,7 +6,7 @@
  * moves the arrow to the other side. Each arrow is keyed by its source and target: re-targeting an arrow mounts a
  * new curve that draws from source to target (`connect`, 300 ms) on an animated step.
  */
-import type { CSSProperties } from 'react';
+import { type CSSProperties } from 'react';
 import {
   NULL_END_ID,
   NULL_START_ID,
@@ -34,6 +34,7 @@ import { hasRangeLabels, rangeLabel } from './rangeLane';
 import { StateCue } from './StateCue';
 import './viz.css';
 import './LinkedListView.css';
+import { FitToWidth } from './FitToWidth';
 
 export type LinkedListViewProps = {
   state: LinkedListViewState;
@@ -129,6 +130,9 @@ function Band({ range, g }: { range: ListRange; g: ListGeometry }) {
   );
 }
 
+/** Smallest zoom: 40px nodes stay ≥ 22px, values ≥ 9px (VS-55 fit instead of scroll). */
+const LIST_MIN_ZOOM = 0.55;
+
 export function LinkedListView({ state, panelId, enter = false, rangeLabels = false }: LinkedListViewProps) {
   const compact = useCompact();
   const n = state.nodes.length;
@@ -159,7 +163,9 @@ export function LinkedListView({ state, panelId, enter = false, rangeLabels = fa
   });
 
   return (
-    <div className="viz-scroll">
+    // VS-55 does not let a list scroll sideways: it zooms to fit its column at every width (8 nodes and both null
+    // slots need ≈ 0.7 at 375px).
+    <FitToWidth floor={LIST_MIN_ZOOM} compactFloor={LIST_MIN_ZOOM} align="center" className="viz-ll-fit">
       <div
         className={`viz-ll${compact ? ' viz-compact' : ''}`}
         style={{ width: g.width, height: g.height }}
@@ -254,6 +260,6 @@ export function LinkedListView({ state, panelId, enter = false, rangeLabels = fa
           </div>
         ))}
       </div>
-    </div>
+    </FitToWidth>
   );
 }

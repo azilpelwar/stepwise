@@ -5,7 +5,6 @@
 .viz-rt-box {
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
   display: grid;
   justify-items: center;
 }
@@ -125,4 +124,13 @@
 .viz-rt-node .viz-check {
   top: -8px;
   right: -8px;
+}
+/*
+ * The tree is scaled to fit at every width (VS-55). Only on a screen narrower than 375px, where even the smallest
+ * scale is too wide for the largest tree, may the box scroll as a last resort.
+ */
+@media (max-width: 374.98px) {
+  .viz-rt-box {
+    overflow-x: auto;
+  }
 }

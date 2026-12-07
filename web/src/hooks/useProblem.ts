@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, apiGet } from '@/api/client';
 import type { ProblemDetail } from '@/api/types';
+import { PERF_MARKS, markOnce } from '@/lib/perf';
 import { loadProblemModule } from '@/viz/problems';
 
 export const problemQueryKey = (slug: string) => ['problem', slug] as const;
@@ -10,7 +11,11 @@ export const problemModuleQueryKey = (slug: string) => ['problem-module', slug] 
 export function useProblem(slug: string) {
   return useQuery({
     queryKey: problemQueryKey(slug),
-    queryFn: ({ signal }) => apiGet<ProblemDetail>(`/problems/${encodeURIComponent(slug)}`, { signal }),
+    queryFn: async ({ signal }) => {
+      const detail = await apiGet<ProblemDetail>(`/problems/${encodeURIComponent(slug)}`, { signal });
+      markOnce(PERF_MARKS.problemApiResponse);
+      return detail;
+    },
     retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 1,
   });
 }

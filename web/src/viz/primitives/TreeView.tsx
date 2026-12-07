@@ -6,7 +6,8 @@
  * Nodes keep their id when they move, so a subtree swap (a change of `children`) animates every moved node from its
  * old place to its new one along a curved arc (`swap`, 350 ms): nodes moving left arc up, nodes moving right arc down,
  * so the two subtrees' paths never overlap. Moved edges fade back in. Jumps and reduced motion place them instantly.
- * The tree scales down to fit its panel (to 50%, then scrolls), so 15 nodes fit a 1024px viewport.
+ * The tree scales down to fit its panel (to 50%), with room at the sides for tags, so 15 nodes fit a 1024px viewport
+ * and never scroll sideways at 375px (VS-55).
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { TreeGhost, TreeNodeState, TreeViewState } from '../engine/schemas/tree';
@@ -29,6 +30,8 @@ export type TreeViewProps = {
 };
 
 const MIN_SCALE = 0.5;
+/** Room at each side for what sticks out of the outer nodes (pointer tags, ✓ cues), so the box never scrolls. */
+const EDGE = 8;
 /** Gap between the tree and its ghost, in slots (the mirror axis sits in the middle). */
 const GHOST_GAP = 1.5;
 const SWAP_MS = 350;
@@ -201,7 +204,7 @@ export function TreeView({ state, panelId, enter = false, levelGutter = false }:
   const ghostX = g.gutter + treeW + GHOST_GAP * g.slot;
   const width = ghostPlacement && ghostPlacement.slots > 0 ? ghostX + ghostPlacement.slots * g.slot : g.gutter + treeW;
   const height = g.top + (depth - 1) * g.level + g.node + (named ? 26 : 10);
-  const scale = available ? Math.min(1, Math.max(MIN_SCALE, available / width)) : 1;
+  const scale = available ? Math.min(1, Math.max(MIN_SCALE, available / (width + 2 * EDGE))) : 1;
   const rootAt = at.get(state.root);
   const axisX = state.axis ? (ghostPlacement ? g.gutter + treeW + (GHOST_GAP * g.slot) / 2 : (rootAt?.cx ?? 0)) : null;
   const byId = new Map(state.nodes.map((n) => [n.id, n]));
@@ -213,13 +216,13 @@ export function TreeView({ state, panelId, enter = false, levelGutter = false }:
 
   return (
     <div className="viz-tree-box" ref={boxRef}>
-      <div className="viz-tree-fit" style={{ width: width * scale, height: height * scale }}>
+      <div className="viz-tree-fit" style={{ width: (width + 2 * EDGE) * scale, height: height * scale }}>
         <div
           className={`viz-tree${compact ? ' viz-compact' : ''}`}
           data-panel-kind="tree"
           data-size={state.nodes.length}
           data-scale={scale.toFixed(2)}
-          style={{ width, height, transform: scale === 1 ? undefined : `scale(${scale})` }}
+          style={{ width, height, left: EDGE * scale, transform: scale === 1 ? undefined : `scale(${scale})` }}
         >
           {(state.levels ?? []).map((l) => (
             <div

@@ -2,13 +2,14 @@
  * RecursionTreeView (VS-20, VS-43, VS-53): the call tree of a recursion in a tidy layout. A call `enter`s and its
  * edge draws (`connect`); its return value appears beside it; a memo hit is a small "memo" stub; identical subtrees
  * share a faint letter on a dashed outline, so repeated work is visible; "N calls" counts the calls so far.
- * The tree scales down to fit its panel (down to 60%, then scrolls), so n = 8 (41 calls) fits a 1024px viewport.
+ * The tree scales down to fit its panel at every width (VS-55 does not let it scroll sideways): n = 8 (41 calls,
+ * 17.5 slots) is ≈ 0.85 at 1024px and, with the tighter phone spacing, ≈ 0.59 at 375px.
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { RecursionTreeViewState, RTreeNode } from '../engine/schemas/rtree';
 import { rtreeCalls } from '../engine/schemas/rtree';
 import { elementProps } from './overlay/elements';
-import { MOTION_CLASS, useMountValue, useVizMotion } from './motion';
+import { MOTION_CLASS, useCompact, useMountValue, useVizMotion } from './motion';
 import { StateCue } from './StateCue';
 import { tidyLayout } from './rtreeLayout';
 import './viz.css';
@@ -20,8 +21,18 @@ export type RecursionTreeViewProps = {
 };
 
 /** Geometry in px: slot width per layout unit, node diameter, level height. */
-const GEO = { slot: 34, node: 28, level: 46, stubW: 28, stubH: 16, pad: 8, hullPad: 2.5 } as const;
-const MIN_SCALE = 0.6;
+type Geo = { slot: number; node: number; level: number; stubW: number; stubH: number; pad: number; hullPad: number };
+const GEO_WIDE: Geo = { slot: 34, node: 28, level: 46, stubW: 28, stubH: 16, pad: 8, hullPad: 2.5 };
+/**
+ * Below 640px the spacing shrinks before the scale does: 30px slots and 26px nodes (neighbouring subtree outlines
+ * stay 1px apart with the 1.5px outline pad), so the largest tree needs ≈ 0.59 at 375px instead of ≈ 0.52.
+ */
+const GEO_COMPACT: Geo = { slot: 30, node: 26, level: 42, stubW: 26, stubH: 15, pad: 8, hullPad: 1.5 };
+/**
+ * Smallest scale (VS-55, EC-6): 13px labels stay ≥ 7px. No input within the §9 limits reaches it at 375px or wider;
+ * a narrower screen than that falls back to the box's own scroll (RecursionTreeView.css).
+ */
+export const RTREE_MIN_SCALE = 0.55;
 
 type Placed = { node: RTreeNode; cx: number; cy: number; w: number; h: number };
 
@@ -67,23 +78,25 @@ function Edge({ d, hot }: { d: string; hot: boolean }) {
 }
 
 /** Width available to the tree, for scaling it down to fit (VS-55). */
-function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number | null {
+function useAvailableWidth(ref: RefObject<HTMLDivElement | null>, mounted: boolean): number | null {
   const [width, setWidth] = useState<number | null>(null);
+  // `mounted`: the box only exists once the tree has a call, so the observer attaches when it appears.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
+    if (!mounted || !el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => setWidth(el.clientWidth || null));
     ro.observe(el);
     setWidth(el.clientWidth || null);
     return () => ro.disconnect();
-  }, [ref]);
+  }, [ref, mounted]);
   return width;
 }
 
 export function RecursionTreeView({ state, panelId }: RecursionTreeViewProps) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const available = useAvailableWidth(boxRef);
   const calls = rtreeCalls(state);
+  const available = useAvailableWidth(boxRef, calls > 0);
+  const compact = useCompact();
   const caption = `${calls} ${calls === 1 ? 'call' : 'calls'}`;
 
   if (calls === 0) {
@@ -99,6 +112,7 @@ export function RecursionTreeView({ state, panelId }: RecursionTreeViewProps) {
     );
   }
 
+  const GEO = compact ? GEO_COMPACT : GEO_WIDE;
   const layout = tidyLayout(state.nodes);
   const width = layout.width * GEO.slot;
   const height = layout.depth * GEO.level - (GEO.level - GEO.node) + GEO.pad * 2;
@@ -152,7 +166,7 @@ export function RecursionTreeView({ state, panelId }: RecursionTreeViewProps) {
       };
     });
 
-  const scale = available ? Math.min(1, Math.max(MIN_SCALE, available / width)) : 1;
+  const scale = available ? Math.min(1, Math.max(RTREE_MIN_SCALE, available / width)) : 1;
 
   return (
     <>

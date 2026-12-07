@@ -151,6 +151,9 @@ test.describe('Player controls (reduced motion)', () => {
   test('EC-11: reduced motion reveals and hides instantly, the scrubber works', async ({ page }) => {
     await skipAutoplay(page);
     await page.goto('/p/two-sum');
+    // The timer starts once Stage 1 is on screen: the problem view is a lazy chunk (NFR-1), and its download is
+    // page loading, not the reveal EC-11 times.
+    await expect(page.getByRole('button', { name: 'Reveal solution' })).toBeVisible();
     const t0 = Date.now();
     await page.getByRole('button', { name: 'Reveal solution' }).click();
     await expect(page.getByRole('heading', { name: 'Watch the solution' })).toBeVisible();

@@ -9,6 +9,7 @@
 import type { CSSProperties } from 'react';
 import { bucketBinId, type BucketBin, type BucketItem, type BucketViewState } from '../engine/schemas/bucket';
 import { CellValue } from './CellValue';
+import { FitToWidth } from './FitToWidth';
 import { APPEAR_ATTR, elementProps } from './overlay/elements';
 import { useCompact, useMountValue, useVizMotion } from './motion';
 import { StateCue } from './StateCue';
@@ -118,6 +119,9 @@ function Column({
   );
 }
 
+/** VS-55: buckets are not a view that may scroll sideways; below 640px they zoom to fit, down to this. */
+const BUCKET_MIN_ZOOM = 0.55;
+
 export function BucketView({ state, panelId }: BucketViewProps) {
   const compact = useCompact();
   const columns = state.orient === 'columns';
@@ -136,19 +140,19 @@ export function BucketView({ state, panelId }: BucketViewProps) {
     const tallest = Math.max(1, ...state.bins.map((b) => b.items.length));
     const height = tallest * (compact ? 34 : 38);
     return (
-      <div className="viz-bk-scroll">
+      <FitToWidth compactFloor={BUCKET_MIN_ZOOM} align="center">
         <div className={cls} data-panel-kind="bucket" data-items={total}>
           {state.bins.map((bin, i) => (
             <Column key={bin.id} bin={bin} index={i} state={state} panelId={panelId} height={height} />
           ))}
         </div>
-      </div>
+      </FitToWidth>
     );
   }
 
   const rows = state.bins.map((bin, i) => ({ bin, i })).reverse();
   return (
-    <div className="viz-bk-scroll">
+    <FitToWidth compactFloor={BUCKET_MIN_ZOOM} align="center">
       <div className={cls} data-panel-kind="bucket" data-items={total}>
         {rows.map(({ bin, i }) => (
           <Shelf key={bin.id} bin={bin} index={i} state={state} panelId={panelId} />
@@ -159,6 +163,6 @@ export function BucketView({ state, panelId }: BucketViewProps) {
           </div>
         ) : null}
       </div>
-    </div>
+    </FitToWidth>
   );
 }

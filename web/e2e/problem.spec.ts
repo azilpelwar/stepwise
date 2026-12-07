@@ -373,3 +373,22 @@ test.describe('Problem: Flow B, custom input (FR-40, FR-41, EC-8, EC-9, EC-23)',
     await noHorizontalScroll(page);
   });
 });
+
+test.describe('Problem view chunk fails to load (stale deploy)', () => {
+  test('shows the reload alert inside the shell; Reload loads the page again', async ({ page }) => {
+    await setTheme(page, 'light');
+    // The production chunk (assets/ProblemView-<hash>.js) and the same module under the dev server.
+    let block = true;
+    const abort = (route: import('@playwright/test').Route) => (block ? route.abort() : route.continue());
+    await page.route('**/assets/ProblemView-*.js', abort);
+    await page.route('**/src/pages/ProblemView.tsx*', abort);
+    await page.goto('/p/two-sum');
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('This page could not load. Reload to get the latest version.');
+    await expect(page.getByRole('banner')).toContainText('Stepwise');
+    await expectAxeClean(page);
+    block = false;
+    await alert.getByRole('button', { name: 'Reload' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Two Sum/ })).toBeVisible();
+  });
+});

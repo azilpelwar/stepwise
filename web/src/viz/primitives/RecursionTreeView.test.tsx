@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../engine/schemas/rtree';
 import { validatePanel } from '../engine/schemas/registry';
 import type { RecursionTreeViewState, RTreeNode } from '../engine/schemas/rtree';
-import { RecursionTreeView } from './RecursionTreeView';
+import { RecursionTreeView, RTREE_MIN_SCALE } from './RecursionTreeView';
 import { tidyLayout } from './rtreeLayout';
 import { renderInMotion } from './testUtils';
 import { testAxe } from './testAxe';
@@ -144,5 +144,77 @@ describe('RecursionTreeView (VS-20)', () => {
       </div>,
     );
     expect(await testAxe(container)).toEqual([]);
+  });
+});
+
+describe('RecursionTreeView fits its panel at every width (VS-55)', () => {
+  /** climb(8): 41 calls, 17.5 slots wide. */
+  const climb8 = (): RecursionTreeViewState => {
+    const list: RTreeNode[] = [];
+    const visit = (k: number, parent: string | null) => {
+      const id = `c${list.length}`;
+      list.push({ id, parent, label: String(k), state: 'done', value: k });
+      if (k > 2) {
+        visit(k - 1, id);
+        visit(k - 2, id);
+      }
+    };
+    visit(8, null);
+    return tree(list);
+  };
+  const stub = (box: number, compact: boolean) => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: compact && q.includes('max-width'),
+      media: q,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+      return this.classList.contains('viz-rt-box') ? box : 0;
+    });
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+  const scaled = (c: HTMLElement) => {
+    const rt = c.querySelector<HTMLElement>('.viz-rt')!;
+    const fit = c.querySelector<HTMLElement>('.viz-rt-fit')!;
+    return {
+      scale: Number(rt.dataset.scale),
+      width: parseFloat(rt.style.width),
+      fitWidth: parseFloat(fit.style.width),
+    };
+  };
+
+  it('at 375px (a 309px panel) the largest tree uses the phone spacing and fits above the floor', () => {
+    stub(309, true);
+    const { container } = renderInMotion(<RecursionTreeView state={climb8()} />);
+    const s = scaled(container);
+    expect(s.width).toBe(17.5 * 30);
+    expect(s.scale).toBeGreaterThanOrEqual(RTREE_MIN_SCALE);
+    expect(s.fitWidth).toBeLessThanOrEqual(309);
+  });
+
+  it('at 1024px (a 505px panel) it keeps the desktop spacing and fits', () => {
+    stub(505, false);
+    const { container } = renderInMotion(<RecursionTreeView state={climb8()} />);
+    const s = scaled(container);
+    expect(s.width).toBe(17.5 * 34);
+    expect(s.fitWidth).toBeLessThanOrEqual(505);
+    expect(s.scale).toBeGreaterThan(0.8);
+  });
+
+  it('never scales below the floor', () => {
+    stub(120, false);
+    const { container } = renderInMotion(<RecursionTreeView state={climb8()} />);
+    expect(scaled(container).scale).toBe(RTREE_MIN_SCALE);
   });
 });

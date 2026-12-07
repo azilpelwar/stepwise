@@ -27,8 +27,8 @@ export function ResultCard({ value, label = 'Returned', details = [], tone }: Re
   const rising = useMountValue(motion.transitions);
   const state = tone ?? (isEmptyResult(value) ? 'rejected' : 'found');
   const text = formatValue(value);
-  // The value never wraps (a list split over lines reads as two values): a long one gets a smaller font, and if it
-  // still does not fit it scrolls sideways inside the card, reachable by keyboard.
+  // A short value never wraps (a list split over lines reads as two values). A long one gets a smaller font and wraps
+  // between items, so the largest inputs never scroll sideways (VS-55, EC-6).
   const long = text.length > LONG_VALUE;
   return (
     <div className={`viz-out${rising ? ` ${MOTION_CLASS.rise}` : ''}`} data-state={state} data-testid="result-card">

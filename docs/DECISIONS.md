@@ -263,3 +263,23 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
   172.30.240.10 and sets TRUST_PROXY to it; digit-only TRUST_PROXY is a hop count. Malformed or over-long paths
   are rewritten (`rewriteUrl`) to a sentinel so they pass helmet, rate limit and caching: a bad URL outside
   /api/problems/ is now 404, not 400. Unknown routes are rate limited. Other framework errors are 500 `internal`.
+
+## D-042 Visual regression, AC-9 and NFR-1 (S24)
+- EN-27 runs inside `make check` as a `visual` Playwright project after the functional e2e (~1.3 min); 188
+  baselines at 1280 in `web/e2e/__screenshots__/linux/`. Linux-only: the project is skipped elsewhere unless
+  `VISUAL=1`. `make visual` runs it alone (`UPDATE=1` rewrites baselines).
+- D-024 amendment: 0.05 stays the bar for `delivered`. Per-case ceilings in ac9-prototype.spec.ts (0.016 at 1280,
+  0.023 at 390 Stage 1, 0.073 at 390 Stage 2) are regression guards only. Measured: 1280 0.004–0.011, 390 Stage 1
+  0.018, 390 Stage 2 0.062–0.068. The 390 Stage 2 gap is the fixed one-row player bar VS-61 requires versus the
+  prototype's in-card wrapped player (~90% of differing pixels). Nothing is masked. AC-9/VS-60 stay `partial`
+  until the human signs off `.harness/screenshots/ac9/`.
+- Card spacing aligned to the prototype (line-height 1.6, 20px tags, empty output slot gap, 18px bar space).
+- D-029 amendment: NFR-1 timings run in `make perf` (~7 min, outside the gate) on a production build served by
+  `vite preview` (gzips like nginx), not the compose build, to avoid rebuilding images under B-1. Results: catalogue
+  interactive 1773 ms (budget 2000), problem first frame 432–569 ms (1500), worst median frame 16.7 ms. The
+  per-problem chunk check runs in `make check`.
+- AC-8 reveal timer (problem-player e2e) starts once "Reveal solution" is visible, so it measures the reveal, not
+  the lazy ProblemView download. Limit unchanged (500 ms).
+- ProblemView and About are lazy routes; a failed chunk load shows an in-shell error with "Reload".
+- VS-55: only Array, String, Grid, PairGrid and DPTable views may scroll under 640px (`data-may-scroll`); list,
+  queue, bucket and recursion tree zoom to fit (RecursionTree floor 0.55 at all widths).

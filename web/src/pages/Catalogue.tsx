@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { Difficulty, Pattern, ProblemListItem } from '@/api/types';
 import {
@@ -31,6 +31,7 @@ import {
   type CatalogueFilters,
   type StatusFilter,
 } from '@/lib/catalogueFilters';
+import { PERF_MARKS, markAfterPaint } from '@/lib/perf';
 import { STORAGE_KEYS } from '@/lib/storage';
 
 const FIRST_PROBLEM = { slug: 'two-sum', title: 'Two Sum' };
@@ -71,6 +72,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** Catalogue (`/`): FR-3 to FR-6, FR-45, FR-50. */
 export function Catalogue() {
   const { patterns, problems, isLoading, error, isRefetching, refetch } = useCatalog();
+  // NFR-1 (D-029): the list is rendered and its links and filters respond.
+  const listReady = !isLoading && !error && !!problems;
+  useEffect(() => {
+    if (listReady) markAfterPaint(PERF_MARKS.catalogueInteractive);
+  }, [listReady]);
   const viewed = useStoredSet(STORAGE_KEYS.viewed);
   const bookmarks = useStoredSet(STORAGE_KEYS.bookmarks);
   const lastOpenedSlug = readSlug(useStoredString(STORAGE_KEYS.lastOpened));

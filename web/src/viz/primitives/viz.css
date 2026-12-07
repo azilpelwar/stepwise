@@ -70,6 +70,10 @@
   justify-items: center;
   gap: 14px;
 }
+.viz-lead:not(:has(> .viz-out))::after {
+  /* The prototype's lead always ends with its (possibly empty) output slot, one more 14px gap (AC-9). */
+  content: '';
+}
 .viz-scroll {
   width: 100%;
   max-width: 100%;
@@ -116,9 +120,7 @@
     box-shadow calc(200ms * var(--viz-k)),
     opacity calc(250ms * var(--viz-k));
 }
-.viz-compact .viz-cell {
-  font-size: 15px;
-}
+/* Phones keep the prototype's 17px cell values (AC-9: the prototype does not shrink them under 640px). */
 .viz-cell .viz-ix {
   position: absolute;
   top: calc(100% + 6px);
@@ -223,7 +225,8 @@
   transition:
     transform calc(250ms * var(--viz-k)) var(--viz-ease),
     opacity calc(200ms * var(--viz-k));
-  font: 500 12px/1.5 var(--viz-mono);
+  /* Normal line height, as the prototype's `font` shorthand: the tag is 20px tall (AC-9). */
+  font: 500 12px/normal var(--viz-mono);
   background: var(--ds-card);
   border: 1px solid var(--ds-border-strong);
   color: var(--ds-text-muted);
@@ -267,7 +270,7 @@
 .viz-arcl {
   position: absolute;
   transform: translateX(-50%);
-  font: 500 12px/1.5 var(--viz-mono);
+  font: 500 12px/normal var(--viz-mono);
   border-radius: 6px;
   padding: 1px 8px;
   white-space: nowrap;
@@ -417,7 +420,8 @@
   gap: 4px;
 }
 .viz-out > :first-child {
-  min-width: 0;
+  /* min-content: a short value never shrinks under its own width (the details wrap instead). */
+  min-width: auto;
   max-width: 100%;
 }
 .viz-out .viz-v {
@@ -425,8 +429,10 @@
   white-space: nowrap;
   overflow-x: auto;
 }
+/* VS-55 / EC-6: a long value (the largest inputs) wraps between list items instead of scrolling sideways. */
 .viz-out .viz-v[data-len='long'] {
   font-size: 22px;
+  white-space: normal;
 }
 .viz-out .viz-x {
   flex: 1 1 10em;
@@ -434,18 +440,19 @@
   font-size: 12.5px;
   color: var(--ds-text-muted);
 }
-/* Phones: details go under the value, which then has the card's full width. */
+/* Phones: a short value keeps the prototype's row (details beside it, wrapping under it only when they do not fit,
+   AC-9); a long value puts the details under it, so it has the card's full width. */
 .viz-compact .viz-out {
+  flex-wrap: wrap;
+}
+.viz-compact .viz-out:has(.viz-v[data-len='long']) {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
 }
-.viz-compact .viz-out > * {
+.viz-compact .viz-out:has(.viz-v[data-len='long']) > * {
   flex: none;
   max-width: 100%;
-}
-.viz-compact .viz-out .viz-v {
-  font-size: 22px;
 }
 .viz-compact .viz-out .viz-v[data-len='long'] {
   font-size: 17px;
@@ -590,6 +597,10 @@
   color: var(--ds-text-muted);
   font: 400 13px var(--viz-sans);
 }
+.viz-map .viz-empty {
+  /* The prototype's empty map row inherits the map's mono 500 (AC-9). */
+  font: 500 13px var(--viz-mono);
+}
 
 /* ---------- PairGridView (VS-25) ---------- */
 .viz-pairs {
@@ -597,11 +608,12 @@
   display: grid;
   gap: 3px;
   justify-content: start;
-  overflow-x: auto;
   max-width: 100%;
 }
+/* From 640px the grid is zoomed to fit (FitToWidth); below it scrolls inside its panel (VS-55). */
 .viz-pairs.viz-compact {
   --pc: 28px;
+  overflow-x: auto;
 }
 .viz-pairs > span {
   position: relative;
@@ -670,6 +682,10 @@
 .viz-big {
   font: 500 34px/1 var(--viz-mono);
 }
+.viz-sides .viz-panel > .viz-counter:last-child {
+  /* Without comparison bars the prototype still keeps their empty box: one 10px gap + 8px margin (AC-9). */
+  padding-bottom: 18px;
+}
 .viz-bars {
   display: grid;
   gap: 10px;
@@ -715,9 +731,6 @@
   margin: 2px 0 8px;
   font-size: 14px;
   color: var(--ds-text-muted);
-}
-.viz-rw[data-compact='true'] .viz-maps {
-  margin-top: 6px;
 }
 .viz-rw .viz-maps {
   display: flex;
@@ -953,17 +966,9 @@ path.viz-m-connect-fade {
   .viz-sides {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* The key-moment chip sits on its own line when the narration does not fit beside it. */
-  .viz-narr {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
   .viz-sides > div + div {
     border-left: 0;
     border-top: 1px solid var(--ds-border);
-  }
-  .viz-cell {
-    font-size: 15px;
   }
   .viz-pairs {
     --pc: 28px;
@@ -981,4 +986,21 @@ path.viz-m-connect-fade {
 .viz-sides .viz-panel {
   justify-items: stretch;
   align-content: start;
+}
+/* FitToWidth (VS-55): the outer box takes the column width; the inner one keeps the panel's natural width. */
+.viz-fit {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.viz-fit-natural {
+  width: max-content;
+}
+.viz-fit[data-align='center'] {
+  display: flex;
+  justify-content: center;
+}
+/* Below 640px a panel that may scroll (VS-55) keeps the column width and scrolls inside itself. */
+.viz-fit[data-mode='scroll'] .viz-fit-natural {
+  width: auto;
 }

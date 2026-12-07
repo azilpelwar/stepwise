@@ -3,13 +3,6 @@
  * a label on the left; the shelf being read gets an accent-soft band with bracket ends (range) and a pointer tag.
  * Durations × --viz-k; jumps (.viz-noanim) and reduced motion are instant.
  */
-.viz-bk-scroll {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  display: grid;
-  justify-items: center;
-}
 .viz-bk {
   position: relative;
 }

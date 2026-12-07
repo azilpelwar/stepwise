@@ -3,12 +3,21 @@
  * Loading → skeleton shaped like Stage 1; 404 → Not found (EC-1); other errors → the API message + Try again
  * (EC-13); success → `ProblemView`.
  */
+import { lazy, Suspense, useEffect } from 'react';
 import { useParams } from 'react-router';
 import { ApiError } from '@/api/client';
 import { Alert, Button, Card, PageShell, Skeleton } from '@/components/ui';
 import { useProblem, useProblemModule } from '@/hooks/useProblem';
 import { NotFound } from './NotFound';
-import { ProblemView } from './ProblemView';
+
+/**
+ * The Stage 1/2 view, the panel views and the player are their own chunk (NFR-1): the catalogue never downloads
+ * them, and a problem page starts fetching the chunk on its first render, in parallel with the API call and the
+ * problem's module chunk. A failed load is caught here (the prefetch) and by `React.lazy`, whose rejection reaches
+ * the route's error view (`RouteError`).
+ */
+const loadProblemView = () => import('./ProblemView');
+const ProblemView = lazy(() => loadProblemView().then((m) => ({ default: m.ProblemView })));
 import '@/problem/problem.css';
 
 export function ProblemSkeleton() {
@@ -74,6 +83,9 @@ export function Problem() {
   const { slug = '' } = useParams();
   const problem = useProblem(slug);
   const mod = useProblemModule(slug);
+  useEffect(() => {
+    loadProblemView().catch(() => {});
+  }, []);
 
   if (problem.error) {
     if (problem.error instanceof ApiError && problem.error.status === 404) {
@@ -106,5 +118,9 @@ export function Problem() {
       </PageShell>
     );
   }
-  return <ProblemView key={slug} problem={problem.data} module={mod.data} />;
+  return (
+    <Suspense fallback={<ProblemSkeleton />}>
+      <ProblemView key={slug} problem={problem.data} module={mod.data} />
+    </Suspense>
+  );
 }

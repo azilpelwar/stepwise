@@ -18,6 +18,7 @@ import { APPEAR_ATTR, elementProps } from './overlay/elements';
 import { StateCue } from './StateCue';
 import './viz.css';
 import './QueueView.css';
+import { FitToWidth } from './FitToWidth';
 
 export type QueueViewProps = {
   state: QueueViewState;
@@ -60,32 +61,35 @@ export function QueueView({ state, panelId, maxVisible = 10 }: QueueViewProps) {
     return kept <= maxVisible;
   });
   return (
-    <div className={`viz-queue${compact ? ' viz-compact' : ''}`} data-panel-kind="queue" data-size={staying}>
-      <ol className="viz-queue-row" aria-label="queue, front first">
-        {shown.map((item) => (
-          <Item key={item.id} item={item} panelId={panelId} />
-        ))}
-        {staying === 0 ? (
-          <li className="viz-queue-slot">
-            <div className="viz-empty viz-queue-empty" data-empty="true">
-              empty
-            </div>
-          </li>
-        ) : null}
-        {hidden > 0 ? (
-          <li className="viz-queue-slot">
-            <div className="viz-queue-more">+{hidden} more</div>
-          </li>
-        ) : null}
-      </ol>
-      <div className="viz-queue-ends">
-        <span className="viz-queue-end" {...elementProps(panelId, QUEUE_FRONT_ID)}>
-          front
-        </span>
-        <span className="viz-queue-end" {...elementProps(panelId, QUEUE_BACK_ID)}>
-          back
-        </span>
+    // VS-55: a queue may not scroll sideways, so below 640px it zooms to fit as well.
+    <FitToWidth compactFloor={0.55}>
+      <div className={`viz-queue${compact ? ' viz-compact' : ''}`} data-panel-kind="queue" data-size={staying}>
+        <ol className="viz-queue-row" aria-label="queue, front first">
+          {shown.map((item) => (
+            <Item key={item.id} item={item} panelId={panelId} />
+          ))}
+          {staying === 0 ? (
+            <li className="viz-queue-slot">
+              <div className="viz-empty viz-queue-empty" data-empty="true">
+                empty
+              </div>
+            </li>
+          ) : null}
+          {hidden > 0 ? (
+            <li className="viz-queue-slot">
+              <div className="viz-queue-more">+{hidden} more</div>
+            </li>
+          ) : null}
+        </ol>
+        <div className="viz-queue-ends">
+          <span className="viz-queue-end" {...elementProps(panelId, QUEUE_FRONT_ID)}>
+            front
+          </span>
+          <span className="viz-queue-end" {...elementProps(panelId, QUEUE_BACK_ID)}>
+            back
+          </span>
+        </div>
       </div>
-    </div>
+    </FitToWidth>
   );
 }
