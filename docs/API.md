@@ -14,7 +14,9 @@ No auth, no request bodies, no writes. Every response: `Content-Type: applicatio
 | Error shape | `{ "error": "<snake_code>", "message": "<human text>" }` (spec shape, FR-57; replaces the harness default shape, D-003) | FR-57, line 220 |
 | Methods | `GET` and `HEAD` only. Other methods on a known route → `405 {"error":"method_not_allowed","message":"Method not allowed"}` with `Allow: GET, HEAD` | D-009 |
 | Unknown route | `404 {"error":"not_found","message":"Route not found"}` | D-009 |
-| Rate limit | 300 requests/min per client IP (Fastify `trustProxy` on: nginx sets `X-Forwarded-For`) → `429 {"error":"rate_limited","message":"Too many requests"}` | harness security rule |
+| Rate limit | 300 requests/min per client IP → `429 {"error":"rate_limited","message":"Too many requests"}`, `no-store`, `Retry-After`. The client IP is the right-most `X-Forwarded-For` entry not added by a private/loopback peer (`TRUST_PROXY`, default `loopback,linklocal,uniquelocal`): nginx's entry counts, a forged left-most one does not | harness security rule, docs/REDTEAM.md RT-1 |
+| Invalid URL encoding | A path with a bad percent-encoding (e.g. `/api/problems/%C0%AF`) → under `/api/problems/` the FR-57 404; elsewhere `400 {"error":"bad_request","message":"Request is not valid"}` | FR-57, RT-2 |
+| Shutdown | Requests that arrive while the app is stopping are still answered normally (no off-shape 503) | RT-3 |
 | Server error | `500 {"error":"internal","message":"Internal server error"}`; never a stack | harness |
 | Before seeding finishes | every `/api/*` route returns `503 {"error":"starting","message":"Content is still loading"}` | CT-5, D-010 |
 

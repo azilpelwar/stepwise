@@ -1,3 +1,5 @@
+// First: switch zod to jitless before any schema runs (CSP has no 'unsafe-eval', RT-7).
+import './lib/zodConfig';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/jetbrains-mono/400.css';

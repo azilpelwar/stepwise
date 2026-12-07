@@ -12,7 +12,7 @@
 | S08 | Two Sum tracers | slice | problem:two-sum | w4 | done | |
 | S09 | about + not found | ui-slice | about | w4 | done | |
 | S10 | problem screen | ui-slice | problem | | done | Two Sum must match the prototype |
-| S11 | redteam mid-way | redteam | | | todo | after the core slices |
+| S11 | redteam mid-way | redteam | | | done | after the core slices |
 | S12 | P02 valid parentheses | slice | problem:valid-parentheses | w7 | todo | owns StackView, StringView |
 | S13 | P03 stock | slice | problem:best-time-to-buy-and-sell-stock | w7 | todo | owns SeriesView |
 | S14 | P05 rotated search | slice | problem:search-in-rotated-sorted-array | w7 | todo | |

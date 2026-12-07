@@ -20,5 +20,8 @@
     "skipLibCheck": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Tests may read repo files outside web/ (content/icons.json); the Docker build context is web/ only, so the
+  // production typecheck (`npm run build`) leaves them to tsconfig.test.json.
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test"]
 }

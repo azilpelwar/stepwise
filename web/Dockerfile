@@ -24,4 +24,6 @@ RUN npm run build
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+# CSP header with the theme script hash, written by the Vite build (web/vite-csp.ts, NFR-5).
+COPY --from=build /app/dist-nginx/csp.conf /etc/nginx/stepwise-csp.conf
 EXPOSE 80

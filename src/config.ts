@@ -12,6 +12,17 @@ const schema = z.object({
   DB_POOL_MAX: z.coerce.number().int().min(1).max(200).default(20),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(300),
+  /**
+   * Which peers may set X-Forwarded-For (Fastify `trustProxy`): the client address is the right-most entry not sent
+   * by one of them. Default: private and loopback ranges (nginx and the Docker network), so a public client calling
+   * port 3000 directly cannot pick its own rate-limit key with a forged header. Takes a comma-separated list of
+   * addresses, CIDRs or proxy-addr names, or "true" / "false".
+   */
+  TRUST_PROXY: z
+    .string()
+    .min(1)
+    .default('loopback,linklocal,uniquelocal')
+    .transform((v): string | boolean => (v === 'true' ? true : v === 'false' ? false : v)),
   /** content/ tree seeded at startup (CT-5); relative paths resolve against the working directory. */
   CONTENT_DIR: z.string().min(1).default('./content'),
 });

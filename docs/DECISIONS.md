@@ -198,3 +198,11 @@ inside scroll regions (`.sw-pre`, `[role=region][tabindex]`). Reveal animations 
 the whole transition ends by 500 ms. The success `link` shows only on the key-moment frame (supersedes the D-034
 note); result card and need row sit above the overlay. The page supplies `watchOut` for custom input (EC-21 kept).
 AppShell publishes `--app-nav-h` for fixed mobile bars. The custom-input "Run" is a secondary button.
+
+## D-038 Red-team fixes (S11, docs/REDTEAM.md)
+`TRUST_PROXY` (default `loopback,linklocal,uniquelocal`): X-Forwarded-For is trusted only from private/loopback
+peers, so a direct client can't pick its rate-limit key. Malformed percent-encoding in a slug → the FR-57 404.
+`return503OnClosing: false` so requests during shutdown still get the API's shapes. CSP is generated at build
+time (theme-script hash) and included by nginx; adds `object-src 'none'`. Fonts are never inlined as `data:`. zod
+runs `jitless` (no `new Function` under CSP). nginx 414 falls back to the SPA so an oversized `in=` shows the FR-49
+notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clients choose their key, A-3 per-instance limiter.

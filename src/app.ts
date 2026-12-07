@@ -6,13 +6,15 @@ import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod
 import { config } from './config.js';
 import { catalogRoutes } from './modules/catalog/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
-import { registerErrorHandler } from './plugins/error-handler.js';
+import { frameworkErrorHandler, registerErrorHandler } from './plugins/error-handler.js';
 import { registerEtag } from './plugins/etag.js';
 import { genReqId, registerRequestId } from './plugins/request-id.js';
 
 export interface BuildAppOptions {
   /** Overrides config.RATE_LIMIT_MAX (tests use a small value to prove 429). */
   rateLimitMax?: number;
+  /** Overrides config.TRUST_PROXY. */
+  trustProxy?: string | boolean;
 }
 
 /** Registers plugins and routes; never listens (tests use app.inject()). */
@@ -34,9 +36,14 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
       },
     },
     genReqId,
-    // nginx in front sets X-Forwarded-For; rate limiting keys on the real client IP.
-    trustProxy: true,
+    // nginx in front appends X-Forwarded-For; only private-network peers are trusted to set it, so rate limiting keys
+    // on the real client IP and a forged left-most entry is ignored (docs/REDTEAM.md, TRUST_PROXY in config.ts).
+    trustProxy: opts.trustProxy ?? config.TRUST_PROXY,
+    // During shutdown, finish requests normally (with Connection: close) instead of Fastify's own 503 body, which
+    // is not the API's error shape (D-003).
+    return503OnClosing: false,
     bodyLimit: 100 * 1024,
+    frameworkErrors: frameworkErrorHandler,
   });
 
   app.setValidatorCompiler(validatorCompiler);

@@ -1,4 +1,4 @@
-import type { FastifyError, FastifyInstance, FastifyReply } from 'fastify';
+import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { AppError, ErrorCode, type ErrorBody } from '../lib/errors.js';
 
 function send(reply: FastifyReply, status: number, body: ErrorBody) {
@@ -30,4 +30,17 @@ export function registerErrorHandler(app: FastifyInstance): void {
   });
 
   app.setNotFoundHandler((_req, reply) => send(reply, 404, { error: ErrorCode.notFound, message: 'Route not found' }));
+}
+
+/**
+ * Fastify's `frameworkErrors` option: errors raised before routing (a URL with an invalid percent-encoding such as
+ * `/api/problems/%C0%AF`, FST_ERR_BAD_URL) would otherwise get Fastify's default body, which echoes the URL and is not
+ * the API's shape. Under /api/problems/ such a path can never name a problem: the FR-57 404 (D-011).
+ */
+export function frameworkErrorHandler(err: FastifyError, req: FastifyRequest, reply: FastifyReply): void {
+  if (err.code === 'FST_ERR_BAD_URL' && req.url.startsWith('/api/problems/')) {
+    void send(reply, 404, { error: ErrorCode.notFound, message: 'Problem not found' });
+    return;
+  }
+  void send(reply, 400, { error: 'bad_request', message: 'Request is not valid' });
 }
