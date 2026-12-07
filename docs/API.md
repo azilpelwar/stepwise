@@ -8,17 +8,21 @@ No auth, no request bodies, no writes. Every response: `Content-Type: applicatio
 
 | Rule | Value | SPEC |
 |---|---|---|
-| Caching | `Cache-Control: public, max-age=300` on every `/api/*` response except 429/500/503 (those send `no-store`); not on `/health` (D-026) | FR-58, line 221 |
+| Caching | `Cache-Control: public, max-age=300` on every `/api/*` response except 429 and every 5xx (those send `no-store`); not on `/health` (D-026) | FR-58, line 221 |
 | ETag | Strong ETag `"<hash>"`. Per problem: the problem's `content_hash`. Lists: sha256 of the sorted list of every problem's `content_hash` plus the patterns file hash | FR-58 |
 | Conditional GET | `If-None-Match` matching the current ETag (also `*`, or a list containing it, or a `W/` weak form) → `304`, empty body, same `ETag` and `Cache-Control` | FR-58 |
 | Error shape | `{ "error": "<snake_code>", "message": "<human text>" }` (spec shape, FR-57; replaces the harness default shape, D-003) | FR-57, line 220 |
 | Methods | `GET` and `HEAD` only. Other methods on a known route → `405 {"error":"method_not_allowed","message":"Method not allowed"}` with `Allow: GET, HEAD` | D-009 |
 | Unknown route | `404 {"error":"not_found","message":"Route not found"}`, rate limited like any route | D-009 |
-| Rate limit | 300 requests/min per client IP (`/health` counts in its own bucket of the same size, so using up the `/api` budget never turns health checks into 429, RT-9) → `429 {"error":"rate_limited","message":"Too many requests"}`, `no-store`, `Retry-After`. The client IP comes from `X-Forwarded-For` only when the peer is a trusted proxy (`TRUST_PROXY`): `docker compose` trusts only nginx's fixed address `172.30.240.10`, and nginx overwrites the header with its own peer address, so a client-sent value never counts; any other caller is keyed on its own address. Without compose the default is `loopback,linklocal,uniquelocal`; a hop count (e.g. `1`) is accepted but trusts no peer | harness security rule, docs/REDTEAM.md RT-1 |
+| Rate limit | 300 requests/min per client IP (`/health` counts in its own bucket of the same size, so using up the `/api` budget never turns health checks into 429, RT-9) → `429 {"error":"rate_limited","message":"Too many requests"}`, `no-store`, `Retry-After`. The client IP comes from `X-Forwarded-For` only when the peer is a trusted proxy (`TRUST_PROXY`): `docker compose` trusts only nginx's fixed address `172.30.240.10`, and nginx overwrites the header with its own peer address, so a client-sent value never counts; any other caller is keyed on its own address. Without compose the default is `loopback,linklocal,uniquelocal`; a hop count (e.g. `1`) is accepted but trusts no peer. In front of nginx, a host reverse proxy is trusted only from `HOST_PROXY_CIDR` (default `172.30.240.1/32`), so each visitor behind it keeps their own bucket (D-045, docs/ARCHITECTURE.md "Client address and rate limiting") | harness security rule, docs/REDTEAM.md RT-1 |
 | Invalid URL encoding | A path with a bad percent-encoding (e.g. `/api/problems/%C0%AF`) → under `/api/problems/` the FR-57 404; elsewhere the unknown-route 404. Same headers as any response (Cache-Control, security headers, `x-request-id`) and rate limited. A path segment over 100 characters is treated the same way | FR-57, FR-58, RT-2 |
 | Shutdown | Requests that arrive while the app is stopping are still answered normally (no off-shape 503) | RT-3 |
 | Server error | `500 {"error":"internal","message":"Internal server error"}`; never a stack | harness |
-| Before seeding finishes | every `/api/*` route returns `503 {"error":"starting","message":"Content is still loading"}` | CT-5, D-010 |
+| Other client errors | Bodies are never read (GET/HEAD only), but Fastify's own client errors keep the shape: `413 payload_too_large` (body limit 100 kB), `415 unsupported_media_type`, `400 bad_request`, `400 validation_error`; message `"Request is not valid"` | harness |
+| Before seeding finishes | The server listens only after migrations and seeding (D-010), so this is normally unreachable; if the content state is missing (e.g. another instance is mid-seed on a shared database) every `/api/*` route returns `503 {"error":"starting","message":"Content is still loading"}`, `no-store` | CT-5, D-010 |
+| Request id | Every response carries `x-request-id`: the caller's value when it matches `^[A-Za-z0-9._:-]{1,64}$`, else a fresh UUID | harness |
+| Security headers | helmet on every API response: `Content-Security-Policy` (`default-src 'self'`, no `'unsafe-inline'`, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`. Through nginx (`:8080/api/*`, `:8080/health`) nginx sets the same set once and hides helmet's copies. No CORS headers (same origin) | NFR-5, D-043 |
+| Rate-limit headers | `x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-reset` on every response; `retry-after` on 429 | harness |
 
 ## Endpoints
 
@@ -115,5 +119,19 @@ Every problem, ordered by pattern `sortOrder`, then problem `sortOrder`, then `l
 
 ### `GET /health` (FR-56, NFR-8)
 
-`200 {"status":"ok"}`. The server listens only after migrations and seeding finish (D-010), so the route is
-reachable only once seeding is done. Not under `/api`, no cache headers.
+`200 {"status":"ok"}` (exactly that body). The handler runs `SELECT 1` against Postgres, so a lost database
+connection gives the generic `500 {"error":"internal","message":"Internal server error"}`. The server listens only
+after migrations and seeding finish (D-010), so the route is reachable only once seeding is done.
+
+- Not under `/api`; also exposed by nginx at `http://localhost:8080/health`. No `Cache-Control`/`ETag` (D-026).
+- Rate limited in its **own bucket** (same `RATE_LIMIT_MAX` per client, `groupId: 'health'`), so a client that used
+  up its `/api` budget, or every visitor behind one proxy, cannot turn health checks into 429 (RT-9, D-045).
+- Other methods → the same `405 method_not_allowed` with `Allow: GET, HEAD`.
+
+```bash
+curl -s http://localhost:3000/health        # {"status":"ok"}
+curl -s -X POST -i http://localhost:3000/health   # 405, Allow: GET, HEAD
+```
+
+Examples in this file come from the API tests (`test/catalog.test.ts`, `test/health.test.ts`, `test/security.test.ts`,
+`test/redteam.test.ts`) and the seeded Two Sum content; they were not re-run against a live stack in the docs step.

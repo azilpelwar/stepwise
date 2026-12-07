@@ -97,7 +97,7 @@ export function EffectOverlay({ effects = [], frameKey }: EffectOverlayProps) {
               { opacity: 0, offset: hold },
               { opacity: 1, offset: 1 },
             ],
-            { duration: total },
+            { duration: total, easing: EASING },
           ),
         );
       }
@@ -142,6 +142,7 @@ export function EffectOverlay({ effects = [], frameKey }: EffectOverlayProps) {
       track(
         toEl.animate([{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 1 }], {
           duration: ms * 1.15,
+          easing: EASING,
           fill: 'backwards',
         }),
       );

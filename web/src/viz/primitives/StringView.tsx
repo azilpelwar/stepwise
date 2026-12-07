@@ -19,6 +19,7 @@ import {
 } from '../engine/schemas/string';
 import { CellValue } from './CellValue';
 import { ANCHOR_ATTR, elementProps } from './overlay/elements';
+import { useFlip } from './flip';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
 import { hasRangeLabels, rangeLabel } from './rangeLane';
 import { StateCue } from './StateCue';
@@ -147,13 +148,17 @@ function Range({ range, g }: { range: StringRange; g: StringGeometry }) {
   const hi = Math.max(range.from, range.to);
   const left = slotX(g, lo) - 4;
   const label = rangeLabel(range);
+  const box = { x: left, y: g.cellTop - 6, w: slotX(g, hi) + g.C + 4 - left, h: g.C + 12 };
+  const rangeRef = useRef<HTMLDivElement>(null);
+  useFlip(rangeRef, box, { scale: true, counter: '.viz-range-l' });
   return (
     <div
+      ref={rangeRef}
       className="viz-range viz-str-range"
       data-state={range.state}
       data-from={lo}
       data-to={hi}
-      style={{ left, top: g.cellTop - 6, width: slotX(g, hi) + g.C + 4 - left, height: g.C + 12 }}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
     >
       {label ? (
         <span className="viz-range-l" data-place="lane">
@@ -203,6 +208,8 @@ export function StringView({
   const cellSize = g.C;
   // VS-55: below 640px the string may scroll inside its panel; keep the active character in view.
   useKeepInView(scrollRef, focusX, cellSize, available, g.width);
+  // No FLIP on the string box itself: a growing string would start shifted by half the width change and stick out
+  // past both its old and its new box (and the panel). It takes its new width at once; cells move by their own FLIP.
 
   if (n === 0) {
     return (

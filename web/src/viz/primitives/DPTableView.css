@@ -15,13 +15,12 @@
   display: grid;
   place-items: center;
   font: 500 17px/1 var(--viz-mono);
+  /* rows that roll `move` by a FLIP transform (flip.ts, VS-34), never by a top/left transition */
   transition:
-    top calc(250ms * var(--viz-k)) var(--viz-ease),
-    left calc(250ms * var(--viz-k)) var(--viz-ease),
-    background-color calc(200ms * var(--viz-k)),
-    color calc(200ms * var(--viz-k)),
-    border-color calc(200ms * var(--viz-k)),
-    box-shadow calc(200ms * var(--viz-k));
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-dp.viz-compact .viz-dp-cell {
   font-size: 15px;
@@ -151,4 +150,9 @@
 }
 .viz-dp-legend li[data-state='rejected'] i {
   border-top-style: dashed;
+}
+
+/* a dropped row (P11 two-row) leaves with `exit` and takes no clicks or hover */
+.viz-dp [data-exit='true'] {
+  pointer-events: none;
 }

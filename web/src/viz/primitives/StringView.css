@@ -6,7 +6,6 @@
 .viz-str {
   position: relative;
   margin: 0 auto;
-  transition: width calc(250ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-str-slot {
   position: absolute;
@@ -24,12 +23,6 @@
 }
 .viz-str-small .viz-cell .viz-ix {
   font-size: 10px;
-}
-.viz-str .viz-range {
-  transition:
-    left calc(250ms * var(--viz-k)) var(--viz-ease),
-    width calc(250ms * var(--viz-k)) var(--viz-ease),
-    opacity calc(200ms * var(--viz-k));
 }
 .viz-str-empty {
   width: 156px;

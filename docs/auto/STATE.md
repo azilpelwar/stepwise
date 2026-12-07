@@ -30,6 +30,6 @@
 | S26 | security audit | security-audit | | harden-1 | done | |
 | S27 | load test | load-test | | | done | |
 | S28 | red team | redteam | | | done | |
-| S29 | spec audit | spec-audit | | | todo | real data; gaps go in REPORT.md |
-| S30 | docs | docs | | | todo | + CT-9 docs/design/README.md, CT-10 README |
-| S31 | release check | release | | | todo | local only, never push |
+| S29 | spec audit | spec-audit | | | done | real data; gaps go in REPORT.md |
+| S30 | docs | docs | | | done | + CT-9 docs/design/README.md, CT-10 README |
+| S31 | release check | release | | | doing | local only, never push |

@@ -1,10 +1,11 @@
+import { fireEvent } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '../engine/schemas/dp';
 import { validatePanel } from '../engine/schemas/registry';
 import type { DPTableViewState } from '../engine/schemas/dp';
 import { DPTableView } from './DPTableView';
-import { arrowCurve, boxOf, dpGeometry } from './dpGeometry';
-import { renderInMotion } from './testUtils';
+import { arrowCurve, boxOf, cellBox, dpGeometry } from './dpGeometry';
+import { mockAnimate, renderInMotion } from './testUtils';
 import { testAxe } from './testAxe';
 
 const stairs = (over: Partial<DPTableViewState> = {}): DPTableViewState => ({
@@ -134,6 +135,112 @@ describe('DPTableView (VS-18)', () => {
   it('rolling rows keep their key (move, P11 two-row mode)', () => {
     const { container } = renderInMotion(<DPTableView state={table} />);
     expect(container.querySelector('[data-viz-el="1,0"]')).toHaveAttribute('data-row-key', 'r1');
+  });
+
+  describe('P11 two-row roll: curr moves up by transform, the old row exits (§9, VS-34)', () => {
+    const row = (key: string, label: string, v: number) => ({
+      key,
+      label,
+      cells: [0, v, v].map((value) => ({ value, state: 'done' as const })),
+    });
+    const two: DPTableViewState = {
+      ...table,
+      rows: [row('row-0', '∅', 0), row('row-1', 'a', 1)],
+      arrows: [],
+      paths: [],
+    };
+    const rolled: DPTableViewState = { ...two, rows: [row('row-1', 'a', 1)] };
+    const g = dpGeometry(two, false);
+
+    it('keeps the dropped row for one exit and moves the kept row with a transform, not top', () => {
+      const mock = mockAnimate();
+      try {
+        const r = renderInMotion(<DPTableView state={two} />, 'forward-one');
+        r.rerenderIn(<DPTableView state={rolled} />, 'forward-one');
+        const exiting = [...r.container.querySelectorAll('.viz-dp-cell[data-exit="true"]')];
+        expect(exiting).toHaveLength(3);
+        for (const el of exiting) {
+          expect(el).toHaveClass('viz-m-exit');
+          expect(el).toHaveAttribute('data-row-key', 'row-0');
+          expect(el).toHaveAttribute('aria-hidden', 'true');
+          expect(el).not.toHaveAttribute('data-viz-el');
+        }
+        expect(r.container.querySelector('.viz-dp-rl[data-exit="true"]')).toHaveTextContent('∅');
+        // The kept row now sits on row 0 and plays a FLIP from row 1: translate by one row pitch, back to none.
+        const kept = r.container.querySelector<HTMLElement>('[data-viz-el="0,1"]')!;
+        expect(kept).toHaveAttribute('data-row-key', 'row-1');
+        expect(kept.style.top).toBe(`${cellBox(g, 0, 1).y}px`);
+        const flip = mock.animations.find((a) => a.target === kept)!;
+        expect(flip.keyframes[0]!.transform).toBe(`translate(0px, ${g.C + g.G}px)`);
+        expect(flip.keyframes.at(-1)!.transform).toBe('none');
+        expect(flip.options).toMatchObject({ duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+        // Its row label slides with it (same FLIP), instead of snapping while the cells move.
+        const label = r.container.querySelector<HTMLElement>('.viz-dp-rl[data-row-label="0"]')!;
+        expect(label).toHaveTextContent('a');
+        expect(label.style.top).toBe(`${cellBox(g, 0, 0).y}px`);
+        const labelFlip = mock.animations.find((a) => a.target === label)!;
+        expect(labelFlip.keyframes).toEqual(flip.keyframes);
+        expect(labelFlip.options).toEqual(flip.options);
+        // The next frame removes the exited row.
+        r.rerenderIn(<DPTableView state={{ ...rolled, rows: [row('row-1', 'a', 1), row('row-2', 'b', 2)] }} />);
+        expect(r.container.querySelector('[data-exit="true"]')).toBeNull();
+      } finally {
+        mock.restore();
+      }
+    });
+
+    it('removes the exiting row when its exit animation ends', () => {
+      const mock = mockAnimate();
+      try {
+        const r = renderInMotion(<DPTableView state={two} />, 'forward-one');
+        r.rerenderIn(<DPTableView state={rolled} />, 'forward-one');
+        const first = r.container.querySelector('.viz-dp-cell[data-exit="true"]')!;
+        // jsdom has no AnimationEvent, so React listens for the prefixed name; fire both.
+        fireEvent.animationEnd(first);
+        fireEvent(first, new Event('webkitAnimationEnd', { bubbles: true }));
+        expect(r.container.querySelector('[data-exit="true"]')).toBeNull();
+        expect(r.container.querySelectorAll('[data-viz-el]')).toHaveLength(3);
+      } finally {
+        mock.restore();
+      }
+    });
+
+    it('drops the last row of an unkeyed table at once: it would exit below the new table height', () => {
+      const mock = mockAnimate();
+      try {
+        const unkeyed = (n: number): DPTableViewState => ({
+          ...two,
+          rows: Array.from({ length: n }, (_, k) => ({ ...row('x', String(k), k), key: undefined })),
+        });
+        const r = renderInMotion(<DPTableView state={unkeyed(3)} />, 'forward-one');
+        r.rerenderIn(<DPTableView state={unkeyed(2)} />, 'forward-one');
+        expect(r.container.querySelector('[data-exit="true"]')).toBeNull();
+        expect(r.container.querySelectorAll('[data-viz-el]')).toHaveLength(6);
+      } finally {
+        mock.restore();
+      }
+    });
+
+    it('drops the row at once on a jump, when stepping back and under reduced motion (VS-32, VS-33, VS-36)', () => {
+      const mock = mockAnimate();
+      try {
+        for (const [animate, reduced] of [
+          ['none', false],
+          ['plain', false],
+          ['forward-one', true],
+        ] as const) {
+          const r = renderInMotion(<DPTableView state={two} />, animate, 1, reduced);
+          r.rerenderIn(<DPTableView state={rolled} />, animate);
+          expect(r.container.querySelector('[data-exit="true"]')).toBeNull();
+          // Stepping back (`plain`) still slides the kept row; a jump and reduced motion place it instantly.
+          expect(mock.animations.length > 0).toBe(animate === 'plain');
+          mock.animations.length = 0;
+          r.unmount();
+        }
+      } finally {
+        mock.restore();
+      }
+    });
   });
 
   it('an empty table renders its outline with "empty" (VS-53)', () => {

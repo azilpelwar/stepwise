@@ -2,13 +2,15 @@
  * DPTableView (VS-18, VS-52, VS-53, VS-55, §6.3 `fill`): a 1-D or 2-D DP table with column/row header labels,
  * dependency arrows into the active cell that start and end on cell borders (they curve around the numbers), cell
  * paths (a backtrack path, or climbs drawn as hops), pointer tags (VS-3) and a staircase mode for 1-D tables (P10).
- * Rows keep their `key`, so a row that rolls (P11 two-row mode) moves instead of re-entering.
+ * Rows keep their `key`, so a row that rolls (P11 two-row mode) moves (FLIP transform, VS-34) instead of re-entering,
+ * and a row whose key is gone plays the §6.3 `exit` (fade + fall 8px) once on an animated forward step.
  */
-import { useRef, type CSSProperties } from 'react';
+import { useCallback, useRef, useState, type CSSProperties } from 'react';
 import { useBoxWidth, useKeepInView } from './keepInView';
 import type { DPArrow, DPCell, DPPath, DPTableViewState, DPTag } from '../engine/schemas/dp';
 import { arrowCurve, cellBox, colCenter, dpGeometry, pathCurves, type DPGeometry } from './dpGeometry';
 import { elementProps } from './overlay/elements';
+import { useFlip } from './flip';
 import { MOTION_CLASS, useCompact, useMountValue, useVizMotion } from './motion';
 import { StateCue } from './StateCue';
 import './viz.css';
@@ -70,6 +72,8 @@ function Cell({
   const motion = useVizMotion();
   const entering = useMountValue(enterIndex !== null && motion.effects);
   const b = cellBox(g, r, c);
+  const ref = useRef<HTMLDivElement>(null);
+  useFlip(ref, { x: b.x, y: b.y, w: b.w, h: b.h });
   const style: CSSProperties = {
     left: b.x,
     top: b.y,
@@ -81,6 +85,7 @@ function Cell({
   } as CSSProperties;
   return (
     <div
+      ref={ref}
       className={`viz-dp-cell${entering ? ` ${MOTION_CLASS.enter}` : ''}`}
       data-state={cell.state}
       data-filled={cell.value === null ? 'false' : 'true'}
@@ -178,9 +183,99 @@ function Tags({ tags, g }: { tags: DPTag[]; g: DPGeometry }) {
   );
 }
 
+type DroppedRow = { key: string; r: number; label?: string; cells: DPCell[] };
+type DPRows = DPTableViewState['rows'];
+
+const rowKeyOf = (row: DPRows[number], r: number) => row.key ?? String(r);
+
+/**
+ * Rows of the previous frame whose key is gone (P11 two-row: the old `prev` row is dropped). They stay rendered
+ * where they were for one `exit` on an animated forward step, and are removed when it ends; jumps, stepping back and
+ * reduced motion drop them at once (VS-32, VS-33, VS-36). Only rows inside the new table's height are kept: a row
+ * below it (the last row of a shrinking table) would draw outside the table box, so it goes at once.
+ */
+function useDroppedRows(rows: DPRows, effects: boolean): { dropped: DroppedRow[]; remove: (key: string) => void } {
+  const [seen, setSeen] = useState<{ rows: DPRows; dropped: DroppedRow[] }>({ rows, dropped: [] });
+  const remove = useCallback(
+    (key: string) =>
+      setSeen((s) =>
+        s.dropped.some((d) => d.key === key) ? { ...s, dropped: s.dropped.filter((d) => d.key !== key) } : s,
+      ),
+    [],
+  );
+  if (seen.rows === rows) return { dropped: seen.dropped, remove };
+  const live = new Set(rows.map(rowKeyOf));
+  const dropped = effects
+    ? seen.rows.flatMap((row, r) => {
+        const key = rowKeyOf(row, r);
+        return live.has(key) || r >= rows.length ? [] : [{ key, r, label: row.label, cells: row.cells }];
+      })
+    : [];
+  setSeen({ rows, dropped });
+  return { dropped, remove };
+}
+
+/** A row's label: slides with its row's cells (the same `move` FLIP as Cell, P11 roll), never snaps. */
+function RowLabel({ label, r, g }: { label: string; r: number; g: DPGeometry }) {
+  const box = { x: 0, y: cellBox(g, r, 0).y, w: g.rowLabelWidth, h: g.C };
+  const ref = useRef<HTMLSpanElement>(null);
+  useFlip(ref, box);
+  return (
+    <span
+      ref={ref}
+      className="viz-dp-h viz-dp-rl"
+      data-row-label={r}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+    >
+      {label}
+    </span>
+  );
+}
+
+/** A dropped row on its way out (`exit`): decorative, not part of the frame's elements. */
+function ExitingRow({ row, g, onDone }: { row: DroppedRow; g: DPGeometry; onDone: (key: string) => void }) {
+  const y = cellBox(g, row.r, 0).y;
+  const done = () => onDone(row.key);
+  return (
+    <>
+      {row.label && g.rowLabelWidth ? (
+        <span
+          className={`viz-dp-h viz-dp-rl ${MOTION_CLASS.exit}`}
+          data-exit="true"
+          aria-hidden="true"
+          onAnimationEnd={done}
+          style={{ left: 0, top: y, width: g.rowLabelWidth, height: g.C }}
+        >
+          {row.label}
+        </span>
+      ) : null}
+      {row.cells.map((cell, c) => {
+        const b = cellBox(g, row.r, c);
+        return (
+          <div
+            key={c}
+            className={`viz-dp-cell ${MOTION_CLASS.exit}`}
+            data-state={cell.state}
+            data-filled={cell.value === null ? 'false' : 'true'}
+            data-exit="true"
+            data-row-key={row.key}
+            aria-hidden="true"
+            onAnimationEnd={done}
+            style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
+          >
+            {cell.value === null ? null : <span className="viz-v">{cell.value}</span>}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 export function DPTableView({ state, panelId, enter = false }: DPTableViewProps) {
   const compact = useCompact();
   const g = dpGeometry(state, compact);
+  const motion = useVizMotion();
+  const { dropped, remove: removeDropped } = useDroppedRows(state.rows, motion.effects && g.mode === 'table');
   const scrollRef = useRef<HTMLDivElement>(null);
   const available = useBoxWidth(scrollRef);
 
@@ -244,22 +339,17 @@ export function DPTableView({ state, panelId, enter = false }: DPTableViewProps)
           ) : null}
           {g.mode === 'table'
             ? state.rows.map((row, r) =>
-                row.label ? (
-                  <span
-                    key={`rl-${row.key ?? r}`}
-                    className="viz-dp-h viz-dp-rl"
-                    data-row-label={r}
-                    style={{ left: 0, top: cellBox(g, r, 0).y, width: g.rowLabelWidth, height: g.C }}
-                  >
-                    {row.label}
-                  </span>
-                ) : null,
+                row.label ? <RowLabel key={`rl-${row.key ?? r}`} label={row.label} r={r} g={g} /> : null,
               )
             : null}
           {g.mode === 'table' && state.paths.length ? (
             <Curves g={g} arrows={[]} paths={state.paths} layer="under" />
           ) : null}
-          {state.rows.map((row, r) =>
+          {dropped.map((row) => (
+            <ExitingRow key={`exit-${row.key}`} row={row} g={g} onDone={removeDropped} />
+          ))}
+          {/* one flat keyed list: nested arrays would key cells by row index and remount a rolled row */}
+          {state.rows.flatMap((row, r) =>
             row.cells.map((cell, c) => (
               <Cell
                 key={`${row.key ?? r}-${c}${enter ? '-enter' : ''}`}

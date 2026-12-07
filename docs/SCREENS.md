@@ -50,6 +50,11 @@ Sections: what Stepwise is; how a problem works; player shortcuts table; visual-
 primitives; credits and disclaimer; licence; "How Stepwise was built" with repository links from `VITE_REPO_URL`
 (file names only when unset). No loading/empty/error states (static).
 
+## Route errors
+
+A failed lazy chunk (ProblemView, About) or a render error shows an in-shell error with "Reload" (`RouteError`,
+D-042), never a blank page.
+
 ## Not found
 
 EmptyState-style view: "Problem not found" for both unknown slugs and unknown routes (SPEC line 74), muted sentence,

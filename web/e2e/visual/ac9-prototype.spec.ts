@@ -26,12 +26,24 @@ const MAX_RATIO = Number(process.env.AC9_MAX_DIFF_RATIO ?? '0.05');
  *   count, timeline); the prototype's player sits in the card and wraps to three rows (178–189 px). The card is
  *   47–57 px shorter and those rows count as differing pixels; ~90% of the differing pixels are in the player rows.
  *   Above the player the card differs by 0.0060–0.0077.
+ * - 390, both stages: VS-51's 15px cell values on phones (spec over prototype, D-034; the prototype keeps 17px) are
+ *   are included. Re-measured in the final run (make visual): 390 Stage 1 0.0180–0.0182, Stage 2 0.0608–0.0662,
+ *   1280 0.0041–0.0113, all under the ceilings below.
  * A ratio above D-024's 0.05 is recorded as meetsD024 = false in report-<width>-<theme>.json (one file per test, so
  * parallel workers never overwrite each other) and keeps AC-9 / VS-60 `partial`.
  */
 function ceiling(width: number, state: State): number {
   if (width === 1280) return 0.016;
   return state === 'explainer-last' ? 0.023 : 0.073;
+}
+
+/**
+ * Where the spec overrides the prototype (VS-61), the app's value is fixed instead of compared: VS-51 / D-034 make
+ * array cell values 15px below 640px, while the prototype keeps 17px.
+ */
+function specValue(width: number, name: string, prop: string): string | null {
+  if (width < 640 && name === 'array cell' && prop === 'font-size') return '15px';
+  return null;
 }
 const PROTOTYPE = fileURLToPath(new URL('../../../docs/design/prototype-two-sum.html', import.meta.url));
 const FONTS = fileURLToPath(new URL('../../node_modules/@fontsource/', import.meta.url));
@@ -305,8 +317,12 @@ for (const vp of [
           const a = as[m.name] as Record<string, string> | null;
           if (!p || !a) continue; // not on screen in this state for one of them; checked after the loop
           compared.add(m.name);
-          for (const prop of m.props)
-            if (p[prop] !== a[prop]) styleDiffs.push(`${m.name} ${prop}: prototype ${p[prop]} · app ${a[prop]}`);
+          for (const prop of m.props) {
+            const spec = specValue(vp.width, m.name, prop);
+            if (spec !== null) {
+              if (a[prop] !== spec) styleDiffs.push(`${m.name} ${prop}: spec ${spec} · app ${a[prop]}`);
+            } else if (p[prop] !== a[prop]) styleDiffs.push(`${m.name} ${prop}: prototype ${p[prop]} · app ${a[prop]}`);
+          }
         }
 
         const tag = `${vp.width}-${theme}-${state}`;

@@ -27,7 +27,7 @@
   stroke: var(--ds-border-strong);
   stroke-width: 1.5;
   stroke-linecap: round;
-  transition: stroke calc(200ms * var(--viz-k));
+  transition: stroke calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-heap-svg line[data-hot='true'] {
   stroke: var(--ds-accent);

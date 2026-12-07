@@ -126,6 +126,21 @@ describe('EffectOverlay fly (§6.3, VS-32)', () => {
   });
 });
 
+describe('EffectOverlay easing (VS-30)', () => {
+  it('every overlay animation (fly chip, target appear, link draw and dot) uses the one easing', () => {
+    anim.animations.length = 0;
+    stage(lookup, 1, 'forward-one');
+    const miss: Effect[] = [
+      { kind: 'fly', from: { panel: 'need', id: 'probe' }, to: { panel: 'seen', id: MISS_ID }, label: '4' },
+    ];
+    stage(miss, 2, 'forward-one');
+    expect(anim.animations.length).toBeGreaterThan(2);
+    expect(anim.animations.map((a) => a.options.easing)).toEqual(
+      anim.animations.map(() => 'cubic-bezier(0.2, 0, 0, 1)'),
+    );
+  });
+});
+
 describe('EffectOverlay link (§6.3, EC-5)', () => {
   it('draws a curve ending in a dot; on a forward step it draws after the fly lands (700 ms incl. 400 ms delay)', () => {
     const { container } = stage(lookup, 1, 'forward-one');

@@ -6,7 +6,7 @@
  * moves the arrow to the other side. Each arrow is keyed by its source and target: re-targeting an arrow mounts a
  * new curve that draws from source to target (`connect`, 300 ms) on an animated step.
  */
-import { type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import {
   NULL_END_ID,
   NULL_START_ID,
@@ -28,6 +28,7 @@ import {
   type Target,
 } from './listGeometry';
 import { CellValue } from './CellValue';
+import { useFlip } from './flip';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
 import { elementProps } from './overlay/elements';
 import { hasRangeLabels, rangeLabel } from './rangeLane';
@@ -113,13 +114,17 @@ function Band({ range, g }: { range: ListRange; g: ListGeometry }) {
   const hi = Math.max(range.from, range.to);
   const left = nodeX(g, lo) - 5;
   const label = rangeLabel(range);
+  const box = { x: left, y: g.nodeTop - 7, w: nodeX(g, hi) + g.C + 5 - left, h: g.C + 14 };
+  const rangeRef = useRef<HTMLDivElement>(null);
+  useFlip(rangeRef, box, { scale: true, counter: '.viz-range-l' });
   return (
     <div
+      ref={rangeRef}
       className="viz-range viz-ll-range"
       data-state={range.state}
       data-from={lo}
       data-to={hi}
-      style={{ left, top: g.nodeTop - 7, width: nodeX(g, hi) + g.C + 5 - left, height: g.C + 14 }}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
     >
       {label ? (
         <span className="viz-range-l" data-place="lane">

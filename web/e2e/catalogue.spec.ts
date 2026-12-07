@@ -113,6 +113,55 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
     await expect(twoSumRow(page)).toBeVisible();
   });
 
+  test('FR-4 on all 13 problems: pattern select lists §8.1 patterns with problems; filters combine with AND', async ({
+    page,
+    request,
+  }) => {
+    const patterns = (await (await request.get('/api/patterns')).json()) as { slug: string; name: string }[];
+    const rows = page.getByRole('link', { name: /^#\d+\s/ });
+    const titlesOf = (list: ListItem[]) => list.map((p) => p.title).sort();
+    const shownTitles = async () =>
+      (await rows.allInnerTexts()).map((t) => problems.find((p) => t.includes(p.title))?.title ?? t).sort();
+
+    await page.goto('/');
+    await expect(rows).toHaveCount(problems.length);
+    const select = page.getByRole('combobox', { name: 'Pattern' });
+    // All + every pattern that has problems, in §8.1 order (the API's order).
+    await expect(select.locator('option')).toHaveText(['All patterns', ...patterns.map((p) => p.name)], {
+      useInnerText: true,
+    });
+
+    // A pattern with two problems of different difficulties, so AND with a difficulty narrows it.
+    const pattern = patterns.find((pt) => {
+      const diffs = new Set(problems.filter((p) => p.pattern === pt.slug).map((p) => p.difficulty));
+      return diffs.size > 1;
+    })!;
+    expect(pattern, 'a pattern mixing difficulties').toBeTruthy();
+    const inPattern = problems.filter((p) => p.pattern === pattern.slug);
+    await select.selectOption(pattern.slug);
+    await expect(page).toHaveURL(`/?pattern=${pattern.slug}`);
+    await expect(rows).toHaveCount(inPattern.length);
+    expect(await shownTitles()).toEqual(titlesOf(inPattern));
+
+    const difficulty = inPattern[0]!.difficulty;
+    const both = inPattern.filter((p) => p.difficulty === difficulty);
+    await page
+      .getByRole('group', { name: 'Difficulty' })
+      .getByRole('button', { name: difficulty[0]!.toUpperCase() + difficulty.slice(1), exact: true })
+      .click();
+    await expect(rows).toHaveCount(both.length);
+    expect(await shownTitles()).toEqual(titlesOf(both));
+    expect(new URL(page.url()).searchParams.get('difficulty')).toBe(difficulty);
+
+    // Search is case-insensitive on the title and exact on the LeetCode number, across all patterns.
+    await page.goto('/?q=%20%20BINARY%20tree%20');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Invert Binary Tree');
+    await page.goto('/?q=1143');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Longest Common Subsequence');
+  });
+
   test('dark theme passes axe; screenshot', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
     await page.goto('/');

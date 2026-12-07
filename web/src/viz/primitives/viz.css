@@ -102,7 +102,7 @@
 .viz-arr {
   position: relative;
   margin: 0 auto;
-  transition: opacity 0.2s;
+  transition: opacity 0.2s var(--viz-ease);
 }
 .viz-cell {
   position: absolute;
@@ -114,13 +114,12 @@
   place-items: center;
   font: 500 17px/1 var(--viz-mono);
   transition:
-    background-color calc(200ms * var(--viz-k)),
-    color calc(200ms * var(--viz-k)),
-    border-color calc(200ms * var(--viz-k)),
-    box-shadow calc(200ms * var(--viz-k)),
-    opacity calc(250ms * var(--viz-k));
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease),
+    opacity calc(250ms * var(--viz-k)) var(--viz-ease);
 }
-/* Phones keep the prototype's 17px cell values (AC-9: the prototype does not shrink them under 640px). */
 .viz-cell .viz-ix {
   position: absolute;
   top: calc(100% + 6px);
@@ -224,7 +223,7 @@
   z-index: 1;
   transition:
     transform calc(250ms * var(--viz-k)) var(--viz-ease),
-    opacity calc(200ms * var(--viz-k));
+    opacity calc(200ms * var(--viz-k)) var(--viz-ease);
   /* Normal line height, as the prototype's `font` shorthand: the tag is 20px tall (AC-9). */
   font: 500 12px/normal var(--viz-mono);
   background: var(--ds-card);
@@ -294,12 +293,14 @@
 .viz-range {
   --viz-range-c: var(--ds-accent);
   position: absolute;
+  /* the FLIP scale (flip.ts) grows from the left edge */
+  transform-origin: 0 0;
   background: var(--ds-accent-soft);
   border-radius: 6px;
+  /* position and size `move` by a FLIP transform (flip.ts, VS-34), never by a width transition */
   transition:
     transform calc(250ms * var(--viz-k)) var(--viz-ease),
-    width calc(250ms * var(--viz-k)) var(--viz-ease),
-    opacity calc(200ms * var(--viz-k));
+    opacity calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-range::before,
 .viz-range::after {
@@ -364,9 +365,9 @@
   color: var(--ds-text-muted);
   background: var(--ds-card);
   transition:
-    opacity calc(250ms * var(--viz-k)),
-    border-color 0.2s,
-    box-shadow 0.2s;
+    opacity calc(250ms * var(--viz-k)) var(--viz-ease),
+    border-color 0.2s var(--viz-ease),
+    box-shadow 0.2s var(--viz-ease);
 }
 .viz-badge b {
   font: 500 18px var(--viz-mono);
@@ -531,8 +532,8 @@
   border: 1px solid var(--ds-border-strong);
   background: var(--ds-card);
   transition:
-    background-color calc(200ms * var(--viz-k)),
-    border-color calc(200ms * var(--viz-k));
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-mr .viz-arrow {
   color: var(--ds-text-muted);
@@ -962,6 +963,10 @@ path.viz-m-connect-fade {
 @media (max-width: 639.98px) {
   .viz-stage {
     --viz-pad: 16px;
+  }
+  /* VS-51: array/grid/string values are 15px mono on phones (spec over prototype, D-034, VS-61) */
+  .viz-cell {
+    font-size: 15px;
   }
   .viz-sides {
     grid-template-columns: minmax(0, 1fr);

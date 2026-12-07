@@ -16,3 +16,5 @@
 13:47 · S25-S26 edge cases + security audit · 🔴 · done (security 1 low fixed; reviewers 1H/2M/9L all fixed; EC-21 fixture-only, EC-9 partial) · full suite at checkpoint · this commit
 14:23 · S27 load test · 🟡 · done (reviewer 0H/1M/5L fixed; 289 req/s p95 383 ms 0% errors, integrity 13,826/13,826) · load/ + docs only, checkpointed with S28
 14:59 · S28 final red team · 🔴 · done (3 FAIL→1 code fix RT-9 + probe fix; reviewers 2H/3M/9L fixed; 763/763 probes) · checkpoint includes S27 · this commit
+16:09 · S29 spec audit · 🔴 · done (116→182 delivered of 204; VS-30 easing, FR-4/FR-51 e2e added; 22 gaps listed) · not checkpointed per human: one final checkpoint at the end
+16:33 · S30 docs + final fixes · 🟡 · done (reviewer 2H/4M/4L fixed; README, CHANGELOG, design notes; 18 gaps) · final checkpoint (this commit)

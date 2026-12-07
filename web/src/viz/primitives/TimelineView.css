@@ -1,6 +1,7 @@
 /*
  * TimelineView (VS-21). Bars, output bars and event markers reuse .viz-cell for the §6.1 state looks. Lanes `move`
- * by transform, output bars stretch by width, the sweep line slides by transform. Durations × --viz-k; jumps
+ * by transform; bars, output bars, their labels, markers and the sweep line `move` by a FLIP transform (flip.ts,
+ * VS-34: never a left/width transition). Durations × --viz-k; jumps
  * (.viz-noanim) and reduced motion are instant. Tokens only (D-034).
  */
 .viz-tl {
@@ -27,18 +28,18 @@
 }
 .viz-tl .viz-cell.viz-tl-bar,
 .viz-tl .viz-cell.viz-tl-obar {
+  /* the FLIP scale (flip.ts) grows from the left edge */
+  transform-origin: 0 0;
   top: 4px;
   bottom: 4px;
   min-width: 10px;
   border-radius: 6px;
   font: 500 12px/1 var(--viz-mono);
   transition:
-    left calc(250ms * var(--viz-k)) var(--viz-ease),
-    width calc(250ms * var(--viz-k)) var(--viz-ease),
-    background-color calc(200ms * var(--viz-k)),
-    color calc(200ms * var(--viz-k)),
-    border-color calc(200ms * var(--viz-k)),
-    box-shadow calc(200ms * var(--viz-k));
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-tl .viz-cell.viz-tl-obar {
   top: 0;
@@ -161,7 +162,6 @@
   padding: 0 3px;
   border-radius: 4px;
   background: var(--ds-card);
-  transition: left calc(250ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-tl-olab[data-state='done'] {
   color: var(--ds-text-muted);
@@ -179,7 +179,6 @@
   margin-left: -0.75px;
   border-left: 1.5px solid var(--ds-accent);
   pointer-events: none;
-  transition: left calc(250ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-tl .viz-ptr.viz-tl-sweepl {
   top: -24px;

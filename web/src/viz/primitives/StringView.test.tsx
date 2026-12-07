@@ -6,7 +6,7 @@ import { VISUAL_STATES, type VisualState } from '../engine/types';
 import { panelView } from './panelViews';
 import { StringView } from './StringView';
 import { arcDepths, fitCell, MIN_FIT_CELL, sequenceArcRoom } from './stringGeometry';
-import { renderInMotion } from './testUtils';
+import { mockAnimate, renderInMotion } from './testUtils';
 import { testAxe } from './testAxe';
 
 const str = (s: string, over: Partial<StringViewState> = {}): StringViewState => ({
@@ -235,6 +235,43 @@ describe('motion and fit', () => {
     a.unmount();
     const b = renderInMotion(<StringView state={str('()')} enter />, 'none');
     expect(cells(b.container)[1]).not.toHaveClass('viz-m-enter');
+  });
+
+  it('a growing string never starts outside the union of its old and new box (no FLIP on the string box)', () => {
+    const mock = mockAnimate();
+    // Layout stub: the box is centred in a 600px panel, so its drawn box is [(600 - w) / 2, (600 + w) / 2].
+    const left = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetLeft')!;
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')!;
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return parseFloat(this.style.width) || 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'offsetLeft', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return (600 - (parseFloat(this.style.width) || 0)) / 2;
+      },
+    });
+    try {
+      const r = renderInMotion(<StringView state={str('ab')} />, 'forward-one');
+      const box = r.container.querySelector<HTMLElement>('.viz-str')!;
+      const oldW = parseFloat(box.style.width);
+      r.rerenderIn(<StringView state={str('abcdef')} />, 'forward-one');
+      const newW = parseFloat(box.style.width);
+      expect(newW).toBeGreaterThan(oldW);
+      // Start box = the new box (no transform plays on it), which lies inside the union of old and new.
+      expect(mock.animations.filter((a) => a.target === box)).toHaveLength(0);
+      const start = { l: (600 - newW) / 2, r: (600 + newW) / 2 };
+      const union = { l: Math.min((600 - oldW) / 2, start.l), r: Math.max((600 + oldW) / 2, start.r) };
+      expect(start.l).toBeGreaterThanOrEqual(union.l);
+      expect(start.r).toBeLessThanOrEqual(union.r);
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'offsetLeft', left);
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width);
+      mock.restore();
+    }
   });
 
   it('shrinks cells to fit the panel on desktop (VS-55), never below the minimum; compact keeps 38px', () => {

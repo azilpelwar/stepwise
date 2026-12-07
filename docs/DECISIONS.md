@@ -322,3 +322,10 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
 - The boot probe runs on a separate compose project (`stepwise-rt`) so `down -v` never wipes the dev/test database.
 - Accepted risks for the human: A-1 traversal deep links get nginx's 400; A-3 in-memory limiter (per instance);
   A-4 B-1 docker build in this sandbox; A-5 >12 KB URLs; A-6 405 responses are cacheable like 404.
+
+## D-046 Final fixes and docs (S29, S30)
+- VS-30: every viz transition uses `--viz-ease`. VS-34: no layout-property transitions; moves use FLIP transforms
+  (`primitives/flip.ts`). VS-51: values 15px under 640px (spec over prototype, as D-034 intended).
+- FR-44: the About page links docs/auto/REPORT.md only when it exists at build time (SPEC "when it exists").
+- Per the human (2026-12-07): S27–S30 were not checkpointed one by one; the full suite and screenshots run once, in
+  the final checkpoint.

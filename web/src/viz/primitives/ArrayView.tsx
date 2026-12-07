@@ -21,6 +21,7 @@ import {
 } from './arrayGeometry';
 import { CellValue } from './CellValue';
 import { ANCHOR_ATTR, elementProps } from './overlay/elements';
+import { useFlip } from './flip';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
 import { hasRangeLabels, rangeLabel } from './rangeLane';
 import { StateCue } from './StateCue';
@@ -163,13 +164,17 @@ function Range({ range, g }: { range: ArrayRange; g: Geometry }) {
   const hi = Math.max(range.from, range.to);
   const left = cellX(g, lo) - 4;
   const label = rangeLabel(range);
+  const box = { x: left, y: g.cellTop - 6, w: cellX(g, hi) + g.C + 4 - left, h: g.C + 12 };
+  const rangeRef = useRef<HTMLDivElement>(null);
+  useFlip(rangeRef, box, { scale: true, counter: '.viz-range-l' });
   return (
     <div
+      ref={rangeRef}
       className="viz-range"
       data-state={range.state}
       data-from={lo}
       data-to={hi}
-      style={{ left, top: g.cellTop - 6, width: cellX(g, hi) + g.C + 4 - left, height: g.C + 12 }}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
     >
       {label ? (
         <span className="viz-range-l" data-place="lane">

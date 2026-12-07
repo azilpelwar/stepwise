@@ -77,16 +77,24 @@ the transaction and checked again by a query inside it (a partial unique index g
 
 ```mermaid
 flowchart LR
-  B[Browser] -->|:8080| N[nginx web container]
-  N -->|static SPA| B
-  N -->|/api/* unchanged| A[Fastify app :3000]
-  A --> D[(Postgres 16)]
-  C[content/ files] -->|validate + tokenize + upsert at startup| A
+  B[Browser] -->|HTTPS, live domain| P[Host reverse proxy]
+  B -->|:8080 local| N
+  P -->|X-Forwarded-For| N["nginx web container (172.30.240.10)"]
+  N -->|static SPA, assets| B
+  N -->|"/api/* and /health, prefix kept"| A["Fastify app :3000"]
+  A -->|parameterized SQL| D[("Postgres 16")]
+  C["content/ files"] -->|"validate, tokenize, upsert at startup"| A
+  C -->|"tests.json + snippets"| V["verifier image (make verify)"]
 ```
+
+The host reverse proxy is the deployment at stepwise.zilpelwar.com (not deployed yet, S-14); locally the browser
+talks to nginx on port 8080 directly. The API port 3000 is also published for direct calls and tests.
 
 - **app** (`src/`): `server.ts` runs migrations, then the seeder (`src/content/`: zod validation of
   `content/**`, marker stripping and tokenizing of snippets, content hash, one-transaction upsert under
-  `pg_advisory_xact_lock`, delete of removed problems), then listens. `/health` answers 503 until seeding is done.
+  `pg_advisory_xact_lock`, delete of removed problems), then listens, so `/health` (which also runs `SELECT 1`)
+  answers only once the content is seeded (D-010). If seeding fails validation the process exits and compose
+  restarts it.
   Read routes live in `src/modules/catalog/` (routes → service → repo), with ETag/304 handling in a plugin.
 - **web** (`web/`): React SPA. `src/viz/engine/` holds the pure visualization engine (frame types, zod schemas
   for every panel state, trace and explainer invariant checks, player reducer, timing). `src/viz/primitives/`
@@ -98,8 +106,20 @@ flowchart LR
 
 ## Request lifecycle
 
-nginx → Fastify (request id, rate limit, route schema validation of `:slug`) → service (reads, ETag) → repo
-(parameterized SQL) → JSON; errors go through one error handler producing `{ error, message }`.
+1. **nginx** (`web/nginx.conf`): resolves the client address (`set_real_ip_from $HOST_PROXY_CIDR`), sets the
+   security headers, serves the SPA and hashed assets itself, and proxies `/api/*` and `/health` to the app with
+   one trusted `X-Forwarded-For` value.
+2. **Fastify** (`src/app.ts`): `rewriteUrl` sends bad percent-encodings and over-long segments to a sentinel 404
+   path; `genReqId` picks the request id and an `onRequest` hook echoes it as `x-request-id`; helmet adds headers;
+   `@fastify/rate-limit` checks the client's bucket (`/health` has its own); other methods on known paths get 405 in
+   `onRequest` (`src/plugins/read-only-routes.ts`) before any body is read.
+3. **Route** (`src/modules/catalog/routes.ts`) → **service** (`service.ts`: slug check `^[a-z0-9-]{1,80}$`, unknown
+   or malformed → FR-57 404, content state check → 503 `starting`) → **repo** (`repo.ts`: parameterized SQL inside
+   one REPEATABLE READ read-only transaction, so the ETag and the body come from the same snapshot).
+4. **Response**: the zod response schema serializes the body; the `onSend` hook in `src/plugins/etag.ts` sets
+   `Cache-Control: public, max-age=300` (or `no-store` on 429/5xx) and turns a matching `If-None-Match` into 304.
+5. **Errors** from any step go through `src/plugins/error-handler.ts`: one `{ "error", "message" }` shape, a
+   generic message on 500, details only in the log.
 
 ## Concurrency
 
@@ -180,7 +200,7 @@ surface; the protections below cover what an attacker can still reach. Tests: `t
 |---|---|---|---|---|
 | `GET /health` | none (public) | n/a | none | yes (`RATE_LIMIT_MAX`/min per client IP, in its own bucket so `/api` traffic cannot exhaust it, RT-9) |
 | `GET /api/patterns`, `GET /api/problems` | none (public) | n/a | query string ignored | yes |
-| `GET /api/problems/:slug` | none (public) | n/a | slug checked against `^[a-z0-9-]+$` in the service; anything else → FR-57 404 | yes |
+| `GET /api/problems/:slug` | none (public) | n/a | slug checked against `^[a-z0-9-]{1,80}$` in the service; anything else → FR-57 404 | yes |
 | any other method on those paths | n/a | n/a | rejected in `onRequest` (405, body never parsed) | yes |
 | unknown paths, bad percent-encoding, over-long segments | n/a | n/a | rewritten by `rewriteBadUrl`, then 404 in the API shape | yes |
 

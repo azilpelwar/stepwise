@@ -10,6 +10,7 @@ import type { SeriesArrow, SeriesBracket, SeriesLine, SeriesPoint, SeriesViewSta
 import { boundLabel } from './arrayGeometry';
 import { CellValue } from './CellValue';
 import { elementProps } from './overlay/elements';
+import { useFlip } from './flip';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
 import {
   SERIES_POINTER_STEP,
@@ -99,6 +100,9 @@ function Bracket({
   const appear = useMountValue(motion.transitions);
   const box = bracketBox(g, b, values, slot);
   const connector = box.fromX < box.x - 8;
+  // The bracket follows its points by a FLIP transform (translate + scaleY), not a top/height/left transition (VS-34).
+  const ref = useRef<HTMLDivElement>(null);
+  useFlip(ref, { x: box.x, y: box.top, w: 7, h: box.height }, { scale: true, counter: '.viz-sb-l' });
   return (
     <>
       {connector ? (
@@ -109,6 +113,7 @@ function Bracket({
         />
       ) : null}
       <div
+        ref={ref}
         className={`viz-sb${appear ? ` ${MOTION_CLASS.emphasize}` : ''}`}
         data-state={b.state}
         data-from={b.from}

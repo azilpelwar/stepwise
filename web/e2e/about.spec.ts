@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 // Reduced motion: axe measures contrast mid-animation otherwise (page fade-in, 300 ms theme transition).
@@ -6,7 +7,15 @@ test.use({ reducedMotion: 'reduce' });
 
 const SHOTS = '../.harness/screenshots';
 const REPO = process.env.VITE_REPO_URL || 'https://github.com/azilpelwar/stepwise';
-const DOC_PATHS = ['SPEC.md', 'docs/PLAN.md', 'docs/DECISIONS.md', 'docs/design/prototype-two-sum.html'];
+// FR-44: docs/auto/REPORT.md is linked only when it exists at build time (vite.config.ts VITE_HAS_REPORT).
+const HAS_REPORT = existsSync(new URL('../../docs/auto/REPORT.md', import.meta.url));
+const DOC_PATHS = [
+  'SPEC.md',
+  'docs/PLAN.md',
+  'docs/DECISIONS.md',
+  'docs/design/prototype-two-sum.html',
+  ...(HAS_REPORT ? ['docs/auto/REPORT.md'] : []),
+];
 
 async function expectAxeClean(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -68,6 +77,33 @@ test.describe('About (FR-43, FR-44, AC-10)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'About Stepwise' })).toBeVisible();
     await expectAxeClean(page);
     await page.screenshot({ path: `${SHOTS}/about-dark.png`, fullPage: true });
+  });
+
+  test('works without localStorage: every section renders, theme toggles, no error (FR-51)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      const boom = () => {
+        throw new DOMException('blocked', 'SecurityError');
+      };
+      Storage.prototype.getItem = boom;
+      Storage.prototype.setItem = boom;
+      Storage.prototype.removeItem = boom;
+    });
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { level: 1, name: 'About Stepwise' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Licence' })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Player keyboard shortcuts' }).locator('tbody tr')).toHaveCount(5);
+    const html = page.locator('html');
+    const before = await html.getAttribute('data-theme');
+    const after = before === 'dark' ? 'light' : 'dark';
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('button', { name: `Switch to ${after} theme` })
+      .click();
+    await expect(html).toHaveAttribute('data-theme', after);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 
   test('375px: no horizontal page scroll, bottom nav, axe clean; screenshot', async ({ page }) => {

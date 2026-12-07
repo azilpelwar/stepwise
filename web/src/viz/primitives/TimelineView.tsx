@@ -1,7 +1,7 @@
 /**
  * TimelineView (VS-21, §6.1, VS-53): a number line with interval bars on lanes, an output lane, a sweep line and
  * event markers (+1 / −1). Bars keep their element when they change lane, so a sort `move`s them; an output bar
- * stretches (`value` on its end label, width transition) or `enter`s; new event markers `enter`; the sweep line
+ * stretches (`value` on its end label, scaleX `move`) or `enter`s; new event markers `enter`; the sweep line
  * slides (`move`). Positions are percentages of the track, so the panel always fits its width (VS-55).
  * The explainer's `enter` drops the bars onto their lanes in input order (`stagger`).
  */
@@ -15,6 +15,7 @@ import {
 } from '../engine/schemas/timeline';
 import { CellValue } from './CellValue';
 import { elementProps } from './overlay/elements';
+import { useFlip } from './flip';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
 import { StateCue } from './StateCue';
 import {
@@ -67,6 +68,8 @@ function Bar({
   const e = timelinePct(axis, bar.end);
   const place = barLabelPlace(s, e);
   const dropStyle = dropping && enterIndex !== null ? (staggerStyle(enterIndex, motion) as CSSProperties) : {};
+  const barRef = useRef<HTMLDivElement>(null);
+  useFlip(barRef, `${s},${e}`, { scale: true, counter: '.viz-tl-blab, .viz-check' });
   return (
     <div
       className="viz-tl-row"
@@ -74,6 +77,7 @@ function Bar({
       style={{ height: laneH, transform: `translateY(${bar.lane * laneH}px)` }}
     >
       <div
+        ref={barRef}
         className={`viz-cell viz-tl-bar${dropping ? ' viz-tl-drop' : ''}`}
         data-state={bar.state}
         data-start={bar.start}
@@ -95,9 +99,14 @@ function OutputBar({ bar, axis, row, panelId }: { bar: TimelineOutputBar; axis: 
   const entering = useMountValue(motion.effects);
   const s = timelinePct(axis, bar.start);
   const e = timelinePct(axis, bar.end);
+  const barRef = useRef<HTMLDivElement>(null);
+  const labRef = useRef<HTMLSpanElement>(null);
+  useFlip(barRef, `${s},${e}`, { scale: true, counter: '.viz-check' });
+  useFlip(labRef, `${s + e},${row}`);
   return (
     <>
       <div
+        ref={barRef}
         className={`viz-cell viz-tl-obar${entering ? ` ${MOTION_CLASS.enter}` : ''}`}
         data-state={bar.state}
         data-start={bar.start}
@@ -108,6 +117,7 @@ function OutputBar({ bar, axis, row, panelId }: { bar: TimelineOutputBar; axis: 
         <StateCue state={bar.state} />
       </div>
       <span
+        ref={labRef}
         className="viz-tl-olab"
         data-state={bar.state}
         style={{ left: `${(s + e) / 2}%`, top: 24 + row * OUTPUT_LABEL_ROW }}
@@ -134,8 +144,11 @@ function EventMarker({
 }) {
   const motion = useVizMotion();
   const entering = useMountValue(motion.effects);
+  const ref = useRef<HTMLDivElement>(null);
+  useFlip(ref, String(event.at));
   return (
     <div
+      ref={ref}
       className="viz-tl-evw"
       data-row={row}
       style={{ left: `${timelinePct(axis, event.at)}%`, transform: `translateY(${row * rowH}px)` }}
@@ -150,6 +163,36 @@ function EventMarker({
         <StateCue state={event.state} />
       </div>
       {event.order !== undefined ? <span className="viz-tl-evo">{event.order}</span> : null}
+    </div>
+  );
+}
+
+/** The sweep line: slides along the track (`move`, by transform). */
+function Sweep({
+  sweep,
+  axis,
+  panelId,
+}: {
+  sweep: NonNullable<TimelineViewState['sweep']>;
+  axis: Axis;
+  panelId?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const at = timelinePct(axis, sweep.at);
+  useFlip(ref, String(at));
+  return (
+    <div
+      ref={ref}
+      className="viz-tl-sweep"
+      data-at={sweep.at}
+      style={{ left: `${at}%` }}
+      {...elementProps(panelId, TIMELINE_SWEEP_ID)}
+    >
+      {sweep.label ? (
+        <span className="viz-ptr viz-tl-sweepl" data-primary="true">
+          {sweep.label}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -234,20 +277,7 @@ export function TimelineView({ state, panelId, enter = false }: TimelineViewProp
             )}
           </div>
         </div>
-        {state.sweep ? (
-          <div
-            className="viz-tl-sweep"
-            data-at={state.sweep.at}
-            style={{ left: `${timelinePct(axis, state.sweep.at)}%` }}
-            {...elementProps(panelId, TIMELINE_SWEEP_ID)}
-          >
-            {state.sweep.label ? (
-              <span className="viz-ptr viz-tl-sweepl" data-primary="true">
-                {state.sweep.label}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        {state.sweep ? <Sweep sweep={state.sweep} axis={axis} panelId={panelId} /> : null}
       </div>
     </div>
   );

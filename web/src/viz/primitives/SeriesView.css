@@ -94,9 +94,9 @@
   border: 1.5px solid var(--ds-border-strong);
   background: var(--ds-card);
   transition:
-    background-color calc(200ms * var(--viz-k)),
-    border-color calc(200ms * var(--viz-k)),
-    box-shadow calc(200ms * var(--viz-k));
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-sp-v {
   position: absolute;
@@ -194,16 +194,14 @@
 .viz-sb {
   --viz-sb-c: var(--ds-accent);
   position: absolute;
+  /* the FLIP scale (flip.ts) grows from the top-left corner */
+  transform-origin: 0 0;
   width: 7px;
   box-sizing: border-box;
   border: 2px solid var(--viz-sb-c);
   border-left: 0;
   border-radius: 0 4px 4px 0;
   z-index: 1;
-  transition:
-    top calc(250ms * var(--viz-k)) var(--viz-ease),
-    height calc(250ms * var(--viz-k)) var(--viz-ease),
-    left calc(250ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-sb[data-state='found'] {
   --viz-sb-c: var(--ds-success);

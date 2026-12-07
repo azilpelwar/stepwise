@@ -21,9 +21,9 @@
   background: var(--ds-card);
   color: var(--ds-text);
   transition:
-    background-color calc(200ms * var(--viz-k)),
-    border-color calc(200ms * var(--viz-k)),
-    box-shadow calc(200ms * var(--viz-k));
+    background-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    border-color calc(200ms * var(--viz-k)) var(--viz-ease),
+    box-shadow calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-call[data-top='true'] {
   border-color: var(--ds-accent);

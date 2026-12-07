@@ -53,7 +53,7 @@
 /* edges: 1.5px round-capped curves with an arrowhead in the same colour (VS-52) */
 .viz-graph-edge {
   --viz-edge-c: var(--ds-border-strong);
-  transition: opacity calc(250ms * var(--viz-k));
+  transition: opacity calc(250ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-graph-edge path {
   fill: none;
@@ -61,8 +61,8 @@
   stroke-width: 1.5;
   stroke-linecap: round;
   transition:
-    stroke calc(200ms * var(--viz-k)),
-    stroke-width calc(200ms * var(--viz-k));
+    stroke calc(200ms * var(--viz-k)) var(--viz-ease),
+    stroke-width calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-graph-edge polygon {
   fill: var(--viz-edge-c);
@@ -70,8 +70,8 @@
   stroke-width: 1;
   stroke-linejoin: round;
   transition:
-    fill calc(200ms * var(--viz-k)),
-    stroke calc(200ms * var(--viz-k));
+    fill calc(200ms * var(--viz-k)) var(--viz-ease),
+    stroke calc(200ms * var(--viz-k)) var(--viz-ease);
 }
 .viz-graph-edge[data-state='default'] {
   --viz-edge-c: var(--ds-text-muted);
