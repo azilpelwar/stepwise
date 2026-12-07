@@ -18,11 +18,11 @@
 | S14 | P05 rotated search | slice | problem:search-in-rotated-sorted-array | w7 | done | |
 | S15 | P06 reverse list | slice | problem:reverse-linked-list | w7 | done | owns LinkedListView, CallStackView |
 | S16 | P10 climbing stairs | slice | problem:climbing-stairs | w7 | done | owns RecursionTreeView, DPTableView |
-| S17 | P04 longest substring | slice | problem:longest-substring-without-repeating-characters | w8 | todo | |
-| S18 | P07 invert tree | slice | problem:invert-binary-tree | w8 | todo | owns TreeView, QueueView |
-| S19 | P11 LCS | slice | problem:longest-common-subsequence | w8 | todo | |
-| S20 | P12 merge intervals | slice | problem:merge-intervals | w8 | todo | owns TimelineView |
-| S21 | P13 top k | slice | problem:top-k-frequent-elements | w8 | todo | owns HeapView, BucketView |
+| S17 | P04 longest substring | slice | problem:longest-substring-without-repeating-characters | w8 | done | |
+| S18 | P07 invert tree | slice | problem:invert-binary-tree | w8 | done | owns TreeView, QueueView |
+| S19 | P11 LCS | slice | problem:longest-common-subsequence | w8 | done | |
+| S20 | P12 merge intervals | slice | problem:merge-intervals | w8 | done | owns TimelineView |
+| S21 | P13 top k | slice | problem:top-k-frequent-elements | w8 | done | owns HeapView, BucketView |
 | S22 | P08 islands | slice | problem:number-of-islands | w9 | todo | owns GridView |
 | S23 | P09 course schedule | slice | problem:course-schedule | w9 | todo | owns GraphView |
 | S24 | visual regression + perf | ui-slice | visual-regression | | todo | EN-27, AC-9, NFR-1 |

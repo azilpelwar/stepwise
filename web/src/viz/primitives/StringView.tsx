@@ -13,6 +13,7 @@ import { stringCellId, type StringArc, type StringCell, type StringRange, type S
 import { CellValue } from './CellValue';
 import { ANCHOR_ATTR, elementProps } from './overlay/elements';
 import { MOTION_CLASS, staggerStyle, useCompact, useMountValue, useVizMotion } from './motion';
+import { hasRangeLabels, rangeLabel } from './rangeLane';
 import { StateCue } from './StateCue';
 import {
   POINTER_STEP,
@@ -43,6 +44,8 @@ export type StringViewProps = {
   arcRoom?: boolean | number;
   /** Show the index under each character (default true). */
   showIndex?: boolean;
+  /** Reserve the range-label lane for the whole sequence (set when any frame has a labelled band, rangeLane.ts). */
+  rangeLabels?: boolean;
 };
 
 const ARC_COLOUR: Record<StringArc['state'], string> = {
@@ -136,7 +139,7 @@ function Range({ range, g }: { range: StringRange; g: StringGeometry }) {
   const lo = Math.min(range.from, range.to);
   const hi = Math.max(range.from, range.to);
   const left = slotX(g, lo) - 4;
-  const label = range.label ?? (range.state === 'ghost' ? 'best' : undefined);
+  const label = rangeLabel(range);
   return (
     <div
       className="viz-range viz-str-range"
@@ -145,7 +148,11 @@ function Range({ range, g }: { range: StringRange; g: StringGeometry }) {
       data-to={hi}
       style={{ left, top: g.cellTop - 6, width: slotX(g, hi) + g.C + 4 - left, height: g.C + 12 }}
     >
-      {label ? <span className="viz-range-l">{label}</span> : null}
+      {label ? (
+        <span className="viz-range-l" data-place="lane">
+          {label}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -166,15 +173,18 @@ function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number {
   return width;
 }
 
-export function StringView({ state, panelId, enter = false, noPointerRow = false, arcRoom = false, showIndex = true }: StringViewProps) {
+export function StringView({ state, panelId, enter = false, noPointerRow = false, arcRoom = false, showIndex = true, rangeLabels = false }: StringViewProps) {
   const compact = useCompact();
   const scrollRef = useRef<HTMLDivElement>(null);
   const available = useAvailableWidth(scrollRef);
-  const levels = pointerLevels(state.pointers);
   const n = state.cells.length;
   const visibleCount = state.cells.filter((c) => !c.exit).length;
   const room = arcRoom === true ? Math.max(1, Math.floor(visibleCount / 2)) : typeof arcRoom === 'number' ? arcRoom : 0;
-  const g = stringGeometry(state, levels, { compact, available, noPointerRow, arcRoom: room, showIndex });
+  const geoOptions = { compact, available, noPointerRow, arcRoom: room, showIndex, rangeLane: rangeLabels || hasRangeLabels(state) };
+  // VS-3: slot centres do not depend on the tag rows, so measure them flat, then stack tags that would touch.
+  const flat = stringGeometry(state, [0], geoOptions);
+  const levels = pointerLevels(state.pointers, (index) => slotCenter(flat, index));
+  const g = stringGeometry(state, levels, geoOptions);
   const depths = arcDepths(state.arcs);
 
   const activeIndex = state.cells.findIndex((c) => !c.exit && (c.state === 'active' || c.state === 'compare' || c.state === 'found'));

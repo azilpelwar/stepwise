@@ -1,0 +1,95 @@
+{
+  "lcNumber": 347,
+  "title": "Top K Frequent Elements",
+  "difficulty": "medium",
+  "pattern": "arrays-hashing",
+  "sortOrder": 2,
+  "hint": "First count. Then: do you need to fully sort the counts to find the top k?",
+  "watchOut": "Return values, not counts. Any order is accepted.",
+  "io": {
+    "inputs": [
+      { "name": "nums", "type": "int[]", "description": "The values to count; the same value may appear many times." },
+      { "name": "k", "type": "int", "description": "How many of the most frequent values to return." }
+    ],
+    "output": { "type": "int[]", "description": "The k values that appear most often, in any order." }
+  },
+  "constraints": [
+    "1 ≤ length of `nums` ≤ 10⁵",
+    "−10⁴ ≤ each value ≤ 10⁴",
+    "1 ≤ `k` ≤ the number of distinct values in `nums`",
+    "The answer is unique: no tie at position `k`."
+  ],
+  "approaches": [
+    {
+      "key": "heap",
+      "name": "Min-heap of size k",
+      "isDefault": false,
+      "insight": "Count every value, then keep only the k best seen so far in a small min-heap: whenever it grows past k, drop its smallest count.",
+      "time": "O(n log k)",
+      "space": "O(n + k)",
+      "timeWhy": "Counting is one pass; each distinct value costs one push and at most one pop on a heap of size k.",
+      "spaceWhy": "The count map holds up to n values; the heap holds at most k + 1."
+    },
+    {
+      "key": "bucket-sort",
+      "name": "Bucket sort",
+      "isDefault": true,
+      "insight": "A count can only be 1 to n. Put each value on the shelf for its count, then read shelves from the top down until k values are collected.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "timeWhy": "One pass to count, one to place each distinct value, and at most n shelves to read.",
+      "spaceWhy": "The count map and the n + 1 shelves hold at most n values in total."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "nums": [4, 1, 4, 2, 1, 4, 3], "k": 2 },
+      "expected": [4, 1],
+      "scenario": {
+        "icon": "pizza",
+        "title": "Tonight's top 2 dishes",
+        "story": "Each number is a dish ordered. Which two were ordered most?",
+        "names": { "nums": { "1": "Pasta", "2": "Soup", "3": "Salad", "4": "Pizza" } },
+        "mapping": [["nums", "dishes ordered, one number per order"], ["k", "how many dishes to report"], ["answer", "the most-ordered dishes"]],
+        "narration": {
+          "goal": "Find the 2 dishes that were ordered most often tonight.",
+          "answer": "Pizza (3 orders) and Pasta (2): return [4, 1]. Either order is fine.",
+          "watchOut": "Report the dishes, not how often they were ordered: [4, 1], never [3, 2]."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "nums": [7, 7, 8, 9, 9, 9], "k": 1 },
+      "expected": [9],
+      "scenario": {
+        "icon": "bug",
+        "title": "The most common error code",
+        "story": "A log of error codes. Which one should be fixed first?",
+        "mapping": [["nums", "error codes in the log"], ["k", "how many codes to fix first"], ["answer", "the most frequent code"]],
+        "narration": {
+          "goal": "Find the error code that shows up most often in the log.",
+          "answer": "Code 9 appears 3 times, more than any other: return [9].",
+          "watchOut": "Return the code itself, 9, not how many times it appeared."
+        }
+      }
+    },
+    {
+      "label": "Edge: one value",
+      "input": { "nums": [5], "k": 1 },
+      "expected": [5],
+      "scenario": {
+        "icon": "vote",
+        "title": "A single vote",
+        "story": "One vote cast; it's the winner.",
+        "mapping": [["nums", "the votes cast, one per voter"], ["k", "how many winners"], ["answer", "the winning choice"]],
+        "narration": {
+          "goal": "Find the most-voted choice when only one vote was cast.",
+          "answer": "Choice 5 has the only vote, so it wins: return [5].",
+          "watchOut": "Return the choice, 5, not its vote count of 1."
+        }
+      }
+    }
+  ]
+}

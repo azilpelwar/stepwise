@@ -13,6 +13,11 @@ export const problemLoaders: Record<string, Loader> = {
   'search-in-rotated-sorted-array': () => import('./search-in-rotated-sorted-array'),
   'reverse-linked-list': () => import('./reverse-linked-list'),
   'climbing-stairs': () => import('./climbing-stairs'),
+  'longest-substring-without-repeating-characters': () => import('./longest-substring-without-repeating-characters'),
+  'invert-binary-tree': () => import('./invert-binary-tree'),
+  'longest-common-subsequence': () => import('./longest-common-subsequence'),
+  'merge-intervals': () => import('./merge-intervals'),
+  'top-k-frequent-elements': () => import('./top-k-frequent-elements'),
 };
 
 export function hasProblemModule(slug: string): boolean {

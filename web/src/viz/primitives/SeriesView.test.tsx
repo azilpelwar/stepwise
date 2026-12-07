@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { validatePanel } from '../engine/schemas/registry';
 import '../engine/schemas/series';
 import type { SeriesViewState } from '../engine/schemas/series';
@@ -211,5 +211,17 @@ describe('SeriesView motion', () => {
     });
     const { container } = renderInMotion(<SeriesView state={s} panelId="prices" />);
     expect(await testAxe(container)).toEqual([]);
+  });
+
+  it('scales to the panel width even when the panel starts empty (event-count step line)', () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200);
+    try {
+      const { container, rerenderIn } = renderInMotion(<SeriesView state={base({ points: [] })} />);
+      expect(container.querySelector('[data-empty="true"]')).not.toBeNull();
+      rerenderIn(<SeriesView state={base()} />);
+      expect(container.querySelector<HTMLElement>('.viz-series')?.dataset.scale).toBeDefined();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

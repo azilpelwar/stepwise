@@ -34,3 +34,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* cells shrunk to fit the panel on desktop (VS-55) */
+.viz-arr-small .viz-cell {
+  font-size: 14px;
+}

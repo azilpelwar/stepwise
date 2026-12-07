@@ -89,6 +89,27 @@ export function MiniPreview({ state }: { state: PanelState | null }) {
       </span>
     );
   }
+  if (state.kind === 'tree') return <MiniTree state={state} />;
+  if (state.kind === 'timeline') return <MiniTimeline state={state} />;
+  if (state.kind === 'lcs-strings') {
+    // Two strings, one row each, matched characters `found`.
+    const rows = ['top', 'bottom'].map((k) => ((state[k] as { cells?: MiniCell[] } | undefined)?.cells ?? []));
+    if (!rows.some((r) => r.length)) return null;
+    return (
+      <span className="sw-mini sw-mini-table" aria-hidden="true" data-kind="lcs-strings">
+        {rows.map((r, k) => (
+          <span key={k}>
+            {r.length === 0 ? <b>""</b> : null}
+            {r.map((c, j) => (
+              <i key={j} data-found={c.state === 'found' ? 'true' : undefined}>
+                {cellText(c.value)}
+              </i>
+            ))}
+          </span>
+        ))}
+      </span>
+    );
+  }
   const cells = ((state.cells as MiniCell[] | undefined) ?? []).filter((c) => !c.exit);
   if (!cells.length) return null;
   return (
@@ -99,6 +120,92 @@ export function MiniPreview({ state }: { state: PanelState | null }) {
         </i>
       ))}
     </span>
+  );
+}
+
+type MiniTreeNode = { id: string; value: unknown; state?: string; children: Array<string | null> };
+
+/** A binary tree as small circles: x by in-order position, y by depth; an empty tree reads "null". */
+function MiniTree({ state }: { state: PanelState }) {
+  const nodes = (state.nodes as MiniTreeNode[] | undefined) ?? [];
+  const root = (state.root as string | null | undefined) ?? null;
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const pos = new Map<string, { x: number; y: number }>();
+  let col = 0;
+  let depthMax = 0;
+  const walk = (id: string | null, d: number) => {
+    const n = id === null ? undefined : byId.get(id);
+    if (!n || pos.has(n.id)) return;
+    walk(n.children[0] ?? null, d + 1);
+    pos.set(n.id, { x: col++, y: d });
+    depthMax = Math.max(depthMax, d);
+    for (const c of n.children.slice(1)) walk(c, d + 1);
+  };
+  walk(root, 0);
+  if (pos.size === 0) {
+    return (
+      <span className="sw-mini sw-mini-list" aria-hidden="true" data-kind="tree">
+        <b>null</b>
+      </span>
+    );
+  }
+  const DX = 18;
+  const DY = 22;
+  const R = 8;
+  const px = (k: number) => R + 1 + k * DX;
+  const py = (d: number) => R + 1 + d * DY;
+  const edges = nodes.flatMap((n) => {
+    const a = pos.get(n.id);
+    return a ? n.children.flatMap((c) => (c && pos.get(c) ? [[a, pos.get(c)!] as const] : [])) : [];
+  });
+  return (
+    <svg
+      className="sw-mini sw-mini-tree"
+      aria-hidden="true"
+      data-kind="tree"
+      width={px(col - 1) + R + 1}
+      height={py(depthMax) + R + 1}
+    >
+      {edges.map(([a, b], k) => (
+        <line key={k} x1={px(a.x)} y1={py(a.y)} x2={px(b.x)} y2={py(b.y)} />
+      ))}
+      {nodes.map((n) => {
+        const p = pos.get(n.id);
+        if (!p) return null;
+        return (
+          <g key={n.id} data-found={n.state === 'found' ? 'true' : undefined}>
+            <circle cx={px(p.x)} cy={py(p.y)} r={R} />
+            <text x={px(p.x)} y={py(p.y)} dy="0.35em" textAnchor="middle">
+              {cellText(n.value)}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+type MiniBar = { start: number; end: number; state?: string; lane?: number };
+
+/** Interval bars, one lane each, with the merged output lane below in `found` (P12). */
+function MiniTimeline({ state }: { state: PanelState }) {
+  const axis = (state.axis as { min: number; max: number } | undefined) ?? { min: 0, max: 1 };
+  const bars = [...((state.bars as MiniBar[] | undefined) ?? [])].sort((a, b) => (a.lane ?? 0) - (b.lane ?? 0));
+  const output = (state.output as MiniBar[] | undefined) ?? [];
+  if (!bars.length && !output.length) return null;
+  const W = 120;
+  const span = Math.max(1, axis.max - axis.min);
+  const x = (v: number) => 2 + ((v - axis.min) / span) * (W - 4);
+  const LANE = 5;
+  const outY = bars.length * LANE + 4;
+  const bar = (b: MiniBar, y: number, k: string, found: boolean) => (
+    <rect key={k} data-found={found ? 'true' : undefined} x={x(b.start)} y={y} width={Math.max(3, x(b.end) - x(b.start))} height={found ? 5 : 3} rx={1.5} />
+  );
+  return (
+    <svg className="sw-mini sw-mini-timeline" aria-hidden="true" data-kind="timeline" width={W} height={outY + (output.length ? 6 : 0)}>
+      {bars.map((b, k) => bar(b, k * LANE, `b${k}`, false))}
+      {output.map((b, k) => bar(b, outY, `o${k}`, true))}
+    </svg>
   );
 }
 

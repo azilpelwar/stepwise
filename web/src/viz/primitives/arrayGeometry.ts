@@ -4,7 +4,9 @@
  */
 import type { ArrayArc, ArrayFold, ArrayPointer, ArrayViewState } from '../engine/schemas/array';
 import { cellGeometry } from './motion';
+import { stackPointerTags } from './pointerTags';
 import { RANGE_LANE } from './rangeLane';
+import { fitCell } from './stringGeometry';
 
 export const POINTER_STEP = 22;
 const FOLD_SCALE = 0.5;
@@ -21,14 +23,12 @@ export type Geometry = {
   width: number;
 };
 
-/** Pointer stacking (VS-3): the k-th pointer on one index sits k levels above the first. */
-export function pointerLevels(pointers: readonly ArrayPointer[]): number[] {
-  const count = new Map<number, number>();
-  return pointers.map((p) => {
-    const level = count.get(p.index) ?? 0;
-    count.set(p.index, level + 1);
-    return level;
-  });
+/**
+ * Pointer stacking (VS-3, pointerTags.ts): tags on one index stack; with `centerOf` (cell centres from a geometry
+ * computed with flat levels), tags on neighbouring cells that would touch stack too.
+ */
+export function pointerLevels(pointers: readonly ArrayPointer[], centerOf?: (index: number) => number): number[] {
+  return stackPointerTags(pointers, centerOf);
 }
 
 /** EN-11: −1 and `length` render as "before start" / "past end". */
@@ -45,12 +45,22 @@ export const POINTER_ROW = { regular: 50, compact: 44 } as const;
  * `noPointerRow`: when the state has no pointers, drop the row reserved for pointer tags so the cells sit 12px
  * from the top (static legends and thumbnails). Ignored when there are pointers.
  */
-export function geometry(state: ArrayViewState, compact: boolean, tall: boolean, levels: number[], noPointerRow = false, rangeLane = false): Geometry {
-  const { C, G } = cellGeometry(compact);
-  const slot = C + G;
+export function geometry(
+  state: ArrayViewState,
+  compact: boolean,
+  tall: boolean,
+  levels: number[],
+  noPointerRow = false,
+  rangeLane = false,
+  available = 0,
+): Geometry {
   const n = state.cells.length;
   const before = state.pointers.some((p) => p.index === -1);
   const after = state.pointers.some((p) => p.index === n);
+  // Desktop: shrink the cells so the whole array fits the panel (`available` px) without scrolling (VS-55), as
+  // StringView does; phones keep their size and scroll. 0 = not measured (jsdom, first render).
+  const { C, G } = available > 0 ? fitCell(n + (before ? 1 : 0) + (after ? 1 : 0), compact, available) : cellGeometry(compact);
+  const slot = C + G;
   const extra = Math.max(0, ...levels) * POINTER_STEP;
   const lift = tall ? 30 : 0;
   const drop = noPointerRow && state.pointers.length === 0 ? (compact ? POINTER_ROW.compact : POINTER_ROW.regular) : 0;

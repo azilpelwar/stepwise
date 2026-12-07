@@ -1115,9 +1115,32 @@
 .sw-mini-list i {
   border-radius: 50%;
 }
-.sw-mini-list b {
+.sw-mini-list b,
+.sw-mini-table b {
   font: 500 10px 'JetBrains Mono', ui-monospace, monospace;
-  color: var(--ds-muted);
+  color: var(--ds-text-muted);
+}
+.sw-mini-tree line {
+  stroke: var(--ds-border-strong);
+  stroke-width: 1;
+}
+.sw-mini-tree circle {
+  fill: var(--ds-card);
+  stroke: var(--ds-border-strong);
+}
+.sw-mini-tree g[data-found='true'] circle {
+  fill: var(--ds-success-soft);
+  stroke: var(--ds-success);
+}
+.sw-mini-tree text {
+  font: 500 8px 'JetBrains Mono', ui-monospace, monospace;
+  fill: var(--ds-text);
+}
+.sw-mini-timeline rect {
+  fill: var(--ds-border-strong);
+}
+.sw-mini-timeline rect[data-found='true'] {
+  fill: var(--ds-success);
 }
 .sw-mini-stairs i {
   width: 10px;

@@ -120,7 +120,9 @@ function ArrowPaths({ a, g, values }: { a: SeriesArrow; g: SeriesGeometry; value
   );
 }
 
-function useFitScale(width: number) {
+/** Scale that fits `width` into the wrapper. `mounted` re-attaches the observer when the wrapper first renders (an
+ * empty series renders no wrapper, so a panel that starts empty must measure once its first point appears). */
+function useFitScale(width: number, mounted: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [avail, setAvail] = useState(0);
   useLayoutEffect(() => {
@@ -132,7 +134,7 @@ function useFitScale(width: number) {
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [mounted]);
   return { ref, scale: avail > 0 && avail < width ? avail / width : 1 };
 }
 
@@ -140,7 +142,7 @@ export function SeriesView({ state, panelId, enter = false }: SeriesViewProps) {
   const compact = useCompact();
   const motion = useVizMotion();
   const g = seriesGeometry(state, compact);
-  const { ref, scale } = useFitScale(g.width);
+  const { ref, scale } = useFitScale(g.width, state.points.length > 0);
   const animatePath = useMountValue(motion.transitions && enter);
   const n = state.points.length;
 

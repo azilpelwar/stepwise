@@ -1,0 +1,107 @@
+/*
+ * HeapView (VS-22). Tree nodes and array cells reuse .viz-cell for the §6.1 state looks (tokens only). Swaps are
+ * animated from HeapView.tsx (WAAPI, curved paths); the evicted root rises out of the root's place.
+ * Durations × --viz-k; jumps (.viz-noanim) and reduced motion are instant.
+ */
+.viz-heap-box {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.viz-heap {
+  position: relative;
+  flex: none;
+}
+.viz-heap-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.viz-heap-svg line {
+  stroke: var(--ds-border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke calc(200ms * var(--viz-k));
+}
+.viz-heap-svg line[data-hot='true'] {
+  stroke: var(--ds-accent);
+}
+.viz-heap .viz-cell.viz-heap-node {
+  border-radius: 50%;
+  z-index: 1;
+}
+/* the priority (a count) as a small badge on the node, like the recursion tree's return value */
+.viz-heap-sub {
+  position: absolute;
+  right: -9px;
+  bottom: -7px;
+  min-width: 18px;
+  padding: 0 3px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-card);
+  color: var(--ds-text);
+  font: 500 10px/14px var(--viz-mono);
+  text-align: center;
+}
+/* the array index beside each node: the link between the two forms */
+.viz-heap-ix {
+  position: absolute;
+  left: -14px;
+  top: -6px;
+  font: 400 10.5px var(--viz-sans);
+  color: var(--ds-text-muted);
+}
+.viz-heap .viz-cell.viz-heap-cell {
+  grid-template-rows: 1fr auto;
+  padding: 6px 0 4px;
+}
+.viz-heap-csub {
+  font: 400 10.5px var(--viz-mono);
+  color: var(--ds-text-muted);
+}
+.viz-cell[data-state='active'] .viz-heap-csub {
+  color: inherit;
+}
+.viz-heap-name {
+  top: calc(100% + 20px);
+}
+.viz-heap-slot {
+  border-style: dashed;
+}
+.viz-heap-empty {
+  position: absolute;
+}
+.viz-heap-evicted {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 2;
+}
+.viz-heap-tag {
+  font: 500 11px/1.5 var(--viz-sans);
+  letter-spacing: 0.04em;
+  color: var(--ds-danger);
+  border: 1px dashed var(--ds-danger);
+  background: var(--ds-danger-soft);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+@keyframes viz-heap-out {
+  from {
+    transform: translateY(50px);
+  }
+}
+.viz-heap-exit {
+  animation: viz-heap-out calc(250ms * var(--viz-k)) var(--viz-ease) backwards;
+}
+.viz-heap-caption {
+  font-size: 12px;
+}

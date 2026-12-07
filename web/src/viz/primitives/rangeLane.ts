@@ -20,7 +20,7 @@ export function hasRangeLabels(state: Ranged | undefined): boolean {
   return (state?.ranges ?? []).some((r) => !!rangeLabel(r));
 }
 
-/** Whether any frame of a sequence draws a labelled band in this panel (array and list panels only). */
+/** Whether any frame of a sequence draws a labelled band in this panel (array, list and string panels). */
 export function sequenceRangeLabels(states: ReadonlyArray<PanelState | undefined>): boolean {
-  return states.some((s) => !!s && (s.kind === 'array' || s.kind === 'list') && hasRangeLabels(s as Ranged));
+  return states.some((s) => !!s && (s.kind === 'array' || s.kind === 'list' || s.kind === 'string') && hasRangeLabels(s as Ranged));
 }

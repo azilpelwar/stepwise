@@ -13,3 +13,8 @@ import './stack';
 import './series';
 import './dp';
 import './rtree';
+import './tree';
+import './queue';
+import './timeline';
+import './heap';
+import './bucket';

@@ -9,3 +9,5 @@
 03:43 · S08-S09 wave 4 · 🟡 · done (review runs with S10) · web 347, e2e 18, verifier P01 6/6 · d0e3e77
 04:35 · S10 problem screen · 🟡 · done (reviews: S08/S09 0H/2M/6L, S10 0H/4M/9L, all fixed) · web 414, e2e 58 · 7ffb6f6
 05:02 · S11 redteam mid-way · 🔴 · done (8 FAIL → fixed; 314/314 probes) · API 166, web 430, e2e 58 · 0a614f0
+06:13 · S12-S16 batch 1 · 🟡 · done (reviewer 0H/5M/5L + 6 visual bugs fixed) · web 681, e2e 76, verifier 39/39 · 124dd22
+07:22 · S17-S21 batch 2 · 🟡 · done (reviewer 0H/1M/6L + integration visual fixes, all fixed; P11 and VS-55 partial) · API 166, web 907, e2e 102, verifier 30/30 · this commit

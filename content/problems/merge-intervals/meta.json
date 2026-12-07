@@ -1,0 +1,86 @@
+{
+  "lcNumber": 56,
+  "title": "Merge Intervals",
+  "difficulty": "medium",
+  "pattern": "intervals",
+  "sortOrder": 1,
+  "hint": "If the intervals were in order of start time, when would the next one have to join the current group?",
+  "watchOut": "Intervals that touch at an end point overlap and must merge.",
+  "io": {
+    "inputs": [{ "name": "intervals", "type": "int[][]", "description": "Each interval as [start, end] with start ≤ end, in any order." }],
+    "output": { "type": "int[][]", "description": "The merged intervals in order of start, none of them overlapping or touching." }
+  },
+  "constraints": ["1 ≤ number of `intervals` ≤ 10⁴", "`intervals[i].length` == 2", "0 ≤ start ≤ end ≤ 10⁴"],
+  "approaches": [
+    {
+      "key": "sort-and-sweep",
+      "name": "Sort and sweep",
+      "isDefault": true,
+      "insight": "Sort by start time. Then an interval can only overlap the group just before it: stretch that group's end, or start a new group when there is a gap.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "timeWhy": "Sorting takes O(n log n); the sweep then reads each interval once.",
+      "spaceWhy": "The merged list holds up to n intervals, plus the sort's own memory."
+    },
+    {
+      "key": "event-count",
+      "name": "Event count",
+      "isDefault": false,
+      "insight": "Turn each interval into +1 at its start and −1 at its end. Sweep the sorted events with a running count: a merged span opens when the count leaves 0 and closes when it returns to 0.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "timeWhy": "Sorts 2n events, then reads each event once.",
+      "spaceWhy": "Stores 2n events plus the merged list."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "intervals": [[9, 11], [14, 16], [10, 12], [15, 17], [18, 19]] },
+      "expected": [[9, 12], [14, 17], [18, 19]],
+      "scenario": {
+        "icon": "calendar",
+        "title": "Merge busy blocks in a calendar",
+        "story": "Five meetings by hour. When are you actually busy?",
+        "mapping": [["intervals", "meetings as [start hour, end hour]"], ["answer", "the blocks of time you are busy"]],
+        "narration": {
+          "goal": "Combine meetings that overlap, so each busy stretch of the day shows up once.",
+          "answer": "You are busy 9–12, 14–17 and 18–19: three blocks instead of five meetings.",
+          "watchOut": "A meeting ending at 12 and another starting at 12 would join too: there is no free minute between them."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "intervals": [[2, 4], [4, 7]] },
+      "expected": [[2, 7]],
+      "scenario": {
+        "icon": "hotel",
+        "title": "Back-to-back hotel bookings",
+        "story": "One guest checks out on day 4 as the next checks in. The room is busy from day 2 to 7.",
+        "mapping": [["intervals", "bookings as [check-in day, check-out day]"], ["answer", "when the room is busy"]],
+        "narration": {
+          "goal": "Join bookings that overlap or touch into one busy stretch for the room.",
+          "answer": "Check-out and check-in both fall on day 4, so the room is busy from day 2 to day 7.",
+          "watchOut": "Day 4 is the end of one booking and the start of the next: touching bookings still merge."
+        }
+      }
+    },
+    {
+      "label": "Edge: one interval",
+      "input": { "intervals": [[5, 6]] },
+      "expected": [[5, 6]],
+      "scenario": {
+        "icon": "music",
+        "title": "A single booking",
+        "story": "Nothing to merge.",
+        "mapping": [["intervals", "one rehearsal room booking, [start hour, end hour]"], ["answer", "the busy time of the room"]],
+        "narration": {
+          "goal": "Combine any rehearsal room bookings that overlap.",
+          "answer": "There is only one booking, so it comes back unchanged: busy from 5 to 6.",
+          "watchOut": "With a single booking nothing can touch or overlap it."
+        }
+      }
+    }
+  ]
+}

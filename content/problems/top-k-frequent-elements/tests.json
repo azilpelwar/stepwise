@@ -1,0 +1,15 @@
+{
+  "function": "topKFrequent",
+  "cases": [
+    { "input": { "nums": [4, 1, 4, 2, 1, 4, 3], "k": 2 }, "expected": [4, 1], "anyOrder": true },
+    { "input": { "nums": [7, 7, 8, 9, 9, 9], "k": 1 }, "expected": [9], "anyOrder": true },
+    { "input": { "nums": [5], "k": 1 }, "expected": [5], "anyOrder": true },
+    { "input": { "nums": [2, 2, 3], "k": 1 }, "expected": [2], "anyOrder": true },
+    { "input": { "nums": [0, 0, 0, 0], "k": 1 }, "expected": [0], "anyOrder": true },
+    { "input": { "nums": [1, 2, 3, 4], "k": 4 }, "expected": [1, 2, 3, 4], "anyOrder": true },
+    { "input": { "nums": [6, 5, 6, 5, 6, 7], "k": 2 }, "expected": [6, 5], "anyOrder": true },
+    { "input": { "nums": [10, 20, 10, 30, 20, 10, 40, 20, 20], "k": 2 }, "expected": [20, 10], "anyOrder": true },
+    { "input": { "nums": [-1, -1, 2, -3, -3, -3], "k": 2 }, "expected": [-3, -1], "anyOrder": true },
+    { "input": { "nums": [8, 3, 8, 3, 8, 1, 2, 1], "k": 3 }, "expected": [8, 3, 1], "anyOrder": true }
+  ]
+}

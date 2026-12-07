@@ -3,7 +3,7 @@
  * range bands with bracket ends; labelled arcs (incl. a self-loop); folded (discarded) regions.
  * Geometry reproduces the prototype's `.arrbox` (52px cells / 10px gaps; 38px / 6px below 640px).
  */
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { ArrayArc, ArrayCell, ArrayFold, ArrayPointer, ArrayRange, ArrayViewState } from '../engine/schemas/array';
 import { POINTER_STEP, arcPath, boundLabel, cellX, centerX, foldOf, foldTransform, geometry, pointerLevels, runBreaks, type Geometry } from './arrayGeometry';
 import { CellValue } from './CellValue';
@@ -159,12 +159,32 @@ function Range({ range, g }: { range: ArrayRange; g: Geometry }) {
   );
 }
 
+/** Width available to the array (its scroll box), re-measured on resize (EC-5). 0 when unknown (jsdom). */
+function useAvailableWidth(ref: RefObject<HTMLDivElement | null>): number {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    if (typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return width;
+}
+
 export function ArrayView({ state, panelId, tall = false, enter = false, noPointerRow = false, runs = false, rangeLabels = false }: ArrayViewProps) {
   const compact = useCompact();
-  const levels = pointerLevels(state.pointers);
-  const g = geometry(state, compact, tall, levels, noPointerRow, rangeLabels || hasRangeLabels(state));
-  const n = state.cells.length;
   const scrollRef = useRef<HTMLDivElement>(null);
+  const available = useAvailableWidth(scrollRef);
+  const lane = rangeLabels || hasRangeLabels(state);
+  // VS-3: cell centres do not depend on the tag rows, so measure them flat, then stack tags that would touch.
+  const flat = geometry(state, compact, tall, [0], noPointerRow, lane, available);
+  const levels = pointerLevels(state.pointers, (index) => centerX(flat, index));
+  const g = geometry(state, compact, tall, levels, noPointerRow, lane, available);
+  const n = state.cells.length;
   const activeIndex = state.cells.findIndex((c) => c.state === 'active' || c.state === 'compare' || c.state === 'found');
   const primary = state.pointers.find((p) => p.primary) ?? state.pointers[0];
   const focusIndex = primary && primary.index >= 0 && primary.index < n ? primary.index : activeIndex;
@@ -198,7 +218,7 @@ export function ArrayView({ state, panelId, tall = false, enter = false, noPoint
 
   return (
     <div className="viz-scroll" ref={scrollRef}>
-      <div className={`viz-arr${compact ? ' viz-compact' : ''}`} style={{ width: g.width, height: g.height }} data-panel-kind="array">
+      <div className={`viz-arr${compact ? ' viz-compact' : ''}${!compact && g.C < 40 ? ' viz-arr-small' : ''}`} style={{ width: g.width, height: g.height }} data-panel-kind="array">
         {showRuns ? <Runs values={values as number[]} g={g} /> : null}
         {state.ranges.map((r, k) => (
           <Range key={`${r.state}-${k}`} range={r} g={g} />

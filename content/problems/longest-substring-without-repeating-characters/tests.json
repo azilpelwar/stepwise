@@ -1,0 +1,16 @@
+{
+  "function": "lengthOfLongestSubstring",
+  "cases": [
+    { "input": { "s": "abbcdeb" }, "expected": 4 },
+    { "input": { "s": "xyzxyw" }, "expected": 4 },
+    { "input": { "s": "" }, "expected": 0 },
+    { "input": { "s": "q" }, "expected": 1 },
+    { "input": { "s": "zzzz" }, "expected": 1 },
+    { "input": { "s": "abcdefghijkl" }, "expected": 12 },
+    { "input": { "s": "abba" }, "expected": 2 },
+    { "input": { "s": "abcdcfgh" }, "expected": 5 },
+    { "input": { "s": "kayak" }, "expected": 3 },
+    { "input": { "s": "pqrpqrs" }, "expected": 4 },
+    { "input": { "s": "mnmnmnmnmnmn" }, "expected": 2 }
+  ]
+}

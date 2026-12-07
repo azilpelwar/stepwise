@@ -5,6 +5,8 @@
 import type { StringArc, StringPointer, StringViewState } from '../engine/schemas/string';
 import type { PanelState } from '../engine/types';
 import { cellGeometry } from './motion';
+import { stackPointerTags } from './pointerTags';
+import { RANGE_LANE } from './rangeLane';
 
 export const POINTER_STEP = 22;
 const PTR_ROW = { regular: 50, compact: 44 } as const;
@@ -30,14 +32,12 @@ export type StringGeometry = {
   visible: number;
 };
 
-/** Pointer stacking (VS-3): the k-th pointer on one index sits k levels above the first. */
-export function pointerLevels(pointers: readonly StringPointer[]): number[] {
-  const count = new Map<number, number>();
-  return pointers.map((p) => {
-    const level = count.get(p.index) ?? 0;
-    count.set(p.index, level + 1);
-    return level;
-  });
+/**
+ * Pointer stacking (VS-3, pointerTags.ts): tags on one index stack; with `centerOf` (cell centres from a geometry
+ * computed with flat levels), tags on neighbouring cells that would touch stack too.
+ */
+export function pointerLevels(pointers: readonly StringPointer[], centerOf?: (index: number) => number): number[] {
+  return stackPointerTags(pointers, centerOf);
 }
 
 /** Visible positions: the number of non-exiting cells before each cell. */
@@ -107,6 +107,8 @@ export type GeometryOptions = {
   /** Reserve room for arcs nested this deep even when the frame has fewer (no layout jump while arcs appear). */
   arcRoom: number;
   showIndex: boolean;
+  /** Reserve the range-label lane between the pointer tags and the cells (rangeLane.ts). Optional: default off. */
+  rangeLane?: boolean;
 };
 
 export function stringGeometry(state: StringViewState, levels: number[], o: GeometryOptions): StringGeometry {
@@ -124,7 +126,8 @@ export function stringGeometry(state: StringViewState, levels: number[], o: Geom
   const deepest = Math.max(o.arcRoom, ...depths, 0);
   const labelled = o.arcRoom > 0 || state.arcs.some((a) => a.label.length > 0);
   const arcSpace = deepest > 0 ? arcHeight(deepest) * 0.75 + (labelled ? ARC_LABEL_ROW : 8) : 0;
-  const cellTop = 12 + ptrRow + arcSpace;
+  const lane = o.rangeLane ? RANGE_LANE : 0;
+  const cellTop = 12 + ptrRow + arcSpace + lane;
   const named = state.cells.some((c) => c.name);
   const below = !o.showIndex ? 8 : named ? 48 : 26;
   return {
@@ -133,7 +136,7 @@ export function stringGeometry(state: StringViewState, levels: number[], o: Geom
     slot,
     offset: before ? slot : 0,
     cellTop,
-    ptrTop: cellTop - arcSpace - (o.compact ? 36 : 38),
+    ptrTop: cellTop - lane - arcSpace - (o.compact ? 36 : 38),
     height: cellTop + C + below,
     width: Math.max(slots * slot - G, C),
     pos,

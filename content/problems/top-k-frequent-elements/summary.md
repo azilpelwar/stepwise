@@ -1,0 +1,1 @@
+You get a list of integers `nums` and an integer `k`. Count how many times each distinct value appears, and return the `k` values with the highest counts. Values tied for the last place never make the answer ambiguous: the top `k` is always unique. The values may be returned in any order, and the answer holds values, not their counts.

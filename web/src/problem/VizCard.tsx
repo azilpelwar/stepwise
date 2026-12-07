@@ -65,7 +65,7 @@ function toSlot(slot: LayoutSlot, pieces: VizPieces, lead: boolean, ioFocus: str
     if (piece === 'result' && pieces.result)
       content.push(<ResultCard key="result" value={pieces.result.value} label={pieces.result.label} details={pieces.result.details} />);
     if (piece === 'counter' && pieces.counter) {
-      content.push(<Counter key="counter" label={pieces.counter.label} value={pieces.counter.value} />);
+      content.push(<Counter key="counter" title="operations" label={pieces.counter.label} value={pieces.counter.value} />);
       if (pieces.compare) {
         const c = pieces.compare;
         content.push(

@@ -1,0 +1,178 @@
+/*
+ * BucketView (VS-23). Items reuse .viz-cell for the §6.1 state looks (tokens only). Shelves are hairline planks with
+ * a label on the left; the shelf being read gets an accent-soft band with bracket ends (range) and a pointer tag.
+ * Durations × --viz-k; jumps (.viz-noanim) and reduced motion are instant.
+ */
+.viz-bk-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  display: grid;
+  justify-items: center;
+}
+.viz-bk {
+  position: relative;
+}
+.viz-bk .viz-cell.viz-bk-item {
+  position: relative;
+  height: 32px;
+  min-width: 36px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+  flex: none;
+}
+.viz-bk-item small {
+  font: 400 11px var(--viz-sans);
+  color: var(--ds-text-muted);
+}
+.viz-bk-item[data-state='active'] small {
+  color: inherit;
+}
+
+/* ---------- shelves ---------- */
+.viz-bk-shelves {
+  display: grid;
+  gap: 2px;
+  min-width: 320px;
+}
+.viz-bk-shelf {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 36px minmax(0, 1fr);
+  align-items: end;
+  height: 40px;
+  border-radius: 6px;
+  transition: background-color calc(200ms * var(--viz-k));
+}
+.viz-bk-plank {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 6px 3px;
+  border-bottom: 1.5px solid var(--ds-border-strong);
+}
+.viz-bk-label {
+  font: 500 12px/1 var(--viz-mono);
+  color: var(--ds-text-muted);
+  text-align: right;
+  padding: 0 8px 6px 0;
+}
+.viz-bk-ptrcol {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 6px 6px 0;
+}
+.viz-bk-shelf[data-state='range'] {
+  background: var(--ds-accent-soft);
+  box-shadow:
+    inset 2px 0 0 var(--ds-accent-border),
+    inset -2px 0 0 var(--ds-accent-border);
+}
+.viz-bk-shelf[data-state='range'] .viz-bk-label,
+.viz-bk-shelf[data-state='active'] .viz-bk-label {
+  color: var(--ds-accent-text);
+}
+.viz-bk-shelf[data-state='done'] .viz-bk-label {
+  opacity: 0.6;
+}
+.viz-bk-shelf[data-state='found'] .viz-bk-plank {
+  border-bottom-color: var(--ds-success);
+}
+.viz-bk-emptynote {
+  position: absolute;
+  inset: 0 0 0 92px;
+  display: grid;
+  place-items: center;
+  color: var(--ds-text-muted);
+  font: 400 13px var(--viz-sans);
+  pointer-events: none;
+}
+
+/* ---------- columns ---------- */
+.viz-bk-columns {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 4px 4px 0;
+}
+.viz-bk-col {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 4px 4px 6px;
+  border-radius: 8px;
+  transition: background-color calc(200ms * var(--viz-k));
+}
+.viz-bk-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 3px;
+  border-bottom: 1.5px solid var(--ds-border-strong);
+  min-width: 44px;
+}
+.viz-bk-col .viz-bk-label {
+  text-align: center;
+  padding: 0;
+}
+.viz-bk-col[data-state='range'] {
+  background: var(--ds-accent-soft);
+}
+.viz-bk-col[data-state='found'] .viz-bk-stack {
+  border-bottom-color: var(--ds-success);
+}
+.viz-bk-col[data-state='found'] .viz-bk-label {
+  color: var(--ds-text);
+}
+
+/* pointer tags (VS-3): pill with a caret toward the shelf */
+.viz-bk-tags {
+  display: inline-flex;
+  gap: 4px;
+}
+.viz-bk-ptr {
+  position: relative;
+  font: 500 12px/1.5 var(--viz-mono);
+  background: var(--ds-card);
+  border: 1px solid var(--ds-border-strong);
+  color: var(--ds-text-muted);
+  border-radius: 999px;
+  padding: 0 8px;
+  white-space: nowrap;
+  animation: viz-fade calc(200ms * var(--viz-k)) var(--viz-ease);
+}
+.viz-bk-ptr[data-primary='true'] {
+  color: var(--ds-accent-text);
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+}
+.viz-bk-shelf .viz-bk-ptr::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  margin-top: -4px;
+  border: 4px solid transparent;
+  border-left-color: var(--ds-border-strong);
+  border-right: 0;
+}
+.viz-bk-none {
+  width: 156px;
+}
+
+@keyframes viz-bk-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+.viz-bk-drop {
+  animation: viz-bk-drop calc(250ms * var(--viz-k)) var(--viz-ease) var(--viz-delay, 0ms) backwards;
+}

@@ -1,0 +1,89 @@
+{
+  "lcNumber": 1143,
+  "title": "Longest Common Subsequence",
+  "difficulty": "medium",
+  "pattern": "dynamic-programming",
+  "sortOrder": 2,
+  "hint": "Compare the last characters. If they match, what's left? If they don't, which two smaller questions remain?",
+  "watchOut": "Characters must keep their order in both strings, but don't have to be next to each other.",
+  "io": {
+    "inputs": [
+      { "name": "text1", "type": "string", "description": "The first string of lowercase letters." },
+      { "name": "text2", "type": "string", "description": "The second string of lowercase letters." }
+    ],
+    "output": { "type": "int", "description": "The length of the longest sequence of characters found in both strings in the same order." }
+  },
+  "constraints": ["1 ≤ `text1.length`, `text2.length` ≤ 1000", "`text1` and `text2` consist of lowercase English letters only"],
+  "approaches": [
+    {
+      "key": "dp-table",
+      "name": "2-D table",
+      "isDefault": true,
+      "insight": "dp[i][j] answers the question for the first i characters of text1 and the first j of text2. Matching last characters extend the diagonal by one; otherwise keep the better of dropping one from either side.",
+      "time": "O(m · n)",
+      "space": "O(m · n)",
+      "timeWhy": "Each of the m × n cells is filled once from three neighbours, then the walk back takes at most m + n steps.",
+      "spaceWhy": "The table holds (m + 1) × (n + 1) numbers."
+    },
+    {
+      "key": "two-row",
+      "name": "Two rows",
+      "isDefault": false,
+      "insight": "Each cell only reads the row above it and the cell to its left. Keep just the previous row and the one being filled, and roll them down the table.",
+      "time": "O(m · n)",
+      "space": "O(n)",
+      "timeWhy": "Still fills all m × n cells once, with the same rule.",
+      "spaceWhy": "At most two rows of n + 1 numbers are alive at any time."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "text1": "flower", "text2": "follow" },
+      "expected": 4,
+      "scenario": {
+        "icon": "keyboard",
+        "title": "How much of a typo survives",
+        "story": "You typed 'follow' but meant 'flower'. Which letters line up in order?",
+        "mapping": [["text1", "the word you meant"], ["text2", "the word you typed"], ["answer", "letters that line up in order"]],
+        "narration": {
+          "goal": "Find the most letters of 'flower' that also appear in 'follow' in the same order, gaps allowed.",
+          "answer": "f, l, o and w line up in both words: 4 letters of the typo survive.",
+          "watchOut": "'flower' has l before o, 'follow' has o before l. Pairing both would cross, so only one of them can count."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "text1": "gattaca", "text2": "tacgta" },
+      "expected": 4,
+      "scenario": {
+        "icon": "dna",
+        "title": "Compare two DNA fragments",
+        "story": "How long is the longest shared sequence of bases?",
+        "mapping": [["text1", "the first fragment's bases"], ["text2", "the second fragment's bases"], ["answer", "length of the longest shared sequence"]],
+        "narration": {
+          "goal": "Find the longest sequence of bases that both fragments contain in the same order, gaps allowed.",
+          "answer": "The longest shared sequence has 4 bases: return 4.",
+          "watchOut": "Bases may sit far apart, but pairs must not cross: g before t in one and t before g in the other can't both count."
+        }
+      }
+    },
+    {
+      "label": "Edge: nothing in common",
+      "input": { "text1": "abc", "text2": "xyz" },
+      "expected": 0,
+      "scenario": {
+        "icon": "lock",
+        "title": "Two unrelated codes",
+        "story": "No character appears in both.",
+        "mapping": [["text1", "the first code"], ["text2", "the second code"], ["answer", "length of the shared sequence"]],
+        "narration": {
+          "goal": "Find the longest sequence of characters that both codes contain in the same order.",
+          "answer": "No character of 'abc' appears in 'xyz', so nothing is shared: return 0.",
+          "watchOut": "With no shared character there is no line to draw at all; an empty sequence has length 0."
+        }
+      }
+    }
+  ]
+}

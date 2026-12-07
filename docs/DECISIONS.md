@@ -222,3 +222,25 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
   but the label stays "Same answer, more work" (FR-23 allows only that label for time).
 - Range-band labels get their own lane between pointer tags and cells, reserved for the whole frame sequence.
 - Problem header: two rows (title + chips; stage tabs left, approach switch + actions right); icons only on phones.
+
+## D-040 Batch 2 problem decisions (P04, P07, P11, P12, P13) and counter title
+- Counter title: VizCard passes the generic title "operations"; the approach's `counterLabel` says what is counted
+  (VS-27 lists the label examples). The old default "comparisons" was wrong outside Two Sum.
+- P04: §9 gives both approaches the same panels and counter (VS-41), so window-jump adds a `jump` row (kind `need`).
+  "Pointer moves" counts every move of `right` plus each step (set) or jump of `left`. Example 2 ties 8 vs 8; the
+  §9 label "Same answer, more work" stays (as P02) and the narration says jumping saves nothing on that input.
+  EN-21 messages (§9 gives none): "Use only lowercase letters a to z." / "Use at most 12 characters."
+- P07: lead panel `tree`, node ids are level-order indices. BFS compares peak queue size against recursive peak call
+  depth, which counts the null-child call (height + 1). New rule rejects values with no parent node. §9's Examples 2
+  and 3 are LeetCode's values (CT-6 conflict); kept because §9 is the source for example values.
+- P11: problem-scoped kinds `lcs-strings` (two StringViews with pairing lines; found lines have end dots and a
+  heavier stroke) and `lcs-table` (DPTableView zoomed to fit, down to 0.7 on phones; wider tables scroll, VS-55).
+  dp-table code backtracks to build `common` (§9 `backtrack` step). two-row compares peak cells kept.
+- P12: both approaches are O(n log n), so D-025's memory rule applies: entries stored (events + merged vs merged).
+  event-count keeps the span being built in `open`; it joins `merged` only when `active` returns to 0.
+- P13: "heap operations" counts pushes, pops and sift swaps. (count, value) pairs are unique, so Python heapq and the
+  JS/TS MinHeap give identical arrays. BucketView is explainer-capable (equal values stacked in columns).
+- Shared views: ArrayView shrinks cells to fit on desktop like StringView; StringView gets a range-label lane;
+  pointer tags on neighbouring cells that would touch stack onto the next row (`primitives/pointerTags.ts`);
+  `.viz-vars dd` is `position: relative` so the hidden "(changed)" note can't widen the page; e2e checks every
+  frame of every approach for horizontal overflow at 1024 and 375.

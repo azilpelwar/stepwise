@@ -225,6 +225,14 @@ describe('Problem screen: reveal and Stage 2', () => {
     expect(vars.getAllByText('(changed)').length).toBeGreaterThan(0);
   });
 
+  it('the counter has a generic "operations" title and the approach’s own label (VS-27, D-040)', async () => {
+    await open();
+    await reveal();
+    expect(screen.getByText('operations')).toBeInTheDocument();
+    expect(screen.queryByText('comparisons')).not.toBeInTheDocument();
+    expect(screen.getByText('lookups in seen')).toBeInTheDocument();
+  });
+
   it('switching approach resets to frame 0 paused; brute force ends on the comparison bars (FR-23, EC-4)', async () => {
     await open();
     await reveal();

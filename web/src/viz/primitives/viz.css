@@ -20,6 +20,8 @@
   isolation: isolate;
   padding: var(--viz-pad);
   display: grid;
+  /* One column never wider than the card: wide content fits (desktop) or scrolls in its panel (phones), VS-55. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   background: var(--ds-card);
   font-variant-numeric: tabular-nums;
@@ -43,6 +45,7 @@
 }
 .viz-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   justify-items: center;
   min-width: 0;
@@ -61,7 +64,9 @@
 .viz-lead {
   position: relative;
   width: 100%;
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 14px;
 }
@@ -386,6 +391,10 @@
   background: var(--ds-card);
   border-radius: 12px;
   padding: 10px 18px;
+  /* A long value scrolls inside the card instead of widening the panel. */
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .viz-out::before {
   content: '';
@@ -440,6 +449,9 @@
 }
 .viz-compact .viz-out .viz-v[data-len='long'] {
   font-size: 17px;
+  /* A long value (e.g. merged intervals) wraps between items on phones instead of widening the card. */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- need row + probe chip ---------- */
@@ -782,6 +794,9 @@
   text-overflow: ellipsis;
 }
 .viz-vars dd {
+  /* Contains the absolutely positioned sr-only "changed" note: without it the note sits at the end of a long,
+     clipped value (past the card) and the whole page scrolls sideways (1024px, wide `merged` / `events` values). */
+  position: relative;
   margin: 0;
   font-family: var(--viz-mono);
   overflow: hidden;

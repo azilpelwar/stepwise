@@ -1,0 +1,47 @@
+/*
+ * P11 problem-scoped views (tokens only). lcs-strings: two StringViews with a gap for the pairing lines.
+ */
+.lcs-strings {
+  position: relative;
+  display: grid;
+  /* Never wider than the panel: a long string scrolls inside its own row (VS-55), so the table below keeps its fit. */
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  gap: 2px;
+  justify-items: stretch;
+}
+.lcs-row-label {
+  text-align: center;
+}
+.lcs-gap {
+  /* The text2 label moved under its string; the gap keeps the room it used so the lines stay as long. */
+  height: 44px;
+}
+.lcs-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  /* Behind the rows: a line passes under text2's pointer tags (solid pills) instead of crossing their text. */
+  z-index: 0;
+}
+.lcs-strings > [data-lcs-row] {
+  position: relative;
+  z-index: 1;
+}
+.lcs-lines path {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.lcs-line-label {
+  z-index: 3;
+}
+.lcs-fit {
+  width: 100%;
+  min-width: 0;
+}

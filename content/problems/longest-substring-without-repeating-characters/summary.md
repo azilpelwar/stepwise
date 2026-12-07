@@ -1,0 +1,1 @@
+Given a string `s`, return the length of its longest substring in which no character appears more than once. A substring is a run of consecutive characters: you may not skip a character to avoid a repeat. The empty string has no characters, so its answer is 0.

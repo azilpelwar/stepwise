@@ -1,0 +1,1 @@
+You get a list `intervals` where each entry is `[start, end]` with start ≤ end, in no particular order. Merge every group of intervals that overlap into one interval covering the whole group, and return the merged intervals in order of start. Two intervals that only touch, where one ends exactly where the next begins, also count as overlapping.

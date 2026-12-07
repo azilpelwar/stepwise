@@ -1,0 +1,92 @@
+{
+  "lcNumber": 226,
+  "title": "Invert Binary Tree",
+  "difficulty": "easy",
+  "pattern": "trees",
+  "sortOrder": 1,
+  "hint": "If both subtrees of a node were already mirrored, what is left to do at that node?",
+  "watchOut": "Swap children at every node, all the way down.",
+  "io": {
+    "inputs": [
+      { "name": "root", "type": "tree", "description": "The root of a binary tree in level order, or null when the tree is empty." }
+    ],
+    "output": { "type": "tree", "description": "The root of the same tree with every node's left and right child swapped." }
+  },
+  "constraints": [
+    "0 ≤ number of nodes ≤ 100",
+    "−100 ≤ each node value ≤ 100"
+  ],
+  "approaches": [
+    {
+      "key": "recursive-dfs",
+      "name": "Recursive DFS",
+      "isDefault": true,
+      "insight": "Mirror the left subtree, mirror the right subtree, then swap them. Leaves return first, so the mirroring spreads up from the bottom until the root swaps.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "timeWhy": "Each node gets one call and swaps its two children once.",
+      "spaceWhy": "The call stack holds one frame per node on the current path: at most the tree's height plus one."
+    },
+    {
+      "key": "bfs-queue",
+      "name": "Level by level with a queue",
+      "isDefault": false,
+      "insight": "Take nodes from a queue in level order. Swap each node's children as soon as you reach it, then queue the children. The mirroring spreads from the top down.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "timeWhy": "Each node enters and leaves the queue once.",
+      "spaceWhy": "The queue can hold a whole level at once: up to about half the nodes."
+    }
+  ],
+  "examples": [
+    {
+      "label": "Example 1",
+      "input": { "root": [5, 3, 8, 1, 4, 7, 9] },
+      "expected": [5, 8, 3, 9, 7, 4, 1],
+      "scenario": {
+        "icon": "sitemap",
+        "title": "Mirror an org chart",
+        "story": "The same org chart, laid out for a right-to-left language.",
+        "names": { "root": ["CEO", "Ops", "Tech", "Supply", "Support", "Web", "Data"] },
+        "mapping": [["root", "the CEO at the top of the chart"], ["answer", "the chart laid out right to left"]],
+        "narration": {
+          "goal": "Lay the chart out right to left: under every manager, the teams switch sides, all the way down.",
+          "answer": "Tech now sits left of Ops, and Data starts the bottom row: return [5, 8, 3, 9, 7, 4, 1].",
+          "watchOut": "Moving only Ops and Tech is not enough: Supply and Support must switch under Ops too."
+        }
+      }
+    },
+    {
+      "label": "Example 2",
+      "input": { "root": [2, 1, 3] },
+      "expected": [2, 3, 1],
+      "scenario": {
+        "icon": "trophy",
+        "title": "Flip a tournament bracket",
+        "story": "Show the bracket from the other side of the stage.",
+        "mapping": [["root", "the final, fed by two semifinals"], ["answer", "the bracket seen from the other side"]],
+        "narration": {
+          "goal": "Show the bracket as the crowd behind the stage sees it: the left semifinal moves to the right.",
+          "answer": "Semifinal 3 now shows on the left and semifinal 1 on the right: return [2, 3, 1].",
+          "watchOut": "Each semifinal's own branches would flip too; here they are single matches, so nothing else moves."
+        }
+      }
+    },
+    {
+      "label": "Edge: empty",
+      "input": { "root": [] },
+      "expected": [],
+      "scenario": {
+        "icon": "box",
+        "title": "No chart yet",
+        "story": "An empty tree mirrors to an empty tree.",
+        "mapping": [["root", "the top of the chart (none yet)"], ["answer", "the mirrored chart (still none)"]],
+        "narration": {
+          "goal": "Mirror a chart that has no boxes at all.",
+          "answer": "There is nothing to swap: return null, the empty tree.",
+          "watchOut": "With no root there are no levels to flip, so the answer stays empty."
+        }
+      }
+    }
+  ]
+}

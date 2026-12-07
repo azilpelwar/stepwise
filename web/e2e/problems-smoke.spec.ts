@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
  * Smoke test of every registered problem on the real Problem screen against the real API (FR-7..FR-42, NFR-2,
  * NFR-3, §7.5, §9): the explainer plays and steps through every frame without console errors, reveal, every
  * approach steps to its last frame, language switch, custom input (one valid, one invalid with the §9 message
- * where the spec gives one), axe in light, dark and at 375px, no horizontal scroll at 375. Screenshots go to
+ * where the spec gives one), axe in light, dark and at 375px, no horizontal scroll at 375 (and on every frame of every
+ * approach at 1024 and 375). Screenshots go to
  * .harness/screenshots/problems/<slug>-{stage1,keymoment,keymoment-dark,390}.png.
  */
 
@@ -93,6 +94,66 @@ const CASES: Case[] = [
       validBar: 'Custom · n = 5 → 8',
       invalid: { n: '9' },
       message: 'n must be a whole number from 1 to 8.',
+    },
+  },
+  {
+    slug: 'longest-substring-without-repeating-characters',
+    title: /Longest Substring Without Repeating Characters/,
+    approaches: ['Window with a set', 'Window with jumps'],
+    defaultApproach: 'Window with jumps',
+    custom: {
+      valid: { s: 'pwwkew' },
+      validBar: 'Custom · s = "pwwkew" → 3',
+      invalid: { s: 'Abc' },
+      message: 'Use only lowercase letters a to z.',
+    },
+  },
+  {
+    slug: 'invert-binary-tree',
+    title: /Invert Binary Tree/,
+    approaches: ['Recursive DFS', 'Level by level with a queue'],
+    defaultApproach: 'Recursive DFS',
+    custom: {
+      valid: { root: '4, 2, 7, 1, 3' },
+      validBar: 'Custom · root = [4, 2, 7, 1, 3] → [4, 7, 2, null, null, 3, 1]',
+      invalid: { root: '4, 2, 7, 100' },
+      message: 'Each value must be between 0 and 99.',
+    },
+  },
+  {
+    slug: 'longest-common-subsequence',
+    title: /Longest Common Subsequence/,
+    approaches: ['2-D table', 'Two rows'],
+    defaultApproach: '2-D table',
+    custom: {
+      valid: { text1: 'abcde', text2: 'ace' },
+      validBar: 'Custom · text1 = "abcde", text2 = "ace" → 3',
+      invalid: { text1: 'abc1', text2: 'ace' },
+      message: 'Use only lowercase letters a to z.',
+    },
+  },
+  {
+    slug: 'merge-intervals',
+    title: /Merge Intervals/,
+    approaches: ['Sort and sweep', 'Event count'],
+    defaultApproach: 'Sort and sweep',
+    custom: {
+      valid: { 'intervals row 1, first': '1', 'intervals row 1, second': '11' },
+      validBar: 'Custom · intervals = [[1, 11], [14, 16], [10, 12], [15, 17], [18, 19]] → [[1, 12], [14, 17], [18, 19]]',
+      invalid: { 'intervals row 1, first': '12', 'intervals row 1, second': '11' },
+      message: 'Each interval must start before or at its end.',
+    },
+  },
+  {
+    slug: 'top-k-frequent-elements',
+    title: /Top K Frequent Elements/,
+    approaches: ['Min-heap of size k', 'Bucket sort'],
+    defaultApproach: 'Bucket sort',
+    custom: {
+      valid: { nums: '1, 1, 1, 2, 2, 3', k: '2' },
+      validBar: 'Custom · nums = [1, 1, 1, 2, 2, 3], k = 2 → [1, 2]',
+      invalid: { nums: '1, 1, 2, 2, 3', k: '1' },
+      message: 'The top k values must be clear: no tie at position k',
     },
   },
 ];
@@ -281,6 +342,32 @@ for (const c of CASES) {
         await expect(page.getByRole('heading', { name: 'See the problem' })).toBeVisible();
         await page.keyboard.press('End');
         await expectAxeClean(page);
+        expect(errors).toEqual([]);
+      });
+
+      test('1024 / 375: no frame of any approach scrolls the page sideways', async ({ page }) => {
+        const errors = watchErrors(page);
+        await prepare(page, 'light', c.slug);
+        const wide: string[] = [];
+        for (const width of [1024, 375]) {
+          await page.setViewportSize({ width, height: 800 });
+          await page.goto(`/p/${c.slug}?view=solution`);
+          await expect(page.getByRole('heading', { name: 'Watch the solution' })).toBeVisible();
+          for (const name of c.approaches) {
+            if (c.approaches.length > 1) await page.getByRole('group', { name: 'Approach' }).getByRole('button', { name, exact: true }).click();
+            await page.keyboard.press('Home');
+            const m = /Step 1 of (\d+)/.exec(await readout(page).innerText());
+            expect(m).not.toBeNull();
+            const total = Number(m![1]);
+            for (let k = 1; k <= total; k++) {
+              if (k > 1) await page.keyboard.press('ArrowRight');
+              await expect(readout(page)).toHaveText(new RegExp(`^Step ${k} of ${total}`));
+              const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+              if (over > 0) wide.push(`${width}px · ${name} · step ${k}/${total}: ${over}px`);
+            }
+          }
+        }
+        expect(wide).toEqual([]);
         expect(errors).toEqual([]);
       });
 

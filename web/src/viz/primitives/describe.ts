@@ -1,5 +1,7 @@
 import type { PanelState } from '../engine/types';
+import type { BucketViewState } from '../engine/schemas/bucket';
 import type { DPTableViewState } from '../engine/schemas/dp';
+import type { HeapViewState } from '../engine/schemas/heap';
 import type { RecursionTreeViewState } from '../engine/schemas/rtree';
 import type { SeriesViewState } from '../engine/schemas/series';
 import type { StackViewState } from '../engine/schemas/stack';
@@ -7,6 +9,9 @@ import type { StringViewState } from '../engine/schemas/string';
 import { describeCalls } from './callStackDescribe';
 import { formatValue } from './format';
 import { describeList } from './listGeometry';
+import { describeQueue } from './queueDescribe';
+import { describeTree } from './treeGeometry';
+import { describeTimeline } from './timelineDescribe';
 
 const pointerBound = (index: number, length: number) => (index === -1 ? ' (before start)' : index === length ? ' (past end)' : '');
 
@@ -34,7 +39,7 @@ function describeSeries(id: string, state: PanelState): string[] {
   return parts;
 }
 
-function describeDp(id: string, state: PanelState): string[] {
+export function describeDp(id: string, state: PanelState): string[] {
   const s = state as DPTableViewState;
   const rows = s.rows ?? [];
   const cell = (v: unknown) => (v === null || v === undefined ? '_' : formatValue(v as never));
@@ -59,6 +64,39 @@ function describeRtree(id: string, state: PanelState): string[] {
       active.length ? `, at ${active.join(', ')}` : ''
     }`,
   ];
+}
+
+function describeHeap(id: string, state: PanelState): string[] {
+  const s = state as HeapViewState;
+  const item = (i: { value: unknown; sub?: unknown }) => `${formatValue(i.value as never)}${i.sub !== undefined && i.sub !== null ? ` (${formatValue(i.sub as never)})` : ''}`;
+  const items = s.items ?? [];
+  const parts = [items.length === 0 ? `${id}: empty` : `${id}: ${items.map(item).join(', ')} (root first)`];
+  if (s.limit !== undefined) parts.push(`size ${items.length} of at most ${s.limit}`);
+  if (s.evicted) parts.push(`evicted ${item(s.evicted)}`);
+  return parts;
+}
+
+function describeBucket(id: string, state: PanelState): string[] {
+  const s = state as BucketViewState;
+  const bins = (s.bins ?? []).filter((b) => b.items.length > 0);
+  const parts = [
+    bins.length === 0 ? `${id}: all empty` : `${id}: ${bins.map((b) => `${b.label} [${b.items.map((i) => formatValue(i.value as never)).join(', ')}]`).join('; ')}`,
+  ];
+  for (const p of s.pointers ?? []) parts.push(`${p.name} at ${s.bins?.[p.index]?.label ?? p.index}`);
+  return parts;
+}
+
+/** A panel kind's text for the frame description (NFR-2): one or more short "name = value" parts. */
+export type PanelDescriber = (id: string, state: PanelState) => string[];
+
+/**
+ * Describers for panel kinds this file does not know, e.g. problem-scoped kinds (P11 `lcs-strings`), registered by the
+ * module that registers the kind's schema and view.
+ */
+const describers = new Map<string, PanelDescriber>();
+
+export function registerPanelDescriber(kind: string, fn: PanelDescriber): void {
+  describers.set(kind, fn);
 }
 
 /**
@@ -98,6 +136,19 @@ export function describeFrame(narration: string, panels: Record<string, PanelSta
       parts.push(...describeDp(id, state));
     } else if (state.kind === 'rtree') {
       parts.push(...describeRtree(id, state));
+    } else if (state.kind === 'tree') {
+      parts.push(...describeTree(id, state));
+    } else if (state.kind === 'queue') {
+      parts.push(...describeQueue(id, state));
+    } else if (state.kind === 'timeline') {
+      parts.push(...describeTimeline(id, state));
+    } else if (state.kind === 'heap') {
+      parts.push(...describeHeap(id, state));
+    } else if (state.kind === 'bucket') {
+      parts.push(...describeBucket(id, state));
+    } else {
+      const fn = describers.get(state.kind);
+      if (fn) parts.push(...fn(id, state));
     }
   }
   const tail = parts.length ? ` ${parts.join(', ')}.` : '';

@@ -6,6 +6,7 @@ import type { LinkedListViewState } from '../engine/schemas/list';
 import type { PanelState } from '../engine/types';
 import { POINTER_STEP } from './arrayGeometry';
 import { formatValue } from './format';
+import { stackPointerTags } from './pointerTags';
 import { RANGE_LANE } from './rangeLane';
 
 export type ListGeometry = {
@@ -105,25 +106,9 @@ export function describeList(id: string, state: PanelState): string[] {
   return parts;
 }
 
-/** Approximate pointer tag width: 12px mono glyphs (~7.3px) plus padding and border. */
-export function tagWidth(name: string): number {
-  return name.length * 7.3 + 20;
-}
+export { tagWidth } from './pointerTags';
 
-/**
- * Pointer stacking (VS-3) by overlap, not only by index: tags on one node stack, and so do tags on neighbouring
- * nodes that would touch (e.g. `head` and `newHead` side by side). Each tag takes the lowest level that is free.
- */
+/** Pointer stacking (VS-3) by overlap: the shared rule in pointerTags.ts. */
 export function listPointerLevels(pointers: ReadonlyArray<{ name: string; index: number }>, centerOf: (index: number) => number): number[] {
-  const placed: Array<{ lo: number; hi: number; level: number }> = [];
-  return pointers.map((p) => {
-    const w = tagWidth(p.name);
-    const c = centerOf(p.index);
-    const lo = c - w / 2 - 2;
-    const hi = c + w / 2 + 2;
-    let level = 0;
-    while (placed.some((q) => q.level === level && q.lo < hi && lo < q.hi)) level++;
-    placed.push({ lo, hi, level });
-    return level;
-  });
+  return stackPointerTags(pointers, centerOf);
 }
