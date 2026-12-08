@@ -265,9 +265,8 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
   /api/problems/ is now 404, not 400. Unknown routes are rate limited. Other framework errors are 500 `internal`.
 
 ## D-042 Visual regression, AC-9 and NFR-1 (S24)
-- EN-27 runs inside `make check` as a `visual` Playwright project after the functional e2e (~1.3 min); 188
-  baselines at 1280 in `web/e2e/__screenshots__/linux/`. Linux-only: the project is skipped elsewhere unless
-  `VISUAL=1`. `make visual` runs it alone (`UPDATE=1` rewrites baselines).
+- EN-27 runs as a `visual` Playwright project (~1 min); 188 baselines at 1280 in `web/e2e/__screenshots__/linux/`.
+  Superseded by D-051: it runs only in the pinned Playwright image (`make visual`, CI), not inside `make check`.
 - D-024 amendment: 0.05 stays the bar for `delivered`. Per-case ceilings in ac9-prototype.spec.ts (0.016 at 1280,
   0.023 at 390 Stage 1, 0.073 at 390 Stage 2) are regression guards only. Measured: 1280 0.004–0.011, 390 Stage 1
   0.018, 390 Stage 2 0.062–0.068. The 390 Stage 2 gap is the fixed one-row player bar VS-61 requires versus the
@@ -366,3 +365,24 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
   hint now reads "Last opened: <title>"; the behaviour stays as the spec defines it (last opened, not last viewed).
 - Trade-off: none beyond a slightly longer header hint.
 
+## D-051 CI: pinned Playwright image, sharded e2e, no duplicate runs
+- Context: CI took 21–25 min per run and was red on main. 24 of 26 EN-27 screenshot tests failed by 2–3% of pixels
+  (one by 21 px of height) because the baselines were made in the cloud build sandbox, with another Chromium build (that
+  sandbox ships build 1243; the GitHub runner installs 1255 for Playwright 1.65.2) and other system libraries. Glyph
+  edges and sub-pixel text positions moved; nothing in the app had changed. The time went to the functional e2e
+  (214 tests, one at a time for the timing assertions: ~16 min), then the visual project (~3 min), then retries of
+  the 24 screenshot failures, all inside one `make check` job. Five merges to main in one minute started five full
+  runs, each repeating what its pull request had already run.
+- Decision: e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble` (`docker-compose.e2e.yml`, Postgres on tmpfs
+  beside it), in CI and for `make visual` on a laptop, so a baseline is made with the same browser build and fonts it
+  is checked with. Baselines were regenerated in that image. CI has one `check` job (`make check` with
+  `SKIP_E2E=1`), five e2e jobs in parallel (functional e2e in 4 shards, one test at a time within each, so the
+  timing assertions keep a quiet machine; the visual project alone with 3 workers), and the secret scan. The
+  `chromium` project is `fullyParallel` so a shard can split one spec file; the `visual` project no longer depends
+  on `chromium` and has no retries (a screenshot mismatch repeats). CI runs on pull requests and on demand, not again
+  on the merge to main; a new push cancels the run it replaces. `make check` on the host no longer runs the
+  `visual` project (its baselines are valid only in the image).
+- Trade-off: the image is ~2 GB to pull per e2e job (~30 s), and its tag must move with `@playwright/test` (a
+  mismatch stops with "Executable doesn't exist"). Main is only as tested as the pull request that merged into it:
+  a pull request that is behind main is not re-tested after the merge (GitHub's "require branches to be up to date"
+  setting closes that). Billed minutes stay about the same; wall time drops.

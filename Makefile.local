@@ -19,14 +19,20 @@ verify:        ## run every tests.json against every snippet in py/js/ts (VERIFY
 	  ./verifier/run-local.sh content; \
 	fi
 
-# EN-27 visual regression and the AC-9 prototype check (web/e2e/visual). They also run inside `make check` (the
-# Playwright `visual` project runs after the functional e2e), so /release covers them; this target runs only them.
-# `make visual UPDATE=1` rewrites the baselines in web/e2e/__screenshots__/<platform>/ (review the PNG diff).
-# Baselines are committed for Linux only, so outside Linux `make check` skips the `visual` project
-# (web/playwright.config.ts); this target sets VISUAL=1 to run it anyway (first run there: UPDATE=1).
-.PHONY: visual perf
-visual: db     ## EN-27 baselines (13 problems, light + dark) + AC-9 prototype diff, without the functional e2e
-	VISUAL=1 npm --prefix web run -s $(if $(UPDATE),visual:update,visual)
+# EN-27 visual regression and the AC-9 prototype check (web/e2e/visual) run in the pinned Playwright image of
+# docker-compose.e2e.yml, the image CI uses, because a screenshot baseline only matches the browser build and fonts
+# it was made with. `make visual UPDATE=1` rewrites the baselines in web/e2e/__screenshots__/linux/ (review the PNG
+# diff before committing). `make check` on the host skips the `visual` project; CI runs it in its own job.
+# `make e2e-docker` runs the functional e2e in the same image (ARGS="--shard=1/4" or a spec path to narrow it).
+E2E_COMPOSE := docker compose -f docker-compose.e2e.yml
+.PHONY: visual e2e-docker perf
+visual:        ## EN-27 baselines (13 problems, light + dark) + AC-9 prototype diff, in the pinned Playwright image
+	$(E2E_COMPOSE) run --rm e2e --project=visual $(if $(UPDATE),--update-snapshots); \
+	  status=$$?; $(E2E_COMPOSE) down >/dev/null 2>&1; exit $$status
+
+e2e-docker:    ## functional e2e (chromium project) in the pinned Playwright image, as CI runs it
+	$(E2E_COMPOSE) run --rm e2e --project=chromium $(ARGS); \
+	  status=$$?; $(E2E_COMPOSE) down >/dev/null 2>&1; exit $$status
 
 # NFR-1 timings (D-029): production build + emulated mid-range phone (CPU x4, 150 ms / 1.6 Mbps / 750 kbps), medians
 # of 5 cold loads and rAF sampling at every maximum input; ~7 min, needs an idle machine, so not in `make check`.

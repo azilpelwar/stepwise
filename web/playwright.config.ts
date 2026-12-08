@@ -10,11 +10,14 @@ const API_PORT = process.env.APP_PORT ?? '3000';
 const PERF = process.env.PERF === '1';
 const PREVIEW_PORT = process.env.PREVIEW_PORT ?? '4173';
 /**
- * EN-27 baselines exist for Linux only (web/e2e/__screenshots__/linux; font rasterising differs per platform), so
- * the `visual` project runs on Linux, or elsewhere with VISUAL=1 (`make visual` sets it; `make visual UPDATE=1`
- * writes that platform's baselines).
+ * EN-27 baselines (web/e2e/__screenshots__/linux) are made in the pinned Playwright image of docker-compose.e2e.yml,
+ * the same image CI runs. Font rasterising differs per machine and browser build, so a baseline is only valid in that
+ * image: the `visual` project runs there (PW_PINNED_IMAGE=1, set by the compose file) or when VISUAL=1 forces it.
+ * `make visual` runs it in the image; `make visual UPDATE=1` rewrites the baselines there.
  */
-const VISUAL = process.platform === 'linux' || process.env.VISUAL === '1';
+const VISUAL = process.env.PW_PINNED_IMAGE === '1' || process.env.VISUAL === '1';
+/** The e2e API's database. The pinned image reaches Postgres by its compose service name instead of localhost. */
+const E2E_DATABASE_URL = process.env.E2E_DATABASE_URL ?? `postgres://app:app@localhost:${DB_DEV_PORT}/app_e2e`;
 
 /**
  * Playwright's bundled Chromium when it is installed (`npx --prefix web playwright install chromium`, as CI does);
@@ -35,7 +38,7 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: true,
   retries: process.env.CI ? 1 : 0,
-  // The chromium project runs one test at a time (timing assertions); EN-27 shots run in parallel after it.
+  // The chromium project runs one test at a time (timing assertions); EN-27 shots run 3 at a time, in their own run.
   workers: 3,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
@@ -47,6 +50,9 @@ export default defineConfig({
       name: 'chromium',
       testIgnore: ['visual/**', 'perf/**'],
       workers: 1,
+      // One test at a time still, but each test is its own unit, so CI can split one spec file across shards
+      // (--shard) instead of handing a whole file (problems-smoke.spec.ts: ~7 min) to one shard.
+      fullyParallel: true,
       use: { ...devices['Desktop Chrome'], channel: browserChannel() },
     },
     ...(VISUAL
@@ -56,8 +62,11 @@ export default defineConfig({
             name: 'visual',
             testDir: './e2e/visual',
             snapshotPathTemplate: '{testDir}/../__screenshots__/{platform}/{arg}{ext}',
-            dependencies: ['chromium'],
+            // No dependency on `chromium`: CI runs the two projects in separate jobs, in parallel (see ci.yml), and
+            // a local `make check` never runs both at once (`visual` runs only in the pinned image).
             fullyParallel: true,
+            // A screenshot that differs differs again on a retry: a retry only doubles the time of a real failure.
+            retries: 0,
             expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.2 } },
             use: { ...devices['Desktop Chrome'], channel: browserChannel() },
           },
@@ -69,7 +78,7 @@ export default defineConfig({
             // One test at a time on the production build; `make perf` runs it alone (--no-deps).
             name: 'perf',
             testDir: './e2e/perf',
-            dependencies: [VISUAL ? 'visual' : 'chromium'],
+            dependencies: ['chromium'],
             workers: 1,
             fullyParallel: false,
             use: {
@@ -90,7 +99,7 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 60_000,
       env: {
-        DATABASE_URL: `postgres://app:app@localhost:${DB_DEV_PORT}/app_e2e`,
+        DATABASE_URL: E2E_DATABASE_URL,
         PORT: API_PORT,
         LOG_LEVEL: 'warn',
         // e2e runs many requests from one IP in a short time.
