@@ -1,32 +1,91 @@
-# Copied by /scaffold. Every pull request runs the definition of done (make check, e2e included when web/ exists),
-# the spec audit's format and coverage check (inside make check), and a secret scan.
+# Every pull request runs the definition of done once: `make check` without e2e (job `check`), the web e2e split
+# across parallel jobs (job `e2e`), and a secret scan. Nothing runs twice: e2e is not repeated inside `check`, the
+# merge to main does not re-run what the pull request already ran, and a new push cancels the run it replaces.
+#
+# e2e runs in the pinned Playwright image of docker-compose.e2e.yml (the one `make visual` uses locally), so EN-27
+# screenshot baselines made on a laptop match CI. Functional tests run one at a time per job (timing assertions),
+# so they are split into 4 jobs of about equal run time; the visual project runs in its own job with 3 workers.
 name: CI
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm ci
-      - run: '[ ! -f web/package.json ] || npm ci --prefix web'
-      - run: '[ ! -f web/package.json ] || npx --prefix web playwright install --with-deps chromium'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix web --no-audit --no-fund
       # make check starts Postgres itself (make db: docker compose, 127.0.0.1:DB_DEV_PORT from harness.env).
+      # Lint, typecheck, API tests, spec audit, web lint, typecheck and unit tests. e2e runs in the jobs below.
       - run: make check
+        env:
+          SKIP_E2E: '1'
+
+  e2e:
+    name: e2e (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Slices of about equal run time (~4 min each), not equal test counts: see E2E_GROUPS in
+          # web/playwright.config.ts. Splitting by count left one shard at 7 min and another at under 3.
+          - { name: 'smoke 1/2', group: smoke, args: '--project=chromium --shard=1/2' }
+          - { name: 'smoke 2/2', group: smoke, args: '--project=chromium --shard=2/2' }
+          - { name: 'mixed', group: mixed, args: '--project=chromium' }
+          - { name: 'rest', group: rest, args: '--project=chromium' }
+          - { name: 'visual', group: '', args: '--project=visual' }
+    steps:
+      - uses: actions/checkout@v7
+      # Only for its npm download cache (~/.npm), which the e2e container mounts; Node itself comes from the image.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - name: Playwright in the pinned image
+        run: docker compose -f docker-compose.e2e.yml run --rm e2e ${{ matrix.args }}
+        env:
+          CI: '1'
+          E2E_GROUP: ${{ matrix.group }}
+          NPM_CACHE_DIR: /home/runner/.npm
+      - name: Hand files written by the container (root) back to the runner user
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" . "$HOME/.npm" 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-failures-${{ strategy.job-index }}
+          path: |
+            web/test-results/
+            web/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ strategy.job-index }}
           path: .harness/screenshots/
           if-no-files-found: ignore
+          retention-days: 7
+
   secrets:
     runs-on: ubuntu-latest
     # gitleaks-action lists the PR's commits through the API, which needs pull-requests: read.

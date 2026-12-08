@@ -55,8 +55,9 @@ the seeded Two Sum content; the full contract is in [`docs/API.md`](docs/API.md)
 | Command | What it runs |
 |---|---|
 | `make db` | Postgres only, on `127.0.0.1:55432`, for local tests |
-| `make check` | The definition of done: API lint, typecheck and Vitest (`app.inject()` against real Postgres); web lint, typecheck, component tests, the visualization engine checks on every problem (examples plus 200 seeded random inputs each), and Playwright e2e with axe in both themes, plus the `visual` project (EN-27 baselines and the AC-9 prototype diff, Linux only) |
-| `make visual` | Only the visual regression and AC-9 prototype comparison (`UPDATE=1` rewrites baselines) |
+| `make check` | The definition of done: API lint, typecheck and Vitest (`app.inject()` against real Postgres); web lint, typecheck, component tests, the visualization engine checks on every problem (examples plus 200 seeded random inputs each), and Playwright e2e with axe in both themes (`SKIP_E2E=1` leaves e2e out). The `visual` project is not in it: see `make visual` |
+| `make visual` | The visual regression (EN-27) and AC-9 prototype comparison, in the pinned Playwright Docker image CI uses (`docker-compose.e2e.yml`), so baselines match CI. `UPDATE=1` rewrites the baselines; review the PNG diff |
+| `make e2e-docker` | The functional e2e in that same image, as CI runs it (`ARGS="--shard=1/4"` or a spec path narrows it) |
 | `make perf` | NFR-1 timings on a production build (catalogue interactive, first frame, 60 fps sampling); ~7 min, outside `make check` |
 | `make verify` | The verifier image runs every `content/problems/*/tests.json` case against every approach in Python, JavaScript and TypeScript (`tsc --strict` included) |
 | `make load` | k6 benchmark on an isolated, freshly seeded stack, with body and ETag integrity checks (see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#performance)) |

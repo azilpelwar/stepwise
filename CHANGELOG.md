@@ -7,6 +7,9 @@ versions follow [Semantic Versioning](https://semver.org/). Change requests afte
 
 ### Changed
 
+- **CI** runs e2e in the pinned Playwright Docker image (`docker-compose.e2e.yml`), split across five parallel
+  jobs, and no longer re-runs on the merge to main; EN-27 baselines regenerated in that image, so CI is green again.
+  `make visual` now runs in the same image; `make check` no longer includes the visual project (D-051).
 - **CR-1** Stage 1 explainer plays slower: each frame stays up long enough to read its narration (2.4–6 s instead of
   0.9 s) and its motions run at the 0.5× durations (D-047). Stage 2 timing unchanged. No migration, no API change.
 - **CR-3** Primary buttons ("Reveal solution", Play, kit primary `Button`/`LinkButton`) darken to the new
