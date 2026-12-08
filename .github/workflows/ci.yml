@@ -4,7 +4,7 @@
 #
 # e2e runs in the pinned Playwright image of docker-compose.e2e.yml (the one `make visual` uses locally), so EN-27
 # screenshot baselines made on a laptop match CI. Functional tests run one at a time per job (timing assertions),
-# so they are split into 4 shards; the visual project runs in its own job with 3 workers.
+# so they are split into 4 jobs of about equal run time; the visual project runs in its own job with 3 workers.
 name: CI
 on:
   pull_request:
@@ -43,11 +43,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: 'functional 1/4', args: '--project=chromium --shard=1/4' }
-          - { name: 'functional 2/4', args: '--project=chromium --shard=2/4' }
-          - { name: 'functional 3/4', args: '--project=chromium --shard=3/4' }
-          - { name: 'functional 4/4', args: '--project=chromium --shard=4/4' }
-          - { name: 'visual', args: '--project=visual' }
+          # Slices of about equal run time (~4 min each), not equal test counts: see E2E_GROUPS in
+          # web/playwright.config.ts. Splitting by count left one shard at 7 min and another at under 3.
+          - { name: 'smoke 1/2', group: smoke, args: '--project=chromium --shard=1/2' }
+          - { name: 'smoke 2/2', group: smoke, args: '--project=chromium --shard=2/2' }
+          - { name: 'mixed', group: mixed, args: '--project=chromium' }
+          - { name: 'rest', group: rest, args: '--project=chromium' }
+          - { name: 'visual', group: '', args: '--project=visual' }
     steps:
       - uses: actions/checkout@v7
       # Only for its npm download cache (~/.npm), which the e2e container mounts; Node itself comes from the image.
@@ -62,6 +64,7 @@ jobs:
         run: docker compose -f docker-compose.e2e.yml run --rm e2e ${{ matrix.args }}
         env:
           CI: '1'
+          E2E_GROUP: ${{ matrix.group }}
           NPM_CACHE_DIR: /home/runner/.npm
       - name: Hand files written by the container (root) back to the runner user
         if: always()

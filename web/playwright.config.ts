@@ -16,6 +16,33 @@ const PREVIEW_PORT = process.env.PREVIEW_PORT ?? '4173';
  * `make visual` runs it in the image; `make visual UPDATE=1` rewrites the baselines there.
  */
 const VISUAL = process.env.PW_PINNED_IMAGE === '1' || process.env.VISUAL === '1';
+/**
+ * CI splits the functional e2e into jobs of about equal run time (measured 2026-12-08 in the pinned image: 910 s in
+ * all). E2E_GROUP picks one: `smoke` is problems-smoke.spec.ts (~440 s, so CI halves it with --shard=1/2 and 2/2),
+ * `mixed` is the files below (~230 s), and `rest` is every other spec (~240 s), so a new spec file always runs
+ * somewhere. Unset: every spec. Re-measure and move files between groups when one job gets much slower.
+ */
+const E2E_GROUPS: Record<string, string[]> = {
+  smoke: ['problems-smoke.spec.ts'],
+  mixed: [
+    'max-input.spec.ts',
+    'catalogue.spec.ts',
+    'about.spec.ts',
+    'security.spec.ts',
+    'shell.spec.ts',
+    'build-chunks.spec.ts',
+  ],
+};
+const E2E_GROUP = process.env.E2E_GROUP ?? '';
+if (E2E_GROUP && E2E_GROUP !== 'rest' && !E2E_GROUPS[E2E_GROUP]) {
+  throw new Error(`E2E_GROUP must be one of ${[...Object.keys(E2E_GROUPS), 'rest'].join(', ')}`);
+}
+const groupFilter =
+  E2E_GROUP === 'rest'
+    ? { testIgnore: ['visual/**', 'perf/**', ...Object.values(E2E_GROUPS).flat()] }
+    : E2E_GROUP
+      ? { testMatch: E2E_GROUPS[E2E_GROUP], testIgnore: ['visual/**', 'perf/**'] }
+      : { testIgnore: ['visual/**', 'perf/**'] };
 /** The e2e API's database. The pinned image reaches Postgres by its compose service name instead of localhost. */
 const E2E_DATABASE_URL = process.env.E2E_DATABASE_URL ?? `postgres://app:app@localhost:${DB_DEV_PORT}/app_e2e`;
 
@@ -48,10 +75,10 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: ['visual/**', 'perf/**'],
+      ...groupFilter,
       workers: 1,
       // One test at a time still, but each test is its own unit, so CI can split one spec file across shards
-      // (--shard) instead of handing a whole file (problems-smoke.spec.ts: ~7 min) to one shard.
+      // (--shard) instead of handing a whole file (problems-smoke.spec.ts: ~7 min) to one job.
       fullyParallel: true,
       use: { ...devices['Desktop Chrome'], channel: browserChannel() },
     },

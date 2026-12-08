@@ -27,6 +27,8 @@ services:
     environment:
       CI: ${CI:-}
       PW_PINNED_IMAGE: '1'
+      # Which slice of the functional e2e to run (web/playwright.config.ts E2E_GROUPS); empty: all of it.
+      E2E_GROUP: ${E2E_GROUP:-}
       E2E_DATABASE_URL: postgres://app:app@db:5432/app_e2e
     volumes:
       - .:/work

@@ -376,7 +376,8 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
 - Decision: e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble` (`docker-compose.e2e.yml`, Postgres on tmpfs
   beside it), in CI and for `make visual` on a laptop, so a baseline is made with the same browser build and fonts it
   is checked with. Baselines were regenerated in that image. CI has one `check` job (`make check` with
-  `SKIP_E2E=1`), five e2e jobs in parallel (functional e2e in 4 shards, one test at a time within each, so the
+  `SKIP_E2E=1`), five e2e jobs in parallel (functional e2e in 4 jobs of about equal run time, picked by
+  `E2E_GROUP` in playwright.config.ts because `--shard` splits by test count; one test at a time within each, so the
   timing assertions keep a quiet machine; the visual project alone with 3 workers), and the secret scan. The
   `chromium` project is `fullyParallel` so a shard can split one spec file; the `visual` project no longer depends
   on `chromium` and has no retries (a screenshot mismatch repeats). CI runs on pull requests and on demand, not again
