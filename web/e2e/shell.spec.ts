@@ -12,7 +12,11 @@ test.describe('App shell (FR-1, FR-2, FR-52)', () => {
     for (const path of ['/', '/p/two-sum', '/no-such-page']) {
       await page.goto(path);
       await expect(page.getByRole('banner')).toContainText('Stepwise');
-      await expect(page.getByRole('contentinfo')).toHaveText(FOOTER);
+      // FR-2 sentence word for word in its own paragraph, then the author line (CR-5.5).
+      await expect(page.getByRole('contentinfo').locator('p')).toHaveText([
+        FOOTER,
+        'More apps by Ankur Zilpelwar: zilpelwar.com',
+      ]);
     }
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Main' });
