@@ -34,8 +34,8 @@ const CASES: Case[] = [
     approaches: ['Brute force', 'Hash map'],
     defaultApproach: 'Hash map',
     custom: {
-      valid: { nums: '2, 7, 11, 15', target: '9' },
-      validBar: 'Custom · nums = [2, 7, 11, 15], target = 9 → [0, 1]',
+      valid: { nums: '5, 9, 14, 20', target: '23' },
+      validBar: 'Custom · nums = [5, 9, 14, 20], target = 23 → [1, 2]',
       invalid: { nums: '1, 2, 3, 4', target: '5' },
       message: 'Input must have exactly one pair that adds up to the target',
     },
@@ -58,8 +58,8 @@ const CASES: Case[] = [
     approaches: ['Brute force', 'One pass'],
     defaultApproach: 'One pass',
     custom: {
-      valid: { prices: '7, 1, 5, 3, 6, 4' },
-      validBar: 'Custom · prices = [7, 1, 5, 3, 6, 4] → 5',
+      valid: { prices: '6, 2, 8, 4, 9, 3' },
+      validBar: 'Custom · prices = [6, 2, 8, 4, 9, 3] → 7',
       invalid: { prices: '5, 100' },
       message: 'Each price must be between 0 and 99.',
     },
@@ -70,8 +70,8 @@ const CASES: Case[] = [
     approaches: ['Linear scan', 'Binary search'],
     defaultApproach: 'Binary search',
     custom: {
-      valid: { nums: '4, 5, 6, 7, 0, 1, 2', target: '0' },
-      validBar: 'Custom · nums = [4, 5, 6, 7, 0, 1, 2], target = 0 → 4',
+      valid: { nums: '6, 8, 9, 1, 3, 4', target: '1' },
+      validBar: 'Custom · nums = [6, 8, 9, 1, 3, 4], target = 1 → 3',
       invalid: { nums: '3, 1, 2, 0', target: '1' },
       message: 'Values must be distinct and form a sorted list rotated once',
     },
@@ -106,8 +106,8 @@ const CASES: Case[] = [
     approaches: ['Window with a set', 'Window with jumps'],
     defaultApproach: 'Window with jumps',
     custom: {
-      valid: { s: 'pwwkew' },
-      validBar: 'Custom · s = "pwwkew" → 3',
+      valid: { s: 'qrrstq' },
+      validBar: 'Custom · s = "qrrstq" → 4',
       invalid: { s: 'Abc' },
       message: 'Use only lowercase letters a to z.',
     },
@@ -118,8 +118,8 @@ const CASES: Case[] = [
     approaches: ['Recursive DFS', 'Level by level with a queue'],
     defaultApproach: 'Recursive DFS',
     custom: {
-      valid: { root: '4, 2, 7, 1, 3' },
-      validBar: 'Custom · root = [4, 2, 7, 1, 3] → [4, 7, 2, null, null, 3, 1]',
+      valid: { root: '8, 3, 9, 1, 5' },
+      validBar: 'Custom · root = [8, 3, 9, 1, 5] → [8, 9, 3, null, null, 5, 1]',
       invalid: { root: '4, 2, 7, 100' },
       message: 'Each value must be between 0 and 99.',
     },
@@ -130,9 +130,9 @@ const CASES: Case[] = [
     approaches: ['2-D table', 'Two rows'],
     defaultApproach: '2-D table',
     custom: {
-      valid: { text1: 'abcde', text2: 'ace' },
-      validBar: 'Custom · text1 = "abcde", text2 = "ace" → 3',
-      invalid: { text1: 'abc1', text2: 'ace' },
+      valid: { text1: 'stone', text2: 'tune' },
+      validBar: 'Custom · text1 = "stone", text2 = "tune" → 3',
+      invalid: { text1: 'stone1', text2: 'tune' },
       message: 'Use only lowercase letters a to z.',
     },
   },
@@ -155,9 +155,9 @@ const CASES: Case[] = [
     approaches: ['Min-heap of size k', 'Bucket sort'],
     defaultApproach: 'Bucket sort',
     custom: {
-      valid: { nums: '1, 1, 1, 2, 2, 3', k: '2' },
-      validBar: 'Custom · nums = [1, 1, 1, 2, 2, 3], k = 2 → [1, 2]',
-      invalid: { nums: '1, 1, 2, 2, 3', k: '1' },
+      valid: { nums: '6, 6, 6, 4, 4, 9', k: '2' },
+      validBar: 'Custom · nums = [6, 6, 6, 4, 4, 9], k = 2 → [6, 4]',
+      invalid: { nums: '6, 6, 4, 4, 9', k: '1' },
       message: 'The top k values must be clear: no tie at position k',
     },
   },
@@ -170,7 +170,7 @@ const CASES: Case[] = [
       // The grid editor only makes valid grids (0/1 toggles, 1–8 steppers), so there is no invalid run.
       valid: {},
       clicks: ['Row 2, column 3: water'],
-      validBar: 'Custom · grid = ["11000", "11110", "00100", "00011"] → 2',
+      validBar: 'Custom · grid = ["11001", "10100", "00010", "01100"] → 5',
       invalid: {},
       message: '',
       // Failure path: the row stepper stops at 8 rows (§9 limit): "Add a row" is disabled and a 9th row can't be added.
@@ -192,7 +192,7 @@ const CASES: Case[] = [
     defaultApproach: "Kahn's BFS",
     custom: {
       valid: { 'prerequisites row 1, first': '0', 'prerequisites row 1, second': '3' },
-      validBar: 'Custom · numCourses = 4, prerequisites = [[0, 3], [2, 0], [3, 1], [3, 2]] → false',
+      validBar: 'Custom · numCourses = 4, prerequisites = [[0, 3], [3, 0], [2, 1], [2, 3]] → false',
       invalid: { 'prerequisites row 1, first': '1', 'prerequisites row 1, second': '1' },
       message: 'A course cannot be its own prerequisite.',
     },

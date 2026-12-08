@@ -2,7 +2,7 @@
  * Valid Parentheses explainer (FR-14, FR-15, §9 P02): what, never how. Input: the characters enter, then the openers
  * are marked. Goal: every character `compare`, "every opener closed by its own kind, innermost first". Answer: one
  * arc per matching pair, nested arcs drawn higher; a valid string ends with every arc `found` and output true,
- * otherwise the first broken pair is `rejected` and the output is false. Watch out: ([)] with crossing arcs `rejected`.
+ * otherwise the first broken pair is `rejected` and the output is false. Watch out: [{]} with crossing arcs `rejected`.
  */
 import type { StringArc } from '../../engine/schemas/string';
 import type { VisualState } from '../../engine/types';
@@ -10,7 +10,7 @@ import type { ProblemExplainer, ProblemExplainerFrame } from '../types';
 import { analyze, asParens, charsOf, isOpener, listAt, plural, stringPanel } from './model';
 
 /** The crossing example of the watch-out (§9 P02). */
-export const CROSSING = '([)]';
+export const CROSSING = '[{]}';
 const GOAL = 'each opener closed by its own kind, innermost first';
 
 export const explainValidParentheses: ProblemExplainer = ({ input, scenario, watchOut }) => {
@@ -133,7 +133,7 @@ export const explainValidParentheses: ProblemExplainer = ({ input, scenario, wat
       chapter: 'watch-out',
       narration:
         scenario?.narration.watchOut ??
-        'In ([)] each bracket has a partner of its kind, but the pairs cross, so it is invalid.',
+        'In [{]} each bracket has a partner of its kind, but the pairs cross, so it is invalid.',
       panels: {
         s: stringPanel(cross, () => 'rejected', {
           arcs: [

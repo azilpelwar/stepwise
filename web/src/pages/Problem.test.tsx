@@ -329,15 +329,15 @@ describe('Problem screen: custom input (FR-40, FR-41, EC-8, EC-9, EC-23)', () =>
     const panel = within(screen.getByTestId('input-panel'));
     await userEvent.click(panel.getByRole('button', { name: 'Custom' }));
     await userEvent.clear(panel.getByLabelText('nums'));
-    await userEvent.type(panel.getByLabelText('nums'), '2, 7, 11, 15');
+    await userEvent.type(panel.getByLabelText('nums'), '5, 9, 14, 20');
     await userEvent.clear(panel.getByLabelText('target'));
-    await userEvent.type(panel.getByLabelText('target'), '9');
+    await userEvent.type(panel.getByLabelText('target'), '23');
     await userEvent.click(panel.getByRole('button', { name: 'Run' }));
-    expect(screen.getByTestId('problem-bar')).toHaveTextContent('Custom · nums = [2, 7, 11, 15], target = 9 → [0, 1]');
+    expect(screen.getByTestId('problem-bar')).toHaveTextContent('Custom · nums = [5, 9, 14, 20], target = 23 → [1, 2]');
     expect(screen.queryByText('Real world')).toBeNull();
     expect(screen.queryByText('Notebook')).toBeNull();
     expect(panel.getByRole('button', { name: 'Custom' })).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(search(r).get('in')).toBe(encodeInput({ nums: [2, 7, 11, 15], target: 9 })));
+    await waitFor(() => expect(search(r).get('in')).toBe(encodeInput({ nums: [5, 9, 14, 20], target: 23 })));
   });
 
   it('a custom input keeps the full explainer: the page passes the problem’s watchOut, so Watch out stays (FR-14)', async () => {

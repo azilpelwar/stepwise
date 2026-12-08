@@ -3,7 +3,7 @@
  * ←/→ one frame, Shift+←/→ previous/next key moment (chapter in Stage 1), Home/End. Keys typed into a field, a
  * select, the scrubber (native arrows) or a tab list (arrow navigation) are left alone. ←/→/Home/End inside a
  * focusable scroll region (the code block, the complexity table, anything marked `data-native-keys`) scroll it
- * natively instead of moving the player.
+ * natively instead of moving the player. Keys inside a dialog (the player help) never reach the player.
  */
 import { useEffect, useEffectEvent } from 'react';
 import type { PlayerAction } from '@/viz/engine/player';
@@ -20,6 +20,8 @@ export function keyToAction(
   target: Element | null,
 ): PlayerAction | null {
   if (e.altKey || e.ctrlKey || e.metaKey) return null;
+  // An open dialog (the player help) owns the keyboard; the player behind it stays put.
+  if (target?.closest('dialog')) return null;
   if (target?.closest(FIELD)) return null;
   if (SCROLL_KEYS.has(e.key) && target?.closest(SCROLLER)) return null;
   switch (e.key) {

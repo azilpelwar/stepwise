@@ -22,12 +22,12 @@ const ex1 = {
   numCourses: 4,
   prerequisites: [
     [1, 0],
-    [2, 0],
-    [3, 1],
-    [3, 2],
+    [3, 0],
+    [2, 1],
+    [2, 3],
   ],
 };
-const ex1Names = { prerequisites: { 0: 'Intro', 1: 'Data Struct', 2: 'Databases', 3: 'Sys Design' } };
+const ex1Names = { prerequisites: { 0: 'Intro', 1: 'Data Struct', 2: 'Sys Design', 3: 'Databases' } };
 const ex2 = {
   numCourses: 3,
   prerequisites: [
@@ -124,8 +124,8 @@ describe('course-schedule explainer', () => {
     expect(frames[0]?.narration).toBe(
       'numCourses = 4: the 4 courses of the degree, numbered 0 to 3. Each of the 4 arrows is a prerequisite.',
     );
-    expect(graphOf(frames[0]).nodes.map((n) => n.name)).toEqual(['Intro', 'Data Struct', 'Databases', 'Sys Design']);
-    expect(graphOf(frames[0]).edges.map((e) => `${e.from}>${e.to}`)).toEqual(['c0>c1', 'c0>c2', 'c1>c3', 'c2>c3']);
+    expect(graphOf(frames[0]).nodes.map((n) => n.name)).toEqual(['Intro', 'Data Struct', 'Sys Design', 'Databases']);
+    expect(graphOf(frames[0]).edges.map((e) => `${e.from}>${e.to}`)).toEqual(['c0>c1', 'c0>c3', 'c1>c2', 'c3>c2']);
     expect(frames[1]?.narration).toBe(
       'A pair [a, b] is an arrow b → a: take b before a. [1, 0] means Intro (0) comes before Data Struct (1).',
     );
@@ -136,7 +136,7 @@ describe('course-schedule explainer', () => {
   });
 
   it('answers with a valid order as numbered badges, then output true', () => {
-    expect(badges(graphOf(frames[3]))).toEqual(['#1', '#2', '#3', '#4']);
+    expect(badges(graphOf(frames[3]))).toEqual(['#1', '#2', '#4', '#3']);
     expect(nodeStates(graphOf(frames[3]))).toEqual(['found', 'found', 'found', 'found']);
     expect(frames[3]?.narration).toBe(
       'One order works: Intro, Data Struct, Databases, Sys Design. Every arrow points to a later course.',
@@ -150,8 +150,8 @@ describe('course-schedule explainer', () => {
     const g = graphOf(frames[5]);
     expect(frames[5]?.narration).toBe('W');
     const extra = g.edges.find((e) => e.extra);
-    expect(extra).toMatchObject({ from: 'c3', to: 'c0', state: 'rejected', label: 'if added' });
-    expect(nodeStates(g)).toEqual(['rejected', 'rejected', 'default', 'rejected']);
+    expect(extra).toMatchObject({ from: 'c2', to: 'c0', state: 'rejected', label: 'if added' });
+    expect(nodeStates(g)).toEqual(['rejected', 'rejected', 'rejected', 'default']);
   });
 
   it('a cyclic input draws the loop rejected and outputs false', () => {
@@ -217,14 +217,14 @@ describe('course-schedule Kahn trace (signature: peel off what is ready)', () =>
     ]);
     expect(badges(graphOf(frames[0]))).toEqual(['in 0', 'in 0', 'in 0', 'in 0']);
     expect(Object.values(edgeStates(graphOf(frames[0])))).toEqual(['ghost', 'ghost', 'ghost', 'ghost']);
-    expect(badges(graphOf(frames[4]))).toEqual(['in 0', 'in 1', 'in 1', 'in 2']);
+    expect(badges(graphOf(frames[4]))).toEqual(['in 0', 'in 1', 'in 2', 'in 1']);
     expect(frames[4]?.narration).toBe(
-      '[3, 2]: Databases (2) comes before Sys Design (3), which now waits on 2 courses.',
+      '[2, 3]: Databases (3) comes before Sys Design (2), which now waits on 2 courses.',
     );
     expect(frames[4]?.vars).toEqual([
-      ['course', 3],
-      ['before', 2],
-      ['indegree', [0, 1, 1, 2]],
+      ['course', 2],
+      ['before', 3],
+      ['indegree', [0, 1, 2, 1]],
     ]);
   });
 
@@ -251,7 +251,7 @@ describe('course-schedule Kahn trace (signature: peel off what is ready)', () =>
     expect(frames[8]?.narration).toBe(
       'Data Struct (1) has all its prerequisites now: it is unlocked and joins the back of the queue.',
     );
-    expect(frames[12]?.narration).toBe('Data Struct (1) is done, so Sys Design (3) waits on one fewer: 1 course left.');
+    expect(frames[12]?.narration).toBe('Data Struct (1) is done, so Sys Design (2) waits on one fewer: 1 course left.');
   });
 
   it('ends with every course taken', () => {
@@ -314,17 +314,17 @@ describe('course-schedule DFS trace (signature: follow the trail, catch the loop
       'return',
     ]);
     const deep = frames[5]!;
-    expect(graphOf(deep).trail).toEqual(['c0', 'c1', 'c3']);
-    expect(nodeStates(graphOf(deep))).toEqual(['active', 'active', 'default', 'active']);
-    expect(callsOf(deep).frames.map((c) => c.args)).toEqual(['0', '1', '3']);
+    expect(graphOf(deep).trail).toEqual(['c0', 'c1', 'c2']);
+    expect(nodeStates(graphOf(deep))).toEqual(['active', 'active', 'active', 'default']);
+    expect(callsOf(deep).frames.map((c) => c.args)).toEqual(['0', '1', '2']);
     expect(callsOf(deep).frames.at(-1)).toMatchObject({ fn: 'visit', note: 'Sys Design', state: 'active' });
-    expect(edgeStates(graphOf(deep))).toMatchObject({ 'c0>c1': 'active', 'c1>c3': 'active', 'c0>c2': 'default' });
+    expect(edgeStates(graphOf(deep))).toMatchObject({ 'c0>c1': 'active', 'c1>c2': 'active', 'c0>c3': 'default' });
     // The return value shows one step before the frame pops.
-    expect(callsOf(frames[6]).frames.at(-1)).toMatchObject({ args: '3', returns: 'true' });
+    expect(callsOf(frames[6]).frames.at(-1)).toMatchObject({ args: '2', returns: 'true' });
     expect(callsOf(frames[7]).frames.map((c) => c.args)).toEqual(['0', '1']);
-    expect(nodeStates(graphOf(frames[6]))[3]).toBe('done');
+    expect(nodeStates(graphOf(frames[6]))[2]).toBe('done');
     expect(frames[10]?.narration).toBe(
-      'Arrow Databases → Sys Design: Sys Design (3) is already finished, so there is nothing new behind it.',
+      'Arrow Databases → Sys Design: Sys Design (2) is already finished, so there is nothing new behind it.',
     );
     expect(frames[12]?.keyMoment).toEqual({ label: 'No cycles' });
     const last = frames.at(-1)!;

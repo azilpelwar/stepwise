@@ -49,8 +49,8 @@ const CHAPTER_LABEL: Record<string, string> = {
 };
 
 /**
- * A value as the problem bar and example cards show it: strings quoted (`s = "(]"`, `s = ""`), also inside lists
- * (P08 `grid = ["11000", "11010"]`, as §9 writes it), else formatValue.
+ * A value as the problem bar and example cards show it: strings quoted (`s = "[}"`, `s = ""`), also inside lists
+ * (P08 `grid = ["11001", "10000"]`, as §9 writes it), else formatValue.
  */
 function showValue(value: Json): string {
   if (typeof value === 'string') return JSON.stringify(value);

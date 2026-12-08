@@ -81,6 +81,8 @@ UI dev server: `npm --prefix web run dev` (http://localhost:5173, proxies `/api`
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Every ambiguity resolved during the build (D-001 onward) |
 | [`docs/SPEC-AUDIT.md`](docs/SPEC-AUDIT.md) | Spec vs delivered, row by row, with evidence |
 | [`docs/REDTEAM.md`](docs/REDTEAM.md) | The latest red-team run |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Host reverse proxy for stepwise.zilpelwar.com, `HOST_PROXY_CIDR`, port checks |
+| [`docs/CHANGE-REQUESTS.md`](docs/CHANGE-REQUESTS.md) | Change requests after SPEC.md v2.0 (CR-5 onward; CR-1 to CR-4 in the changelog) |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed, release by release |
 
 ## How it was built
@@ -93,7 +95,7 @@ sent product questions to a `product-owner` subagent and logged every choice ins
 answered a short preflight up front and reviews the result.
 
 - The spec: [`SPEC.md`](SPEC.md). The plan derived from it: [`docs/PLAN.md`](docs/PLAN.md).
-- Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-001 to D-045), plus the auto-mode log in
+- Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-001 to D-054), plus the auto-mode log in
   [`docs/auto/`](docs/auto/): [`RUN.md`](docs/auto/RUN.md) (one line per step, with review level and outcome),
   [`AUTO-DECISIONS.md`](docs/auto/AUTO-DECISIONS.md) (product-owner rulings),
   [`BLOCKERS.md`](docs/auto/BLOCKERS.md) (what only a human can do), [`STATE.md`](docs/auto/STATE.md); the final
@@ -107,15 +109,16 @@ answered a short preflight up front and reviews the result.
 Every spec-audit row that is not `delivered` (from `./scripts/spec-audit.sh --gaps`), one line each, plus deployment
 requirements:
 
-- **Deployment requirement (D-045, NFR-7):** nginx trusts `X-Forwarded-For` only from `HOST_PROXY_CIDR` (default
-  `172.30.240.1/32`, a reverse proxy on the Docker host). Port 8080 must be reachable only through that proxy
-  (firewall it or publish `127.0.0.1:8080:80`); with rootless Docker or a userland-proxy-only daemon set
-  `HOST_PROXY_CIDR` to the proxy's real address. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#security).
+- **Deployment requirement (D-045, D-054, NFR-7):** on the host, start the stack with
+  `docker-compose.prod.yml` so port 8080 is bound to `127.0.0.1` (reachable only through the host proxy) and the API
+  port is not published; nginx trusts `X-Forwarded-For` only from `HOST_PROXY_CIDR` (default `172.30.240.1/32`).
+  Exact steps: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **NFR-7, AC-6 (`worked-around`, B-1):** in the build sandbox `npm ci` fails inside `docker build`
   (TLS-intercepting proxy), so the images were built from host build output and started with `--no-build`; the
-  committed Dockerfiles and the 180 s fresh-clone deadline are unproven there. Run `make fresh-clone` (or
-  `docker compose up --build`) once on a normal machine or in CI to close it.
-- **S-14 (`missing`):** not yet served at stepwise.zilpelwar.com; deploying behind the host proxy is a human step.
+  committed Dockerfiles and the 180 s fresh-clone deadline are unproven there. CI now runs `make fresh-clone` on a
+  normal runner (job `fresh-clone`, CR-5.7); the rows close when that job passes.
+- **S-14 (`missing`):** not yet served at stepwise.zilpelwar.com; deploying behind the host proxy is a human step
+  ([`docs/DEPLOY.md`](docs/DEPLOY.md)).
 - **AC-9, VS-60 (`partial`):** the Two Sum prototype diff passes its thresholds; awaiting human sign-off of
   `.harness/screenshots/ac9/` (D-024, D-042).
 - **P11 (`partial`):** the two-row approach's exit animation is unit-tested but not yet observed in a browser.

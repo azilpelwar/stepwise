@@ -15,7 +15,7 @@ import { MESSAGES } from './inputs';
 import { dfsPeakDepth, islandsOf } from './model';
 
 const watchOut = "Only up, down, left and right connect. Diagonals don't.";
-const ex1 = { grid: ['11000', '11010', '00100', '00011'] };
+const ex1 = { grid: ['11001', '10000', '00010', '01100'] };
 type WithPanels = { panels: Record<string, unknown> } | undefined;
 const gridOf = (f: WithPanels) => f?.panels.grid as GridViewState;
 const callsOf = (f: WithPanels) => f?.panels.calls as CallStackViewState;
@@ -104,10 +104,10 @@ describe('number-of-islands explainer', () => {
       ['1', false],
       ['0', true],
       ['0', true],
-      ['0', true],
+      ['1', false],
     ]);
-    expect(frames[1]?.narration).toBe('8 cells are land, 12 are water.');
-    expect(states(gridOf(frames[1]))).toEqual(['cc...', 'cc.c.', '..c..', '...cc']);
+    expect(frames[1]?.narration).toBe('7 cells are land, 13 are water.');
+    expect(states(gridOf(frames[1]))).toEqual(['cc..c', 'c....', '...c.', '.cc..']);
   });
 
   it('the goal joins every pair of land cells that touch along a side', () => {
@@ -117,26 +117,24 @@ describe('number-of-islands explainer', () => {
     expect(gridOf(goal).links.map((l) => `${l.from}-${l.to}`)).toEqual([
       '0,0-0,1',
       '0,0-1,0',
-      '0,1-1,1',
-      '1,0-1,1',
-      '3,3-3,4',
+      '3,1-3,2',
     ]);
   });
 
   it('answers with numbered islands and the count, then rejects a diagonal pair', () => {
-    expect(labels(gridOf(frames[3]))).toEqual(['11...', '11.2.', '..3..', '...44']);
-    expect(states(gridOf(frames[3]))).toEqual(['ff...', 'ff.f.', '..f..', '...ff']);
+    expect(labels(gridOf(frames[3]))).toEqual(['11..2', '1....', '...3.', '.44..']);
+    expect(states(gridOf(frames[3]))).toEqual(['ff..f', 'f....', '...f.', '.ff..']);
     expect(frames[3]?.narration).toBe(
-      'Each group of touching land gets its own number: island 1 has 4 cells, island 2 has 1 cell, island 3 has 1 cell, island 4 has 2 cells.',
+      'Each group of touching land gets its own number: island 1 has 3 cells, island 2 has 1 cell, island 3 has 1 cell, island 4 has 2 cells.',
     );
     expect(frames[4]?.output).toBe(4);
     expect(frames[4]?.narration).toBe('A');
     const w = gridOf(frames[5]);
     expect(frames[5]?.narration).toBe('W');
-    expect(w.links).toEqual([{ from: '1,1', to: '2,2', state: 'rejected', label: "diagonals don't connect" }]);
-    expect(states(w)).toEqual(['ff...', 'fx.f.', '..x..', '...ff']);
+    expect(w.links).toEqual([{ from: '2,3', to: '3,2', state: 'rejected', label: "diagonals don't connect" }]);
+    expect(states(w)).toEqual(['ff..f', 'f....', '...x.', '.fx..']);
     expect(frames[5]?.goal).toBe("diagonals don't connect");
-    expect(problem.resultDetails(ex1, 4)).toEqual(['4 islands of 4, 1, 1, 2 cells']);
+    expect(problem.resultDetails(ex1, 4)).toEqual(['4 islands of 3, 1, 1, 2 cells']);
     expect(problem.resultDetails({ grid: ['000'] }, 0)).toEqual(['no land on the map']);
     expect(problem.resultDetails({ grid: ['1'] }, 1)).toEqual(['1 island of 1 cell']);
   });
@@ -189,7 +187,7 @@ describe('number-of-islands depth-first trace (signature: ink that runs deep fir
   const frames = dfs.trace(ex1);
 
   it('scans row by row; new land starts a flood that goes deep, backing up at dead ends', () => {
-    expect(frames.map((f) => f.step).slice(0, 17)).toEqual([
+    expect(frames.map((f) => f.step).slice(0, 13)).toEqual([
       'init',
       'scan',
       'new-island',
@@ -197,15 +195,11 @@ describe('number-of-islands depth-first trace (signature: ink that runs deep fir
       'visit', // (1, 0) below
       'dead-end', // (2, 0) water
       'dead-end', // (0, 0) seen
-      'visit', // (1, 1) right of (1, 0)
-      'dead-end', // (2, 1) water
-      'visit', // (0, 1) above
-      'dead-end',
-      'dead-end',
-      'dead-end',
-      'dead-end', // (1, 1) seen, (0, 2) water, (0, 0) seen; then (1, 2) water
-      'dead-end',
-      'dead-end', // back in (0, 0): right (0, 1) seen … and so on
+      'dead-end', // (1, 1) water; back in (0, 0)
+      'visit', // (0, 1) right of (0, 0)
+      'dead-end', // (1, 1) water
+      'dead-end', // (0, 2) water
+      'dead-end', // (0, 0) seen: island 1 sealed
       'scan',
     ]);
     expect(frames[2]?.keyMoment).toEqual({ label: 'New island' });
@@ -218,11 +212,11 @@ describe('number-of-islands depth-first trace (signature: ink that runs deep fir
   });
 
   it('draws the open call path over the grid and the calls on the stack', () => {
-    const deep = frames[9]!; // visit (0, 1): path (0,0) → (1,0) → (1,1) → (0,1)
-    expect(gridOf(deep).path).toEqual({ cells: ['0,0', '1,0', '1,1', '0,1'], state: 'compare' });
-    expect(callsOf(deep).frames.map((f) => f.args)).toEqual(['0, 0', '1, 0', '1, 1', '0, 1']);
-    expect(states(gridOf(deep))).toEqual(['ra...', 'rr...', '.....', '.....']);
-    expect(labels(gridOf(deep))).toEqual(['11...', '11...', '.....', '.....']);
+    const deep = frames[8]!; // visit (0, 1): path (0,0) → (0,1), after (1,0) was finished
+    expect(gridOf(deep).path).toEqual({ cells: ['0,0', '0,1'], state: 'compare' });
+    expect(callsOf(deep).frames.map((f) => f.args)).toEqual(['0, 0', '0, 1']);
+    expect(states(gridOf(deep))).toEqual(['ra...', 'r....', '.....', '.....']);
+    expect(labels(gridOf(deep))).toEqual(['11...', '1....', '.....', '.....']);
     expect(tags(gridOf(deep))).toEqual({ '(r, c)': '0,0', '(row, col)': '0,1' });
     expect(deep.vars).toEqual([
       ['count', 1],
@@ -231,7 +225,7 @@ describe('number-of-islands depth-first trace (signature: ink that runs deep fir
       ['row', 0],
       ['col', 1],
     ]);
-    expect(deep.counter).toEqual({ label: 'cells visited', value: 4 });
+    expect(deep.counter).toEqual({ label: 'cells visited', value: 3 });
     const probe = frames[5]!;
     expect(callsOf(probe).frames.at(-1)).toMatchObject({ args: '2, 0', note: 'water', state: 'active' });
     expect(states(gridOf(probe))[2]).toBe('c....');
@@ -242,9 +236,9 @@ describe('number-of-islands depth-first trace (signature: ink that runs deep fir
     const sealed = frames.filter((f) => f.keyMoment?.label === 'Island sealed');
     expect(sealed).toHaveLength(4);
     expect(sealed[0]?.narration).toBe(
-      '(0, 1) to the right is already island 1: a dead end. Back to (0, 0). Island 1 is sealed: 4 cells.',
+      '(0, 0) to the left is already island 1: a dead end. Back to (0, 1). Island 1 is sealed: 3 cells.',
     );
-    const skip = frames[16]!;
+    const skip = frames[12]!;
     expect(skip.step).toBe('scan');
     expect(skip.narration).toBe('(0, 1) is land already marked as island 1: it was counted. Move on.');
     expect(states(gridOf(skip))[0]).toBe('oo...');
@@ -255,11 +249,11 @@ describe('number-of-islands depth-first trace (signature: ink that runs deep fir
     const last = frames.at(-1) as Frame;
     expect(last.result).toBe(4);
     expect(last.compare).toBeUndefined();
-    expect(last.counter).toEqual({ label: 'cells visited', value: 8 });
-    expect(states(gridOf(last))).toEqual(['ff...', 'ff.f.', '..f..', '...ff']);
-    expect(labels(gridOf(last))).toEqual(['11...', '11.2.', '..3..', '...44']);
+    expect(last.counter).toEqual({ label: 'cells visited', value: 7 });
+    expect(states(gridOf(last))).toEqual(['ff..f', 'f....', '...f.', '.ff..']);
+    expect(labels(gridOf(last))).toEqual(['11..2', '1....', '...3.', '.44..']);
     expect(gridOf(last).pointers).toEqual([]);
-    expect(Math.max(...frames.map((f) => callsOf(f).frames.length))).toBe(5);
+    expect(Math.max(...frames.map((f) => callsOf(f).frames.length))).toBe(3);
   });
 });
 
@@ -267,14 +261,12 @@ describe('number-of-islands breadth-first trace (signature: ripples outward)', (
   const frames = bfs.trace(ex1);
 
   it('queues the first cell, then dequeues and enqueues ring by ring', () => {
-    expect(frames.map((f) => f.step).slice(0, 11)).toEqual([
+    expect(frames.map((f) => f.step).slice(0, 9)).toEqual([
       'init',
       'scan',
       'new-island',
       'dequeue',
       'enqueue',
-      'enqueue',
-      'dequeue',
       'enqueue',
       'dequeue',
       'dequeue',
@@ -290,25 +282,25 @@ describe('number-of-islands breadth-first trace (signature: ripples outward)', (
   });
 
   it('shows ring indices growing outward and the wavefront waiting in the queue', () => {
-    const f = frames[7]!; // (1, 1) enqueued from (1, 0)
-    expect(f.narration).toBe('(1, 1) to the right is unvisited land: mark it island 1, ring 2, and queue it.');
-    expect(rings(gridOf(f))).toEqual(['01...', '12...', '.....', '.....']);
-    expect(states(gridOf(f))).toEqual(['rc...', 'an...', '.....', '.....']);
+    const f = frames[5]!; // (0, 1) enqueued from (0, 0) while (1, 0) waits
+    expect(f.narration).toBe('(0, 1) to the right is unvisited land: mark it island 1, ring 1, and queue it.');
+    expect(rings(gridOf(f))).toEqual(['01...', '1....', '.....', '.....']);
+    expect(states(gridOf(f))).toEqual(['an...', 'c....', '.....', '.....']);
     expect(queueOf(f).items.map((i) => [i.id, i.state])).toEqual([
-      ['0,1', 'default'],
-      ['1,1', 'new'],
+      ['1,0', 'default'],
+      ['0,1', 'new'],
     ]);
     expect(f.vars).toEqual([
       ['count', 1],
       ['r', 0],
       ['c', 0],
-      ['row', 1],
+      ['row', 0],
       ['col', 0],
       [
         'queue',
         [
+          [1, 0],
           [0, 1],
-          [1, 1],
         ],
       ],
     ]);
@@ -321,16 +313,16 @@ describe('number-of-islands breadth-first trace (signature: ripples outward)', (
     const sealed = frames.filter((f) => f.keyMoment?.label === 'Island sealed');
     expect(sealed).toHaveLength(4);
     expect(sealed[0]?.narration).toBe(
-      "Take (1, 1) from the front: ring 2, 2 steps from island 1's first cell. The queue is empty: island 1 is sealed, 4 cells.",
+      "Take (0, 1) from the front: ring 1, 1 step from island 1's first cell. The queue is empty: island 1 is sealed, 3 cells.",
     );
     const last = frames.at(-1) as Frame;
     expect(last.result).toBe(4);
-    expect(last.counter).toEqual({ label: 'cells visited', value: 8 });
+    expect(last.counter).toEqual({ label: 'cells visited', value: 7 });
     expect(last.compare).toEqual({
       mine: 2,
-      optimal: 5,
+      optimal: 3,
       mineLabel: 'Breadth-first · 2 cells queued at most',
-      optimalLabel: 'Depth-first · 5 calls deep',
+      optimalLabel: 'Depth-first · 3 calls deep',
     });
     expect(last.keyMoment).toEqual({ label: 'Same answer, less memory' });
   });

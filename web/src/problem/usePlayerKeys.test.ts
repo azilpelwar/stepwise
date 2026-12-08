@@ -55,3 +55,17 @@ describe('player shortcuts (FR-24..FR-28)', () => {
     expect(keyToAction(key('ArrowRight'), el('<div role="region"></div>'))).toEqual({ type: 'step-forward' });
   });
 });
+
+describe('keyToAction inside a dialog (CR-5.6)', () => {
+  it('leaves every key to an open dialog, such as the player help', () => {
+    const dialog = document.createElement('dialog');
+    const inner = document.createElement('div');
+    dialog.append(inner);
+    document.body.append(dialog);
+    const k = (key: string, shiftKey = false) => ({ key, shiftKey, altKey: false, ctrlKey: false, metaKey: false });
+    for (const e of [k(' '), k('ArrowLeft'), k('ArrowRight', true), k('Home'), k('End')]) {
+      expect(keyToAction(e, inner)).toBeNull();
+    }
+    dialog.remove();
+  });
+});

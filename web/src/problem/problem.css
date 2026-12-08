@@ -623,6 +623,33 @@
   font-size: 13px;
   color: var(--ds-text-muted);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* The player help button (CR-5.6): a small round "?" after the step count, quiet like the readout. */
+.sw-help {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  /* Overhangs the readout line instead of making the row taller (the player bar keeps its height, AC-9). */
+  margin: -4px 0;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--ds-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 200ms, color 200ms, border-color 200ms;
+}
+.sw-help:hover {
+  background: var(--ds-canvas);
+  color: var(--ds-text);
+  border-color: var(--ds-border-strong);
 }
 .sw-speed {
   appearance: auto;

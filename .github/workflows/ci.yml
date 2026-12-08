@@ -1,5 +1,5 @@
 # Every pull request runs the definition of done once: `make check` without e2e (job `check`), the web e2e split
-# across parallel jobs (job `e2e`), and a secret scan. Nothing runs twice: e2e is not repeated inside `check`, the
+# across parallel jobs (job `e2e`), the fresh-clone boot proof (job `fresh-clone`), and a secret scan. Nothing runs twice: e2e is not repeated inside `check`, the
 # merge to main does not re-run what the pull request already ran, and a new push cancels the run it replaces.
 #
 # e2e runs in the pinned Playwright image of docker-compose.e2e.yml (the one `make visual` uses locally), so EN-27
@@ -85,6 +85,24 @@ jobs:
           path: .harness/screenshots/
           if-no-files-found: ignore
           retention-days: 7
+
+  # NFR-7 / release gate: a clean clone of this pull request starts with only `docker compose up --build` and answers
+  # /health (API on APP_PORT and through nginx on WEB_PORT) within BOOT_TIMEOUT, build included (harness.env).
+  # A normal runner, not the e2e image: this is what a reviewer or the host runs. Also checks the production override
+  # (docs/DEPLOY.md): nginx published on 127.0.0.1:8080 only, the API not published.
+  fresh-clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: make fresh-clone
+        run: make fresh-clone
+      - name: Production ports (docker-compose.prod.yml)
+        run: |
+          ports=$(docker compose -f docker-compose.yml -f docker-compose.prod.yml config --format json |
+            jq -c '[.services | to_entries[] | select(.value.ports) | {svc: .key, ports: [.value.ports[] | "\(.host_ip // "0.0.0.0"):\(.published)"]}]')
+          echo "published: $ports"
+          test "$ports" = '[{"svc":"web","ports":["127.0.0.1:8080"]}]'
 
   secrets:
     runs-on: ubuntu-latest

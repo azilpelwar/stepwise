@@ -67,7 +67,7 @@ export default async function ui({ check, skip }) {
   };
 
   // EC-2 / FR-49: malformed deep links
-  const valid = b64url(JSON.stringify({ nums: [2, 7, 11, 15], target: 9 }));
+  const valid = b64url(JSON.stringify({ nums: [5, 9, 14, 20], target: 23 }));
   const fuzz = [
     ['in=garbage!!', true],
     ['in=' + b64url('not json'), true],

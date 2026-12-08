@@ -12,7 +12,7 @@ import problem from './index';
 import { MESSAGES } from './inputs';
 
 const watchOut = 'If you flip an arrow before saving the next node, the rest of the list is lost.';
-const ex1 = { head: [1, 2, 3, 4] };
+const ex1 = { head: [14, 27, 31, 48] };
 const ex1Names = { head: ['Typed', 'Bolded', 'Moved', 'Deleted'] };
 const listOf = (f: { panels: Record<string, unknown> } | undefined) => f?.panels.list as LinkedListViewState;
 const callsOf = (f: { panels: Record<string, unknown> } | undefined) => f?.panels.calls as CallStackViewState;
@@ -55,7 +55,7 @@ describe('reverse-linked-list explainer', () => {
     ],
     narration: { goal: 'G', answer: 'A', watchOut: 'W' },
   };
-  const frames = problem.explainer({ input: ex1, expected: [4, 3, 2, 1], scenario, watchOut });
+  const frames = problem.explainer({ input: ex1, expected: [48, 31, 27, 14], scenario, watchOut });
 
   it('plays Input → Goal → Answer → Watch out in 6 frames, nodes entering with names', () => {
     expect(frames.map((f) => f.chapter)).toEqual(['input', 'input', 'goal', 'answer', 'answer', 'watch-out']);
@@ -63,13 +63,13 @@ describe('reverse-linked-list explainer', () => {
     expect(frames[0]?.narration).toBe('head starts a list of edits, oldest first: 4 nodes, each pointing to the next.');
     expect(listOf(frames[0]).nodes.map((n) => n.name)).toEqual(ex1Names.head);
     expect(arrows(listOf(frames[0]))).toEqual([1, 2, 3, null]);
-    expect(frames[1]?.narration).toBe('The last node, Deleted (4), points to null: that marks the end.');
+    expect(frames[1]?.narration).toBe('The last node, Deleted (48), points to null: that marks the end.');
   });
 
   it('previews the reversed arrows as ghosts on the goal frame', () => {
     const goal = frames[2]!;
     expect(goal.narration).toBe('G');
-    expect(goal.goal).toBe('4 → 3 → 2 → 1 → null');
+    expect(goal.goal).toBe('48 → 31 → 27 → 14 → null');
     expect(listOf(goal).preview).toEqual([
       { from: 'n0', to: null },
       { from: 'n1', to: 'n0' },
@@ -82,14 +82,14 @@ describe('reverse-linked-list explainer', () => {
   it('answers with the reversed list and the output, then warns to return the old last node', () => {
     expect(arrows(listOf(frames[3]))).toEqual([null, 0, 1, 2]);
     expect(tags(listOf(frames[3]))).toEqual({ head: 3 });
-    expect(frames[4]?.output).toEqual([4, 3, 2, 1]);
+    expect(frames[4]?.output).toEqual([48, 31, 27, 14]);
     expect(frames[4]?.narration).toBe('A');
     const w = listOf(frames[5]);
     expect(frames[5]?.narration).toBe('W');
     expect(tags(w)).toEqual({ 'new head': 3, 'old head': 0 });
     expect(w.nodes.map((n) => n.state)).toEqual(['rejected', 'default', 'default', 'found']);
-    expect(problem.resultDetails(ex1, [4, 3, 2, 1], ex1Names)).toEqual([
-      '4 → 3 → 2 → 1 → null',
+    expect(problem.resultDetails(ex1, [48, 31, 27, 14], ex1Names)).toEqual([
+      '48 → 31 → 27 → 14 → null',
       'Deleted → Moved → Bolded → Typed',
     ]);
   });
@@ -120,8 +120,8 @@ describe('reverse-linked-list iterative trace (signature: flip one arrow, walk o
       'return',
     ]);
     expect(tags(listOf(frames[0]))).toEqual({ prev: -1, curr: 0 });
-    expect(frames[0]?.narration).toBe('Start with prev = null and curr = head, Typed (1). Nothing is reversed yet.');
-    expect(frames[1]?.narration).toBe('Save next = Bolded (2) first, so the rest of the list stays reachable.');
+    expect(frames[0]?.narration).toBe('Start with prev = null and curr = head, Typed (14). Nothing is reversed yet.');
+    expect(frames[1]?.narration).toBe('Save next = Bolded (27) first, so the rest of the list stays reachable.');
     expect(tags(listOf(frames[1]))).toEqual({ prev: -1, curr: 0, next: 1 });
   });
 
@@ -138,17 +138,17 @@ describe('reverse-linked-list iterative trace (signature: flip one arrow, walk o
     );
     expect(flips[0]?.keyMoment).toEqual({ label: 'First arrow flipped' });
     expect(listOf(flips[0]).nodes[0]?.nullAt).toBe('start');
-    expect(flips[1]?.narration).toBe('Point Bolded (2) back at prev, Typed (1). The rest is safe in next.');
+    expect(flips[1]?.narration).toBe('Point Bolded (27) back at prev, Typed (14). The rest is safe in next.');
     expect(flips.map((f) => f.counter.value)).toEqual([1, 2, 3, 4]);
   });
 
   it('ends on the new head with curr and next past the end', () => {
     const last = frames.at(-1) as Frame;
     expect(last.keyMoment).toEqual({ label: 'New head' });
-    expect(last.result).toEqual([4, 3, 2, 1]);
+    expect(last.result).toEqual([48, 31, 27, 14]);
     expect(tags(listOf(last))).toEqual({ prev: 3, curr: 4, next: 4 });
     expect(last.counter).toEqual({ label: 'arrows flipped', value: 4 });
-    expect(last.narration).toBe('curr is null: 4 arrows flipped. Return prev, Deleted (4), the new head.');
+    expect(last.narration).toBe('curr is null: 4 arrows flipped. Return prev, Deleted (48), the new head.');
     expect(last.compare).toBeUndefined();
   });
 
@@ -178,19 +178,19 @@ describe('reverse-linked-list recursive trace (signature: dive to the end, flip 
       'flip',
       'return',
     ]);
-    expect(callsOf(frames[3]).frames.map((f) => f.args)).toEqual(['1', '2', '3', '4']);
+    expect(callsOf(frames[3]).frames.map((f) => f.args)).toEqual(['14', '27', '31', '48']);
     expect(frames[3]?.counter).toEqual({ label: 'calls', value: 4 });
-    expect(frames[1]?.narration).toBe('Typed (1) has a next node, so first reverse the rest, starting at Bolded (2).');
+    expect(frames[1]?.narration).toBe('Typed (14) has a next node, so first reverse the rest, starting at Bolded (27).');
   });
 
   it('shows the return value one step before the pop', () => {
     const base = frames[4]!;
     expect(base.keyMoment).toEqual({ label: 'Reached the tail' });
     const top = callsOf(base).frames.at(-1);
-    expect(top).toMatchObject({ args: '4', returns: '4', state: 'active', note: 'Deleted' });
+    expect(top).toMatchObject({ args: '48', returns: '48', state: 'active', note: 'Deleted' });
     expect(callsOf(frames[5]).frames).toHaveLength(3);
     expect(callsOf(frames[5]).frames.some((f) => f.returns !== undefined)).toBe(false);
-    expect(callsOf(frames[6]).frames.at(-1)).toMatchObject({ args: '3', returns: '4' });
+    expect(callsOf(frames[6]).frames.at(-1)).toMatchObject({ args: '31', returns: '48' });
     expect(callsOf(frames[7]).frames).toHaveLength(2);
   });
 
@@ -203,7 +203,7 @@ describe('reverse-linked-list recursive trace (signature: dive to the end, flip 
     ]);
     expect(flips[0]?.keyMoment).toEqual({ label: 'Unwinding' });
     expect(flips[0]?.narration).toBe(
-      "Back in reverseList(3): point Deleted (4) back at Moved (3), then cut Moved (3)'s old arrow.",
+      "Back in reverseList(31): point Deleted (48) back at Moved (31), then cut Moved (31)'s old arrow.",
     );
     expect(tags(listOf(flips[0]))).toEqual({ head: 2, newHead: 3 });
   });
@@ -217,10 +217,10 @@ describe('reverse-linked-list recursive trace (signature: dive to the end, flip 
       mineLabel: 'Recursive · 4 calls deep',
       optimalLabel: 'Iterative · 1 call deep',
     });
-    expect(last.result).toEqual([4, 3, 2, 1]);
+    expect(last.result).toEqual([48, 31, 27, 14]);
     expect(last.counter.value).toBe(4);
     expect(callsOf(last).frames).toEqual([
-      { id: 'c0', fn: 'reverseList', args: '1', state: 'active', note: 'Typed', returns: '4' },
+      { id: 'c0', fn: 'reverseList', args: '14', state: 'active', note: 'Typed', returns: '48' },
     ]);
   });
 

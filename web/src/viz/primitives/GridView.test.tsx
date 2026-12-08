@@ -76,14 +76,14 @@ describe('grid geometry (VS-51, VS-55)', () => {
   });
 
   it('puts a link label in a lane under the cells, clear of every cell, and inside the grid width', () => {
-    const plain = grid(['11000', '11010', '00100', '00011']);
+    const plain = grid(['11001', '10000', '00010', '01100']);
     const label = "diagonals don't connect";
-    const s = grid(['11000', '11010', '00100', '00011'], {
-      links: [{ from: '1,1', to: '2,2', state: 'rejected', label }],
+    const s = grid(['11001', '10000', '00010', '01100'], {
+      links: [{ from: '2,3', to: '3,2', state: 'rejected', label }],
     });
     const g = gridGeometry(s, true, 300, [0], 0);
     expect(g.height).toBeGreaterThan(gridGeometry(plain, true, 300, [0], 0).height);
-    const at = linkLabelPlacement(g, '1,1', '2,2', label);
+    const at = linkLabelPlacement(g, '2,3', '3,2', label);
     expect(at.top).toBeGreaterThanOrEqual(cellTopOf(g, 3) + g.C);
     expect(at.left - linkLabelWidth(label) / 2).toBeGreaterThanOrEqual(0);
     expect(at.left + linkLabelWidth(label) / 2).toBeLessThanOrEqual(g.width);

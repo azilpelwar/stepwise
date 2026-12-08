@@ -54,6 +54,13 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent(FOOTER);
   });
 
+  it('links the author\'s other apps in the footer (CR-5.5)', () => {
+    renderRoute('/');
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).toHaveTextContent('More apps by Ankur Zilpelwar: zilpelwar.com');
+    expect(within(footer).getByRole('link', { name: 'zilpelwar.com' })).toHaveAttribute('href', 'https://zilpelwar.com');
+  });
+
   it('toggles the theme and remembers the choice', async () => {
     renderRoute('/');
     const nav = screen.getByRole('navigation', { name: 'Main' });

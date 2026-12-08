@@ -11,6 +11,7 @@ export function Dialog({
   title,
   children,
   footer,
+  size = 'md',
 }: {
   open: boolean;
   onClose: () => void;
@@ -18,6 +19,8 @@ export function Dialog({
   children: ReactNode;
   /** Buttons, right-aligned: secondary (Cancel) then primary. */
   footer?: ReactNode;
+  /** `lg` for reference panels (wider, body scrolls inside the viewport). */
+  size?: 'md' | 'lg';
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -33,7 +36,7 @@ export function Dialog({
       ref={ref}
       onClose={onClose}
       aria-labelledby="dialog-title"
-      className="w-full max-w-lg rounded-ds-lg border border-ds-border bg-ds-card p-0 text-ds-text backdrop:bg-black/50 open:animate-scale-in"
+      className={`w-full ${size === 'lg' ? 'max-w-2xl' : 'max-w-lg'} rounded-ds-lg border border-ds-border bg-ds-card p-0 text-ds-text backdrop:bg-black/50 open:animate-scale-in`}
     >
       <div className="flex items-center justify-between border-b border-ds-border px-6 py-4">
         <h2 id="dialog-title" className="text-lg font-medium tracking-tight">
@@ -48,7 +51,20 @@ export function Dialog({
           <Icon name="close" size={18} />
         </button>
       </div>
-      <div className="px-6 py-5">{children}</div>
+      {size === 'lg' ? (
+        // Scrolls on short screens; focusable and labelled so keyboard users can scroll it (axe scrollable-region).
+        <div
+          className="max-h-[70vh] overflow-y-auto px-6 py-5"
+          role="region"
+          aria-labelledby="dialog-title"
+          tabIndex={0}
+          data-native-keys
+        >
+          {children}
+        </div>
+      ) : (
+        <div className="px-6 py-5">{children}</div>
+      )}
       {footer && <div className="flex justify-end gap-2 border-t border-ds-border px-6 py-4">{footer}</div>}
     </dialog>
   );

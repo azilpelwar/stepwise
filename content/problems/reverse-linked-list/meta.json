@@ -41,8 +41,8 @@
   "examples": [
     {
       "label": "Example 1",
-      "input": { "head": [1, 2, 3, 4] },
-      "expected": [4, 3, 2, 1],
+      "input": { "head": [14, 27, 31, 48] },
+      "expected": [48, 31, 27, 14],
       "scenario": {
         "icon": "history",
         "title": "Replay edits newest first",
@@ -51,7 +51,7 @@
         "mapping": [["head", "edits, oldest first"], ["answer", "the undo order, newest first"]],
         "narration": {
           "goal": "Relink the edits so the history runs from Deleted back to Typed.",
-          "answer": "Undo starts at Deleted: return the list 4 → 3 → 2 → 1.",
+          "answer": "Undo starts at Deleted: return the list 48 → 31 → 27 → 14.",
           "watchOut": "Hand undo the new first edit, Deleted. Typed is now the last node."
         }
       }
