@@ -112,7 +112,7 @@ export function Catalogue() {
   ) : lastOpened ? (
     <>
       <span id={continueHintId} className="text-sm text-ds-muted">
-        {lastOpened.title}
+        Last opened: <span className="font-medium text-ds-text">{lastOpened.title}</span>
       </span>
       <LinkButton to={`/p/${lastOpened.slug}`} aria-describedby={continueHintId}>
         Continue

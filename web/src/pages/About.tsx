@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { FOOTER_TEXT } from '@/components/nav';
 import { Card, DataTable, Icon, IconWell, Kbd, PageShell, type Column, type IconName } from '@/components/ui';
-import { buildDocsFromEnv, type BuildDoc } from '@/lib/buildLinks';
 import { ArrayView } from '@/viz/primitives';
 import type { ArrayViewState } from '@/viz/engine/schemas/array';
 import type { VisualState } from '@/viz/engine/types';
@@ -172,30 +171,6 @@ function LegendVisual({ view }: { view: ArrayViewState }) {
   );
 }
 
-/* ---------- How Stepwise was built (FR-44) ---------- */
-
-function BuildDocItem({ doc }: { doc: BuildDoc }) {
-  const name = <code className="font-mono text-[13.5px]">{doc.path}</code>;
-  return (
-    <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
-      {doc.href ? (
-        <a
-          href={doc.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-ds-accent-text underline-offset-4 hover:underline"
-        >
-          {name}
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      ) : (
-        <span className="text-ds-text">{name}</span>
-      )}
-      <span className="text-sm text-ds-muted">{doc.label}</span>
-    </li>
-  );
-}
-
 /* ---------- Page ---------- */
 
 function Section({
@@ -223,9 +198,6 @@ function Section({
 }
 
 export function About() {
-  const docs = buildDocsFromEnv();
-  const linked = docs.some((d) => d.href);
-
   return (
     <PageShell
       title="About Stepwise"
@@ -296,28 +268,6 @@ export function About() {
                 <p className="text-[13px] text-ds-muted">{item.cue}</p>
               </div>
             </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="about-built" title="How Stepwise was built">
-        <div className="max-w-3xl space-y-3">
-          <p>
-            Stepwise was built by AI coding agents working inside an agent harness, with a human setting the direction.
-            The work started from a written specification, which the agents turned into a plan of small slices. Each
-            slice was built tests first and then checked by an independent reviewer agent before it was committed. Most
-            of the build ran in auto mode, where an orchestrating agent stood in for the human between steps and logged
-            every decision it made.
-          </p>
-          <p className="text-sm text-ds-muted">
-            {linked
-              ? 'The documents from that build, in the public repository:'
-              : 'The documents from that build, in the repository:'}
-          </p>
-        </div>
-        <ul className="mt-2 max-w-3xl divide-y divide-ds-border border-y border-ds-border">
-          {docs.map((doc) => (
-            <BuildDocItem key={doc.path} doc={doc} />
           ))}
         </ul>
       </Section>

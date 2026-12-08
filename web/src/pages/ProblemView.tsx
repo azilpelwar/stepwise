@@ -13,7 +13,7 @@ import { useStoredSet } from '@/hooks/useStoredSet';
 import { PERF_MARKS, markAfterPaint } from '@/lib/perf';
 import { STORAGE_KEYS, addToSet, getString, hasInSet, removeFromSet, setString } from '@/lib/storage';
 import { chapterStartIndices, clampFrame, keyMomentIndices } from '@/viz/engine/player';
-import { parseSpeed, type Speed } from '@/viz/engine/timing';
+import { EXPLAINER_MOTION_SPEED, explainerHoldMs, parseSpeed, type Speed } from '@/viz/engine/timing';
 import type { Frame, Json, ProblemInput, Scenario as EngineScenario } from '@/viz/engine/types';
 import { VizSettingsContext, describeFrame, type VizSettings } from '@/viz/primitives';
 import { formatValue } from '@/viz/primitives/format';
@@ -201,6 +201,7 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
     [traceFrames, module.leadPanel],
   );
   const keyMoments = useMemo(() => keyMomentIndices(traceFrames), [traceFrames]);
+  const explHolds = useMemo(() => explFrames.map((f) => explainerHoldMs(f.narration)), [explFrames]);
   const p1 = usePlayer(
     {
       key: `${selKey}|${explLoad.nonce}`,
@@ -209,6 +210,7 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
       holds: [],
       index: explLoad.index,
       autoplay: explLoad.autoplay,
+      frameMs: explHolds,
     },
     { speed: 1, speedLocked: true },
   );
@@ -571,9 +573,10 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
     />
   );
 
-  // Page-wide viz settings (VS-36): reduced motion makes every viz transition and effect instant; Stage 1 runs at 1×.
+  // Page-wide viz settings (VS-36): reduced motion makes every viz transition and effect instant; Stage 1 motions run at the
+  // explainer pace (D-047).
   const theme = useSyncExternalStore(subscribeTheme, getAppliedTheme, () => 'light' as const);
-  const vizSpeed = stage === 1 ? 1 : p2.player.speed;
+  const vizSpeed = stage === 1 ? EXPLAINER_MOTION_SPEED : p2.player.speed;
   const vizSettings = useMemo<VizSettings>(
     () => ({ speed: vizSpeed, reducedMotion: reduced, theme }),
     [vizSpeed, reduced, theme],

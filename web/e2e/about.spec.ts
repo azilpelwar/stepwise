@@ -1,22 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
-import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 // Reduced motion: axe measures contrast mid-animation otherwise (page fade-in, 300 ms theme transition).
 test.use({ reducedMotion: 'reduce' });
 
 const SHOTS = '../.harness/screenshots';
-const REPO = process.env.VITE_REPO_URL || 'https://github.com/azilpelwar/stepwise';
-// FR-44: docs/auto/REPORT.md is linked only when it exists at build time (vite.config.ts VITE_HAS_REPORT).
-const HAS_REPORT = existsSync(new URL('../../docs/auto/REPORT.md', import.meta.url));
-const DOC_PATHS = [
-  'SPEC.md',
-  'docs/PLAN.md',
-  'docs/DECISIONS.md',
-  'docs/design/prototype-two-sum.html',
-  ...(HAS_REPORT ? ['docs/auto/REPORT.md'] : []),
-];
-
 async function expectAxeClean(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
@@ -27,8 +15,8 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
   await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
 }
 
-test.describe('About (FR-43, FR-44, AC-10)', () => {
-  test('main flow: open About from the nav, every section, build links; axe; screenshot', async ({ page }) => {
+test.describe('About (FR-43)', () => {
+  test('main flow: open About from the nav, every section; axe; screenshot', async ({ page }) => {
     await setTheme(page, 'light');
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
@@ -40,7 +28,6 @@ test.describe('About (FR-43, FR-44, AC-10)', () => {
       'How a problem works',
       'Player shortcuts',
       'What the colours and marks mean',
-      'How Stepwise was built',
       'Credits and disclaimer',
       'Licence',
     ]) {
@@ -57,14 +44,7 @@ test.describe('About (FR-43, FR-44, AC-10)', () => {
       await expect(legend.locator(`[data-legend="${state}"] .viz-cell[data-state="${state}"]`).first()).toBeVisible();
     }
 
-    const built = page.getByRole('region', { name: 'How Stepwise was built' });
-    const links = built.getByRole('link');
-    await expect(links).toHaveCount(DOC_PATHS.length);
-    for (const [i, path] of DOC_PATHS.entries()) {
-      await expect(links.nth(i)).toHaveAttribute('href', `${REPO}/blob/main/${path}`);
-      await expect(links.nth(i)).toHaveAttribute('rel', 'noopener noreferrer');
-      await expect(links.nth(i)).toHaveAttribute('target', '_blank');
-    }
+    await expect(page.getByRole('heading', { name: 'How Stepwise was built' })).toHaveCount(0);
 
     await expectAxeClean(page);
     await page.screenshot({ path: `${SHOTS}/about.png`, fullPage: true });

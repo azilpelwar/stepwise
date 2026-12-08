@@ -1,11 +1,24 @@
 # Changelog
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
-versions follow [Semantic Versioning](https://semver.org/). No change requests (CR-n) were raised during this build.
+versions follow [Semantic Versioning](https://semver.org/). Change requests after 0.1.0 are CR-1 onward.
 
 ## [Unreleased]
 
-Nothing yet beyond 0.1.0.
+### Changed
+
+- **CR-1** Stage 1 explainer plays slower: each frame stays up long enough to read its narration (2.4–6 s instead of
+  0.9 s) and its motions run at the 0.5× durations (D-047). Stage 2 timing unchanged. No migration, no API change.
+- **CR-3** Primary buttons ("Reveal solution", Play, kit primary `Button`/`LinkButton`) darken to the new
+  `--ds-accent-hover` on hover instead of turning grey with unreadable text; pressed buttons keep their fill on
+  hover (D-049).
+- **CR-4** The top-left brand links to the home page; the catalogue's Continue hint reads "Last opened: <title>"
+  (D-050).
+
+### Removed
+
+- **CR-2** The About page's "How Stepwise was built" section (FR-44, AC-10), with its `VITE_REPO_URL` and
+  `docs/auto` build config (D-048). No migration, no API change.
 
 ## [0.1.0] - 2026-12-07
 

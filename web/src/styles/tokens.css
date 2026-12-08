@@ -26,6 +26,7 @@
   --ds-accent-soft: #eff6ff;
   --ds-accent-soft-strong: #dbeafe;
   --ds-accent-border: #bfdbfe;
+  --ds-accent-hover: #1d4ed8; /* primary fill on hover: darker accent, white text stays ≥ 4.5:1 in both themes */
 
   /* Semantic: the only other saturated colours. Success / positive change, error / negative change. */
   --ds-success: #047857;

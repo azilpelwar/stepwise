@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   BASE_FRAME_MS,
   EASING,
+  EXPLAINER_MIN_MS,
+  explainerHoldMs,
   KEY_MOMENT_HOLD,
   MOTION_MS,
   frameInterval,
@@ -92,5 +94,21 @@ describe('speed parsing (FR-34)', () => {
     expect(parseSpeed('fast')).toBe(1);
     expect(isSpeed(4)).toBe(true);
     expect(isSpeed(8)).toBe(false);
+  });
+});
+
+describe('Stage 1 explainer pace (D-047)', () => {
+  it('holds short narrations for the minimum, slower than a 1× Stage 2 frame', () => {
+    expect(explainerHoldMs('')).toBe(EXPLAINER_MIN_MS);
+    expect(explainerHoldMs('Return [0, 1].')).toBe(EXPLAINER_MIN_MS);
+    expect(EXPLAINER_MIN_MS).toBeGreaterThan(BASE_FRAME_MS * 2);
+  });
+
+  it('adds reading time per word for longer narrations', () => {
+    const ten = 'one two three four five six seven eight nine ten';
+    const twenty = `${ten} ${ten}`;
+    expect(explainerHoldMs(ten)).toBe(1200 + 10 * 220);
+    expect(explainerHoldMs(twenty)).toBe(1200 + 20 * 220);
+    expect(explainerHoldMs(`  ${ten}  `)).toBe(explainerHoldMs(ten));
   });
 });

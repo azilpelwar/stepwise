@@ -88,7 +88,9 @@
   color: var(--viz-on-accent);
 }
 .sw-btn.sw-pri:hover:not(:disabled) {
-  opacity: 0.9;
+  /* Beats `.sw-btn:hover` (canvas fill), which left white text on a light-grey fill. */
+  background: var(--ds-accent-hover);
+  border-color: var(--ds-accent-hover);
 }
 .sw-btn.sw-ghost {
   border-color: transparent;
@@ -97,6 +99,10 @@
   color: var(--ds-accent-text);
   border-color: var(--ds-accent-border);
   background: var(--ds-accent-soft);
+}
+.sw-btn[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent-soft-strong);
 }
 .sw-btn.sw-sm {
   min-height: 32px;
@@ -609,7 +615,8 @@
   margin: 0 6px;
 }
 .sw-pb.sw-play:hover:not(:disabled) {
-  opacity: 0.9;
+  /* Beats `.sw-pb:hover` (canvas fill), which left white text on a light-grey fill. */
+  background: var(--ds-accent-hover);
 }
 .sw-read {
   margin-left: auto;

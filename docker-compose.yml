@@ -51,12 +51,6 @@ services:
   web:
     build:
       context: ./web
-      # FR-44: the About page links docs/auto/REPORT.md only when it exists at build time.
-      additional_contexts:
-        autodocs: ./docs/auto
-      args:
-        # FR-44 repository links. Set VITE_REPO_URL= (empty) to show file names without links.
-        VITE_REPO_URL: ${VITE_REPO_URL-https://github.com/azilpelwar/stepwise}
     environment:
       # NFR-7: address (or CIDR) of the host's reverse proxy. nginx trusts X-Forwarded-For only from it, so each visitor
       # behind that proxy gets their own rate-limit bucket instead of sharing the proxy's (docs/REDTEAM.md A-2).

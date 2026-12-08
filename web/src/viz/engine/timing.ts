@@ -12,6 +12,21 @@ export const SPEED_FACTOR: Record<Speed, number> = { 0.5: 1.6, 1: 1, 2: 0.5, 4: 
 
 /** FR-29: 1× = 900 ms per frame. */
 export const BASE_FRAME_MS = 900;
+/**
+ * Stage 1 explainer pace (D-047). Each frame stays up long enough to read its narration: a fixed lead time plus a
+ * per-word reading time, never less than the minimum. Explainer motions run at the 0.5× durations.
+ */
+export const EXPLAINER_MIN_MS = 2400;
+export const EXPLAINER_LEAD_MS = 1200;
+export const EXPLAINER_MS_PER_WORD = 220;
+export const EXPLAINER_MOTION_SPEED: Speed = 0.5;
+
+/** How long Stage 1 autoplay stays on an explainer frame with this narration. */
+export function explainerHoldMs(narration: string): number {
+  const words = narration.trim() ? narration.trim().split(/\s+/).length : 0;
+  return Math.max(EXPLAINER_MIN_MS, EXPLAINER_LEAD_MS + words * EXPLAINER_MS_PER_WORD);
+}
+
 /** FR-31: autoplay holds a key-moment frame for 2.5× the frame duration. */
 export const KEY_MOMENT_HOLD = 2.5;
 /** VS-30: one easing everywhere; no bounce or overshoot. */

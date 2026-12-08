@@ -90,13 +90,13 @@ describe('Catalogue', () => {
       expect(screen.queryByRole('link', { name: 'Continue' })).not.toBeInTheDocument();
     });
 
-    it('offers "Continue" with the muted title when lastOpened names a known problem (D-027)', async () => {
+    it('offers "Continue" labelled "Last opened: <title>" when lastOpened names a known problem (D-027, D-050)', async () => {
       localStorage.setItem('stepwise.lastOpened', 'valid-parentheses');
       renderRoute('/');
       await loaded();
       const cont = screen.getByRole('link', { name: 'Continue' });
       expect(cont).toHaveAttribute('href', '/p/valid-parentheses');
-      expect(cont).toHaveAccessibleDescription('Valid Parentheses');
+      expect(cont).toHaveAccessibleDescription('Last opened: Valid Parentheses');
     });
 
     it('falls back to "Start with Two Sum" when lastOpened is unknown', async () => {
