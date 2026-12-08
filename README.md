@@ -113,10 +113,6 @@ requirements:
   `docker-compose.prod.yml` so port 8080 is bound to `127.0.0.1` (reachable only through the host proxy) and the API
   port is not published; nginx trusts `X-Forwarded-For` only from `HOST_PROXY_CIDR` (default `172.30.240.1/32`).
   Exact steps: [`docs/DEPLOY.md`](docs/DEPLOY.md).
-- **NFR-7, AC-6 (`worked-around`, B-1):** in the build sandbox `npm ci` fails inside `docker build`
-  (TLS-intercepting proxy), so the images were built from host build output and started with `--no-build`; the
-  committed Dockerfiles and the 180 s fresh-clone deadline are unproven there. CI now runs `make fresh-clone` on a
-  normal runner (job `fresh-clone`, CR-5.7); the rows close when that job passes.
 - **S-14 (`missing`):** not yet served at stepwise.zilpelwar.com; deploying behind the host proxy is a human step
   ([`docs/DEPLOY.md`](docs/DEPLOY.md)).
 - **AC-9, VS-60 (`partial`):** the Two Sum prototype diff passes its thresholds; awaiting human sign-off of
@@ -124,8 +120,6 @@ requirements:
 - **P11 (`partial`):** the two-row approach's exit animation is unit-tested but not yet observed in a browser.
 - **NFR-1 (`partial`):** budgets met under emulation (catalogue interactive 1773 ms, first frame ≤ 569 ms), not on a
   real mid-range phone over 4G.
-- **NFR-8 (`partial`):** ports 3000/8080 and `/health` verified (healthy in 7 s) on images built from host output;
-  the 180 s deadline including the build is unmeasured (B-1).
 - **CT-2, CT-3, CT-4, CT-6, CT-7 (`partial`):** length and shape limits are machine-checked; scenario fit, edge
   explanations, original names and text, and hints that do not name the technique need a human read.
 - **CT-8 (`partial`):** titles, numbers and `leetcodeUrl` match the spec's headings; not compared with leetcode.com

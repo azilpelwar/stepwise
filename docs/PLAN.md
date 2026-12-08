@@ -165,6 +165,6 @@ Checklist:
 - [x] CR-5.4 "Not affiliated with LeetCode." in Credits — About — test About.test.tsx "says plainly"
 - [x] CR-5.5 Footer link to zilpelwar.com — AppLayout — test AppLayout.test.tsx "links the author's other apps"
 - [x] CR-5.6 Help panel from "?" on the player; About pointer — Problem player, About — test PlayerHelp.test.tsx, e2e/problem-player.spec.ts "the "?" on the player opens the help panel"
-- [ ] CR-5.7 `make fresh-clone` in CI on a normal runner — CI — job `fresh-clone` (ticks when it passes on the PR)
+- [x] CR-5.7 `make fresh-clone` in CI on a normal runner — CI — job `fresh-clone` (passed on PR 15, 2026-12-08)
 - [x] CR-5.8 Host-proxy steps + loopback-only 8080 — docs/DEPLOY.md, docker-compose.prod.yml — CI job `fresh-clone` "Production ports" step; sandbox check D-054
 - [x] CR-5.9 Spec audit counts updated — docs/SPEC-AUDIT.md — `make spec-audit`
