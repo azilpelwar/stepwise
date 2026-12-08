@@ -133,10 +133,10 @@ describe('invert-binary-tree explainer', () => {
   });
 
   it('reads correctly without a scenario and uses the §9 watch-out line', () => {
-    const custom = problem.explainer({ input: { root: [2, 1, 3] }, expected: [2, 3, 1], scenario: null, watchOut });
+    const custom = problem.explainer({ input: { root: [6, 4, 9] }, expected: [6, 9, 4], scenario: null, watchOut });
     expect(custom[0]?.narration).toBe('root is the top of a binary tree of 3 nodes on 2 levels.');
     expect(custom[1]?.narration).toBe(
-      'Each node has a left and a right child, or null. node 2 has node 1 on the left and node 3 on the right.',
+      'Each node has a left and a right child, or null. node 6 has node 4 on the left and node 9 on the right.',
     );
     expect(custom.at(-1)?.narration).toBe("Every level flips, not just the root's children.");
   });

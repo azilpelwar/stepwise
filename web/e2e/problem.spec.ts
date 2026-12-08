@@ -343,10 +343,10 @@ test.describe('Problem: Flow B, custom input (FR-40, FR-41, EC-8, EC-9, EC-23)',
     await expect(panel.getByRole('alert').first()).toContainText('exactly one pair');
     await expect(page.getByTestId('problem-bar')).toContainText('Example 1');
 
-    await nums.fill('2, 7, 11, 15');
-    await target.fill('9');
+    await nums.fill('5, 9, 14, 20');
+    await target.fill('23');
     await panel.getByRole('button', { name: 'Run' }).click();
-    await expect(page.getByTestId('problem-bar')).toContainText('Custom · nums = [2, 7, 11, 15], target = 9 → [0, 1]');
+    await expect(page.getByTestId('problem-bar')).toContainText('Custom · nums = [5, 9, 14, 20], target = 23 → [1, 2]');
     await expect(readout(page)).toHaveText(/^Step 1 of/);
     await expect(page).toHaveURL(/in=/);
     // EC-23: no scenario strip and no names, narration still present.
@@ -356,7 +356,7 @@ test.describe('Problem: Flow B, custom input (FR-40, FR-41, EC-8, EC-9, EC-23)',
 
     // The custom input survives a reload through the URL.
     await page.reload();
-    await expect(page.getByTestId('problem-bar')).toContainText('Custom · nums = [2, 7, 11, 15]');
+    await expect(page.getByTestId('problem-bar')).toContainText('Custom · nums = [5, 9, 14, 20]');
   });
 
   test('EC-6: the largest allowed input fits at 1024px without horizontal scroll', async ({ page }) => {

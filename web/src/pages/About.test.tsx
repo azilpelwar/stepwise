@@ -1,10 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '@/test/render';
-import { VISUAL_STATES } from '@/viz/engine/types';
-
-const FOOTER =
-  'Not affiliated with LeetCode. Problem summaries, examples and scenarios are original. Solutions are MIT licensed.';
 
 /** /about is a lazy route (NFR-1): wait for its chunk before asserting. */
 async function renderAbout() {
@@ -24,8 +20,7 @@ describe('About (FR-43)', () => {
     for (const name of [
       'What Stepwise is',
       'How a problem works',
-      'Player shortcuts',
-      'What the colours and marks mean',
+      'How Stepwise was built',
       'Credits and disclaimer',
       'Licence',
     ]) {
@@ -43,42 +38,35 @@ describe('About (FR-43)', () => {
     expect(within(nav).getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('lists the player shortcuts exactly as FR-24..FR-28 name the keys', async () => {
+  it('points to the player help panel in one line instead of listing shortcuts and the legend (CR-5.6)', async () => {
     await renderAbout();
-    const table = within(section('Player shortcuts')).getByRole('table', { name: 'Player keyboard shortcuts' });
-    const rows = within(table).getAllByRole('row').slice(1);
-    const keys = rows.map((r) => [...r.querySelectorAll('td')[0]!.querySelectorAll('kbd')].map((k) => k.textContent));
-    expect(keys).toEqual([['Space'], ['←', '→'], ['Home', 'End'], ['Shift', '←', 'Shift', '→'], ['←', '→']]);
-    expect(rows[0]).toHaveTextContent(/Play or pause/);
-    expect(rows[3]).toHaveTextContent(/key moment/);
-    expect(rows[4]).toHaveTextContent(/scrubber/);
+    expect(screen.queryByRole('heading', { name: 'Player shortcuts' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'What the colours and marks mean' })).toBeNull();
+    expect(screen.queryByRole('table', { name: 'Player keyboard shortcuts' })).toBeNull();
+    expect(screen.getByTestId('about-help-pointer')).toHaveTextContent(
+      'Player shortcuts and what the colours and marks mean are in the help panel: press the ? button',
+    );
   });
 
-  it('draws all nine §6.1 states with the real ArrayView, plus a pointer tag and a range band', async () => {
+  it('says how Stepwise was built in two sentences, links the repo and lists no build documents (CR-5.3)', async () => {
     await renderAbout();
-    const legend = section('What the colours and marks mean');
-    for (const state of VISUAL_STATES) {
-      const item = legend.querySelector(`[data-legend="${state}"]`);
-      expect(item, state).not.toBeNull();
-      expect(item!).toHaveTextContent(state);
-      expect(item!.querySelector(`.viz-cell[data-state="${state}"]`), state).not.toBeNull();
-    }
-    expect(legend.querySelector('[data-legend="found"] [data-cue="check"]')).not.toBeNull();
-    expect(legend.querySelector('[data-legend="ghost"] [data-cue="best"]')).not.toBeNull();
-    expect(legend.querySelector('[data-legend="range"] .viz-range[data-state="range"]')).not.toBeNull();
-    const ptrs = legend.querySelectorAll('[data-legend="pointer"] .viz-ptr');
-    expect([...ptrs].map((p) => p.textContent)).toEqual(['i', 'j']);
-    expect(ptrs[0]).toHaveAttribute('data-primary', 'true');
+    const built = section('How Stepwise was built');
+    const text = built.querySelector('p')!.textContent!.replace(' (opens in a new tab)', '');
+    expect(text).toBe(
+      'Stepwise was built by coding agents inside Ankur Zilpelwar’s agent harness, working from a written spec. ' +
+        'Ankur set the direction and reviewed the work; the code is on GitHub.',
+    );
+    expect(within(built).getByRole('link', { name: /on GitHub/ })).toHaveAttribute(
+      'href',
+      'https://github.com/azilpelwar/stepwise',
+    );
+    expect(within(built).queryByRole('list')).toBeNull();
+    expect(built.querySelectorAll('code')).toHaveLength(0);
   });
 
-  it('shows the FR-2 disclaimer and the MIT licence', async () => {
+  it('says plainly "Not affiliated with LeetCode." in Credits, and shows the MIT licence (CR-5.4)', async () => {
     await renderAbout();
-    expect(within(section('Credits and disclaimer')).getByText(FOOTER)).toBeInTheDocument();
+    expect(within(section('Credits and disclaimer')).getByText('Not affiliated with LeetCode.')).toBeInTheDocument();
     expect(section('Licence')).toHaveTextContent(/MIT licence/);
-  });
-
-  it('has no "How Stepwise was built" section (D-048)', async () => {
-    await renderAbout();
-    expect(screen.queryByRole('heading', { name: 'How Stepwise was built' })).toBeNull();
   });
 });

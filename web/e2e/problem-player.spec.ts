@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -49,6 +50,33 @@ test.describe('Player controls (reduced motion)', () => {
     await expect(play(page)).toHaveText(/Pause/);
     await page.keyboard.press('Space');
     await expect(play(page)).toHaveText(/Play/);
+  });
+
+  test('the "?" on the player opens the help panel: shortcuts and legend, keys stay in the dialog, Esc closes (CR-5.6)', async ({
+    page,
+  }) => {
+    await skipAutoplay(page);
+    await page.goto('/p/two-sum');
+    await expect(readout(page)).toHaveText(/^Step 1 of/);
+    const help = page.getByTestId('player').first().getByRole('button', { name: 'Player help' });
+    await help.click();
+    const dialog = page.getByRole('dialog', { name: 'Player help' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('table', { name: 'Player keyboard shortcuts' }).locator('tbody tr')).toHaveCount(5);
+    for (const state of ['default', 'active', 'compare', 'range', 'done', 'found', 'rejected', 'ghost', 'new']) {
+      await expect(dialog.locator(`[data-legend="${state}"] .viz-cell[data-state="${state}"]`).first()).toBeVisible();
+    }
+    const axe = await new AxeBuilder({ page }).include('dialog').analyze();
+    const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
+    // Arrow keys inside the dialog do not move the player behind it.
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page)).toHaveText(/^Step 1 of/);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(help).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(readout(page)).toHaveText(/^Step 2 of/);
   });
 
   test('typing a space in the Custom field leaves the step and play state alone (FR-24)', async ({ page }) => {

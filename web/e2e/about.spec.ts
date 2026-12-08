@@ -26,25 +26,28 @@ test.describe('About (FR-43)', () => {
     for (const name of [
       'What Stepwise is',
       'How a problem works',
-      'Player shortcuts',
-      'What the colours and marks mean',
+      'How Stepwise was built',
       'Credits and disclaimer',
       'Licence',
     ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
 
-    const table = page.getByRole('table', { name: 'Player keyboard shortcuts' });
-    await expect(table.locator('tbody tr')).toHaveCount(5);
-    await expect(table.locator('tbody tr').first().locator('kbd')).toHaveText(['Space']);
-
-    // Legend: the nine states drawn by the real ArrayView.
-    const legend = page.getByRole('region', { name: 'What the colours and marks mean' });
-    for (const state of ['default', 'active', 'compare', 'range', 'done', 'found', 'rejected', 'ghost', 'new']) {
-      await expect(legend.locator(`[data-legend="${state}"] .viz-cell[data-state="${state}"]`).first()).toBeVisible();
-    }
-
-    await expect(page.getByRole('heading', { name: 'How Stepwise was built' })).toHaveCount(0);
+    // CR-5: shortcuts and legend moved to the player's help panel; About keeps one pointer line.
+    await expect(page.getByRole('table', { name: 'Player keyboard shortcuts' })).toHaveCount(0);
+    await expect(page.getByTestId('about-help-pointer')).toContainText('press the ? button');
+    const built = page.getByRole('region', { name: 'How Stepwise was built' });
+    await expect(built.getByRole('link', { name: /on GitHub/ })).toHaveAttribute(
+      'href',
+      'https://github.com/azilpelwar/stepwise',
+    );
+    await expect(built.getByRole('listitem')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Credits and disclaimer' })).toContainText(
+      'Not affiliated with LeetCode.',
+    );
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toContainText('More apps by Ankur Zilpelwar: zilpelwar.com');
+    await expect(footer.getByRole('link', { name: 'zilpelwar.com' })).toHaveAttribute('href', 'https://zilpelwar.com');
 
     await expectAxeClean(page);
     await page.screenshot({ path: `${SHOTS}/about.png`, fullPage: true });
@@ -73,7 +76,7 @@ test.describe('About (FR-43)', () => {
     await page.goto('/about');
     await expect(page.getByRole('heading', { level: 1, name: 'About Stepwise' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Licence' })).toBeVisible();
-    await expect(page.getByRole('table', { name: 'Player keyboard shortcuts' }).locator('tbody tr')).toHaveCount(5);
+    await expect(page.getByTestId('about-help-pointer')).toBeVisible();
     const html = page.locator('html');
     const before = await html.getAttribute('data-theme');
     const after = before === 'dark' ? 'light' : 'dark';

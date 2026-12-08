@@ -46,8 +46,21 @@ No login or logout.
 
 ## About (`/about`) — FR-43
 
-Sections: what Stepwise is; how a problem works; player shortcuts table; visual-state legend rendered with the real
-primitives; credits and disclaimer; licence. ("How Stepwise was built", FR-44, was removed: D-048.) No loading/empty/error states (static).
+Sections: what Stepwise is; how a problem works (ends with one line pointing to the player help panel); how Stepwise
+was built (two sentences and a link to the repository, CR-5.3); credits and disclaimer (opens with "Not affiliated
+with LeetCode."); licence. No loading/empty/error states (static). The player shortcuts table and the visual-state
+legend moved to the player help panel (CR-5.6, D-053).
+
+## Player help panel (CR-5.6)
+
+A round "?" button after the player's step count, in both stages, opens a `Dialog` titled "Player help": the
+FR-24..FR-28 shortcut table and the §6.1 legend drawn with the real `ArrayView`. Esc or Close shuts it and focus
+returns to the "?". Keys pressed inside the dialog never move the player.
+
+## Footer (every screen)
+
+The FR-2 sentence word for word, then "More apps by Ankur Zilpelwar: zilpelwar.com" (link to https://zilpelwar.com,
+CR-5.5).
 
 ## Route errors
 

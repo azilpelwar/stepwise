@@ -52,17 +52,17 @@
     },
     {
       "label": "Example 2",
-      "input": { "intervals": [[2, 4], [4, 7]] },
-      "expected": [[2, 7]],
+      "input": { "intervals": [[3, 6], [6, 9]] },
+      "expected": [[3, 9]],
       "scenario": {
         "icon": "hotel",
         "title": "Back-to-back hotel bookings",
-        "story": "One guest checks out on day 4 as the next checks in. The room is busy from day 2 to 7.",
+        "story": "One guest checks out on day 6 as the next checks in. The room is busy from day 3 to 9.",
         "mapping": [["intervals", "bookings as [check-in day, check-out day]"], ["answer", "when the room is busy"]],
         "narration": {
           "goal": "Join bookings that overlap or touch into one busy stretch for the room.",
-          "answer": "Check-out and check-in both fall on day 4, so the room is busy from day 2 to day 7.",
-          "watchOut": "Day 4 is the end of one booking and the start of the next: touching bookings still merge."
+          "answer": "Check-out and check-in both fall on day 6, so the room is busy from day 3 to day 9.",
+          "watchOut": "Day 6 is the end of one booking and the start of the next: touching bookings still merge."
         }
       }
     },

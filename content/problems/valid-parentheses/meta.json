@@ -5,7 +5,7 @@
   "pattern": "stack-linked-list",
   "sortOrder": 1,
   "hint": "When you meet a closing bracket, which opening bracket is the only one it's allowed to match?",
-  "watchOut": "Brackets must close in the reverse order they opened. Crossing pairs like ([)] are invalid.",
+  "watchOut": "Brackets must close in the reverse order they opened. Crossing pairs like [{]} are invalid.",
   "io": {
     "inputs": [
       { "name": "s", "type": "string", "description": "The brackets to check, using only ( ) [ ] { }." }
@@ -51,19 +51,19 @@
         "narration": {
           "goal": "Each bracket the formatter kept must be closed by its own kind, innermost first.",
           "answer": "The [ ] and the { } both close inside the ( ): the brackets balance, so return true.",
-          "watchOut": "Had the formatter kept ([)], the ) would close ( while [ is still open: crossing pairs fail."
+          "watchOut": "Had the formatter kept [{]}, the ] would close [ while { is still open: crossing pairs fail."
         }
       }
     },
     {
       "label": "Example 2",
-      "input": { "s": "([)]" },
+      "input": { "s": "[{]}" },
       "expected": false,
       "scenario": {
         "icon": "box",
         "title": "Close the boxes in order",
         "story": "Packing boxes: you opened a large box, then a small one inside. You must close the small one first.",
-        "mapping": [["s", "( opens the large box, [ the small one"], ["answer", "whether every box closes in order"]],
+        "mapping": [["s", "[ opens the large box, { the small one"], ["answer", "whether every box closes in order"]],
         "narration": {
           "goal": "Close each box with its own lid, and the inner box before the outer one.",
           "answer": "The large box is closed while the small one inside is still open: return false.",
@@ -83,7 +83,7 @@
         "narration": {
           "goal": "Every call that was opened needs its own ) before the line ends.",
           "answer": "Two calls are still open when the line ends: return false.",
-          "watchOut": "Even with a ) for every (, a line like ([)] fails: the pairs cross."
+          "watchOut": "Even with a closer for every opener, a line like [{]} fails: the pairs cross."
         }
       }
     }

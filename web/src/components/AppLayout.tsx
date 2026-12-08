@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { APP_NAME, FOOTER_TEXT, NAV } from '@/components/nav';
+import { APP_NAME, AUTHOR_NAME, AUTHOR_SITE, FOOTER_TEXT, NAV } from '@/components/nav';
 import { AppShell } from '@/components/ui';
 
 export function AppLayout() {
@@ -20,7 +20,17 @@ export function AppLayout() {
           {content}
         </Link>
       )}
-      footer={<p>{FOOTER_TEXT}</p>}
+      footer={
+        <>
+          <p>{FOOTER_TEXT}</p>
+          <p>
+            More apps by {AUTHOR_NAME}:{' '}
+            <a href={AUTHOR_SITE.href} className="text-ds-accent-text underline underline-offset-4">
+              {AUTHOR_SITE.label}
+            </a>
+          </p>
+        </>
+      }
     >
       <Outlet />
     </AppShell>

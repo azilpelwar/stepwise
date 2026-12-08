@@ -59,7 +59,7 @@ describe('longest-common-subsequence model', () => {
       expect(pairs[k]![0]).toBeGreaterThan(pairs[k - 1]![0]);
       expect(pairs[k]![1]).toBeGreaterThan(pairs[k - 1]![1]);
     }
-    expect(crossingPairs('abc', 'xyz', [])).toBeNull();
+    expect(crossingPairs('kiwi', 'plum', [])).toBeNull();
     expect(crossingPairs('flower', 'follow', pairs)).not.toBeNull();
   });
 });
@@ -115,8 +115,8 @@ describe('longest-common-subsequence explainer', () => {
   });
 
   it('reads correctly without a scenario, also with nothing in common or empty strings (EC-7, EC-23)', () => {
-    const none = lcs.explainer({ input: { text1: 'abc', text2: 'xyz' }, expected: 0, scenario: null, watchOut });
-    expect(none[0]?.narration).toBe('text1 = "abc", 3 characters.');
+    const none = lcs.explainer({ input: { text1: 'kiwi', text2: 'plum' }, expected: 0, scenario: null, watchOut });
+    expect(none[0]?.narration).toBe('text1 = "kiwi", 4 characters.');
     expect(none[3]?.narration).toBe('No character of text1 appears in text2, so not a single line can be drawn.');
     expect(none.at(-1)?.chapter).toBe('watch-out');
     const empty = lcs.explainer({ input: { text1: '', text2: '' }, expected: 0, scenario: null, watchOut });
@@ -238,6 +238,6 @@ describe('longest-common-subsequence inputs (EN-21, EC-7)', () => {
 
   it('result details name one longest subsequence', () => {
     expect(lcs.resultDetails(ex1, 4)).toEqual(['one longest: "flow"']);
-    expect(lcs.resultDetails({ text1: 'abc', text2: 'xyz' }, 0)).toEqual(['no character in common']);
+    expect(lcs.resultDetails({ text1: 'kiwi', text2: 'plum' }, 0)).toEqual(['no character in common']);
   });
 });

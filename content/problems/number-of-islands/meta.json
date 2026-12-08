@@ -41,7 +41,7 @@
   "examples": [
     {
       "label": "Example 1",
-      "input": { "grid": ["11000", "11010", "00100", "00011"] },
+      "input": { "grid": ["11001", "10000", "00010", "01100"] },
       "expected": 4,
       "scenario": {
         "icon": "map",
@@ -51,7 +51,7 @@
         "narration": {
           "goal": "Find every island on the chart: land that touches up, down, left or right is one island.",
           "answer": "The chart shows 4 separate islands for the route to avoid: return 4.",
-          "watchOut": "The rock in row 2 touches its neighbours only at corners, so a boat can pass between: it is its own island."
+          "watchOut": "The rock in row 2 touches other land only at a corner, so a boat can pass between: it is its own island."
         }
       }
     },

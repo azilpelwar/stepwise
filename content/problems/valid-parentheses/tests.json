@@ -2,7 +2,7 @@
   "function": "isValid",
   "cases": [
     { "input": { "s": "([]{})" }, "expected": true },
-    { "input": { "s": "([)]" }, "expected": false },
+    { "input": { "s": "[{]}" }, "expected": false },
     { "input": { "s": "((" }, "expected": false },
     { "input": { "s": "" }, "expected": true },
     { "input": { "s": "]" }, "expected": false },

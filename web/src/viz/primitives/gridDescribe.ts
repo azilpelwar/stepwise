@@ -4,7 +4,7 @@ import type { PanelState } from '../engine/types';
 import { formatValue } from './format';
 
 /**
- * "grid: 4 × 5, rows 11000 / 11010 / 00100 / 00011, labelled 1: 4 cells, 2: 1 cell, (r, c) = (1, 2)". Rows read as
+ * "grid: 4 × 5, rows 11001 / 10000 / 00010 / 01100, labelled 1: 3 cells, 2: 1 cell, (r, c) = (1, 2)". Rows read as
  * their values joined; labelled cells are counted per label.
  */
 export function describeGrid(id: string, state: PanelState): string[] {

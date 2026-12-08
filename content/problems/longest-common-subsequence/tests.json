@@ -3,7 +3,7 @@
   "cases": [
     { "input": { "text1": "flower", "text2": "follow" }, "expected": 4 },
     { "input": { "text1": "gattaca", "text2": "tacgta" }, "expected": 4 },
-    { "input": { "text1": "abc", "text2": "xyz" }, "expected": 0 },
+    { "input": { "text1": "kiwi", "text2": "plum" }, "expected": 0 },
     { "input": { "text1": "", "text2": "" }, "expected": 0 },
     { "input": { "text1": "map", "text2": "" }, "expected": 0 },
     { "input": { "text1": "q", "text2": "q" }, "expected": 1 },

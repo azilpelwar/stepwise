@@ -29,6 +29,8 @@ const MAX_RATIO = Number(process.env.AC9_MAX_DIFF_RATIO ?? '0.05');
  * - 390, both stages: VS-51's 15px cell values on phones (spec over prototype, D-034; the prototype keeps 17px) are
  *   are included. Re-measured in the final run (make visual): 390 Stage 1 0.0180–0.0182, Stage 2 0.0608–0.0662,
  *   1280 0.0041–0.0113, all under the ceilings below.
+ * - CR-5 (2026-12-08) adds the player's "?" help button after the step count; re-measured in the pinned image: 1280
+ *   0.0048–0.0133, 390 Stage 1 0.0198–0.0201, Stage 2 0.0606–0.0669, still under the ceilings below.
  * A ratio above D-024's 0.05 is recorded as meetsD024 = false in report-<width>-<theme>.json (one file per test, so
  * parallel workers never overwrite each other) and keeps AC-9 / VS-60 `partial`.
  */

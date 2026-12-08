@@ -1,11 +1,13 @@
 /**
  * Player bar (FR-24..FR-30), both stages; reproduces the prototype's `.player`. Speed menu only in Stage 2 (FR-29).
+ * The "?" after the step count opens the player help (shortcuts and legend, CR-5.6).
  * Markers on the scrubber: chapters with labels (Stage 1) or key-moment diamonds (Stage 2); all clickable.
  */
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { Icon, type IconName } from '@/components/ui';
 import { playerControls, type PlayerAction, type PlayerState } from '@/viz/engine/player';
 import { SPEEDS, type Speed } from '@/viz/engine/timing';
+import { PlayerHelpButton } from './PlayerHelp';
 
 export type PlayerMarker = { index: number; label: string };
 
@@ -136,8 +138,9 @@ export function PlayerBar({ player, dispatch, markers, variant, onSpeed, fixed =
             ))}
           </select>
         ) : null}
-        <span className="sw-read" data-testid="readout">
-          {c.readout}
+        <span className="sw-read">
+          <span data-testid="readout">{c.readout}</span>
+          <PlayerHelpButton />
         </span>
       </div>
       <div className="sw-track" ref={trackRef}>

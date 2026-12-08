@@ -1,7 +1,7 @@
 {
   "function": "numIslands",
   "cases": [
-    { "input": { "grid": ["11000", "11010", "00100", "00011"] }, "expected": 4 },
+    { "input": { "grid": ["11001", "10000", "00010", "01100"] }, "expected": 4 },
     { "input": { "grid": ["111", "010", "111"] }, "expected": 1 },
     { "input": { "grid": ["000", "000"] }, "expected": 0 },
     { "input": { "grid": ["1"] }, "expected": 1 },

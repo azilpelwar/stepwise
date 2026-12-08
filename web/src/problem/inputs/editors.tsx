@@ -72,7 +72,7 @@ export function IntArrayEditor(b: Base & { value: string; onChange: (v: string) 
   const parsed = parseIntList(b.value);
   return (
     <Shell {...b}>
-      <TextInput {...b} placeholder="2, 7, 11, 15" />
+      <TextInput {...b} placeholder="3, 8, 11, 5" />
       {parsed.ok && Array.isArray(parsed.value) && parsed.value.length > 0 ? (
         <span className="sw-preview" aria-hidden="true" data-testid={`${b.name}-preview`}>
           {parsed.value.map((v, i) => (

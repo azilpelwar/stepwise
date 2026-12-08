@@ -5,7 +5,24 @@ versions follow [Semantic Versioning](https://semver.org/). Change requests afte
 
 ## [Unreleased]
 
+### Added
+
+- **CR-5** Player help panel: a "?" button after the step count opens the shortcuts table and the colour/mark legend
+  (moved from About). Footer adds "More apps by Ankur Zilpelwar: zilpelwar.com". About gets back a two-sentence "How
+  Stepwise was built" with a link to the repository, and Credits opens with "Not affiliated with LeetCode." (D-053).
+- **CR-5** CI job `fresh-clone` runs `make fresh-clone` on a normal runner and checks the production ports;
+  `docker-compose.prod.yml` publishes nginx on `127.0.0.1:8080` only and hides the API port; `docs/DEPLOY.md` has the
+  host-proxy steps for stepwise.zilpelwar.com with `HOST_PROXY_CIDR` (D-054).
+
 ### Changed
+
+- **CR-5** Example and test inputs that matched LeetCode's published examples, or were one element off, are replaced
+  with original values that teach the same thing: Invert Binary Tree Example 2, Course Schedule Example 1 (and two
+  tests), Number of Islands Example 1, Valid Parentheses Example 2 (and the watch-out text), Reverse Linked List
+  Example 1, Longest Common Subsequence's edge example, Merge Intervals Example 2 (and one test), plus the custom
+  inputs in the e2e and unit tests and the `int[]` placeholder (full list: D-052). Scenarios and narration follow
+  the new values; EN-27 baselines regenerated in the pinned image. No migration, no API change: the content is
+  re-seeded on start because its hash changes.
 
 - **CI** runs e2e in the pinned Playwright Docker image (`docker-compose.e2e.yml`), split across five parallel
   jobs, and no longer re-runs on the merge to main; EN-27 baselines regenerated in that image, so CI is green again.

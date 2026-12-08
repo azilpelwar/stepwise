@@ -125,21 +125,21 @@ describe('EC-9: frame counts within §9 limits', () => {
   );
 });
 
-/** Explainer output with the real watchOut on every example and on custom input, hashed before the change (S26). */
+/** Explainer output with the real watchOut on every example and on custom input, hashed before the change (S26); re-hashed for CR-1 where an example input changed. */
 const WATCH_OUT_HASHES: Record<string, string> = {
   'two-sum': '971d78d1d7396806',
-  'valid-parentheses': 'd3d87b92d54bee67',
+  'valid-parentheses': '8e602a98eb678ea9',
   'best-time-to-buy-and-sell-stock': 'c0b7a57ac21bf48b',
   'search-in-rotated-sorted-array': '793380e5dc1cd456',
-  'reverse-linked-list': '6ce7cc57df40aec9',
+  'reverse-linked-list': 'c534e5f078635c2a',
   'climbing-stairs': '8346c07a4c22433b',
   'longest-substring-without-repeating-characters': '0cbcf5454a7ffcbb',
-  'invert-binary-tree': 'b46dc34136793c50',
-  'longest-common-subsequence': 'a7b1c2b009f755ec',
-  'merge-intervals': 'd74c1c626f760ae3',
+  'invert-binary-tree': '950b683e1e1fdc92',
+  'longest-common-subsequence': '6ca023d9e76d705f',
+  'merge-intervals': '38e5ae6662b01bef',
   'top-k-frequent-elements': 'c0268ae454ee86f5',
-  'number-of-islands': 'e1073e51a85201f0',
-  'course-schedule': '98fa908c96e9d62d',
+  'number-of-islands': '42f30e22eafb37a9',
+  'course-schedule': '0760a209070a5d61',
 };
 
 const exampleCases = (m: Meta) => [

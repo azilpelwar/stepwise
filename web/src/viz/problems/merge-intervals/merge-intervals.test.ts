@@ -29,8 +29,8 @@ const ex1Out = [
 ];
 const ex2 = {
   intervals: [
-    [2, 4],
-    [4, 7],
+    [3, 6],
+    [6, 9],
   ],
 };
 const tl = (f: { panels: Record<string, unknown> } | undefined) => f?.panels.timeline as TimelineViewState;
@@ -113,13 +113,13 @@ describe('merge-intervals explainer (§9 P12)', () => {
   });
 
   it('watch out: touching intervals merge (sweep marks the touch point)', () => {
-    const touch = mergeIntervals.explainer({ input: ex2, expected: [[2, 7]], scenario: null, watchOut });
+    const touch = mergeIntervals.explainer({ input: ex2, expected: [[3, 9]], scenario: null, watchOut });
     const last = touch.at(-1);
     expect(last?.chapter).toBe('watch-out');
     expect(last?.narration).toBe(
-      '[2, 4] ends at 4 where [4, 7] starts. Touching counts as overlapping, so they merge.',
+      '[3, 6] ends at 6 where [6, 9] starts. Touching counts as overlapping, so they merge.',
     );
-    expect(tl(last).sweep).toEqual({ at: 4, label: 'touch' });
+    expect(tl(last).sweep).toEqual({ at: 6, label: 'touch' });
     expect(tl(last).bars.map((b) => b.state)).toEqual(['found', 'found']);
     expect(tl(frames.at(-1)).sweep).toEqual({ at: 12, label: 'touch' });
   });
@@ -206,7 +206,7 @@ describe('merge-intervals sort and sweep (signature: sort, then stretch)', () =>
   it('touching counts as overlap; a single interval ends on "Nothing to merge"', () => {
     const touch = mergeIntervals.approaches['sort-and-sweep']!.trace(ex2);
     expect(touch.map((f) => f.narration)).toContain(
-      'Read [4, 7]. It starts at 4, exactly where the group ends: touching counts as overlap.',
+      'Read [6, 9]. It starts at 6, exactly where the group ends: touching counts as overlap.',
     );
     const one = mergeIntervals.approaches['sort-and-sweep']!.trace({ intervals: [[5, 6]] });
     expect(one.filter((f) => f.keyMoment).map((f) => [f.step, f.keyMoment?.label])).toEqual([
@@ -240,10 +240,10 @@ describe('merge-intervals event count (signature: +1 at a start, −1 at an end)
     expect(frames[3]?.vars[0]).toEqual([
       'events',
       [
-        [2, 1],
-        [4, 1],
-        [4, -1],
-        [7, -1],
+        [3, 1],
+        [6, 1],
+        [6, -1],
+        [9, -1],
       ],
     ]);
     expect(frames.at(-1)?.counter).toEqual({ label: 'events read', value: 4 });
@@ -253,10 +253,10 @@ describe('merge-intervals event count (signature: +1 at a start, −1 at an end)
     expect(count(frames[2]).points).toEqual([]);
     expect(count(frames[7]).mode).toBe('step');
     expect(count(frames[7]).points.map((p) => [p.value, p.label])).toEqual([
-      [1, '2'],
-      [2, '4'],
-      [1, '4'],
-      [0, '7'],
+      [1, '3'],
+      [2, '6'],
+      [1, '6'],
+      [0, '9'],
     ]);
     expect(frames[5]?.effects).toEqual([
       { kind: 'fly', from: { panel: 'timeline', id: 's1' }, to: { panel: 'count', id: '1' }, label: '+1' },
@@ -265,11 +265,11 @@ describe('merge-intervals event count (signature: +1 at a start, −1 at an end)
 
   it('opens a span when the count leaves 0 and closes it when it returns to 0', () => {
     expect(frames[4]?.keyMoment).toEqual({ label: 'Span opens' });
-    expect(frames[4]?.narration).toBe('+1 at 2: the count leaves 0, so a merged span opens at 2.');
-    expect(tl(frames[4]).output).toEqual([{ id: 'm0', start: 2, end: 2, state: 'new' }]);
+    expect(frames[4]?.narration).toBe('+1 at 3: the count leaves 0, so a merged span opens at 3.');
+    expect(tl(frames[4]).output).toEqual([{ id: 'm0', start: 3, end: 3, state: 'new' }]);
     expect(frames[6]?.keyMoment).toBeUndefined();
     expect(frames[7]?.keyMoment).toEqual({ label: 'Span closes' });
-    expect(frames[7]?.narration).toBe('−1 at 7: the count is back to 0, so the span [2, 7] closes.');
+    expect(frames[7]?.narration).toBe('−1 at 9: the count is back to 0, so the span [3, 9] closes.');
   });
 
   it('Variables `merged` holds only closed spans; the open span shows on the output lane only', () => {
@@ -298,7 +298,7 @@ describe('merge-intervals event count (signature: +1 at a start, −1 at an end)
       mineLabel: 'Event count · 5 entries',
       optimalLabel: 'Sort and sweep · 1 entry',
     });
-    expect(last.result).toEqual([[2, 7]]);
+    expect(last.result).toEqual([[3, 9]]);
   });
 });
 

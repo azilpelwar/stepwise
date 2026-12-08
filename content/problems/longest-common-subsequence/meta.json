@@ -71,16 +71,16 @@
     },
     {
       "label": "Edge: nothing in common",
-      "input": { "text1": "abc", "text2": "xyz" },
+      "input": { "text1": "kiwi", "text2": "plum" },
       "expected": 0,
       "scenario": {
         "icon": "lock",
-        "title": "Two unrelated codes",
-        "story": "No character appears in both.",
-        "mapping": [["text1", "the first code"], ["text2", "the second code"], ["answer", "length of the shared sequence"]],
+        "title": "Two unrelated words",
+        "story": "No letter of kiwi appears in plum.",
+        "mapping": [["text1", "the first word"], ["text2", "the second word"], ["answer", "length of the shared sequence"]],
         "narration": {
-          "goal": "Find the longest sequence of characters that both codes contain in the same order.",
-          "answer": "No character of 'abc' appears in 'xyz', so nothing is shared: return 0.",
+          "goal": "Find the longest sequence of characters that both words contain in the same order.",
+          "answer": "No letter of 'kiwi' appears in 'plum', so nothing is shared: return 0.",
           "watchOut": "With no shared character there is no line to draw at all; an empty sequence has length 0."
         }
       }

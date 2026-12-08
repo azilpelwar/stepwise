@@ -12,7 +12,7 @@ import validParentheses, { validParenthesesDetails } from './index';
 import { MESSAGES } from './inputs';
 import { CROSSING } from './explainer';
 
-const WATCH_OUT = 'Brackets must close in the reverse order they opened. Crossing pairs like ([)] are invalid.';
+const WATCH_OUT = 'Brackets must close in the reverse order they opened. Crossing pairs like [{]} are invalid.';
 const approaches = Object.entries(validParentheses.approaches).map(([key, a]) => ({ key, ...a }));
 const sOf = (f: { panels: Record<string, unknown> } | undefined) => f?.panels.s as StringViewState;
 const stackOf = (f: Frame | undefined) => f?.panels.stack as StackViewState;
@@ -49,7 +49,7 @@ describe('valid-parentheses problem checks (EN-8, EN-13–EN-15, EN-22, EN-24–
       '((((((((((((((((',
       '{[({[({[]})]})]}',
       '()()()()()()()()',
-      '([)]([)]([)]([)]',
+      '[{]}[{]}[{]}[{]}',
     ]) {
       for (const a of approaches) {
         const frames = a.trace({ s });
@@ -117,14 +117,14 @@ describe('valid-parentheses explainer', () => {
 
   it('Example 2: the first broken pair is rejected and the output is false', () => {
     const frames = validParentheses.explainer({
-      input: { s: '([)]' },
+      input: { s: '[{]}' },
       expected: false,
       scenario: null,
       watchOut: WATCH_OUT,
     });
     const broken = frames.find((f) => sOf(f).arcs.some((a) => a.state === 'rejected') && f.chapter === 'answer');
     expect(sOf(broken).arcs).toEqual([{ from: 1, to: 2, label: 'wrong kind', state: 'rejected' }]);
-    expect(broken?.narration).toBe(') at 2 comes while [ at 1 is still open: wrong kind.');
+    expect(broken?.narration).toBe('] at 2 comes while { at 1 is still open: wrong kind.');
     expect(frames.filter((f) => f.chapter === 'answer').at(-1)?.output).toBe(false);
     expect(frames.at(-1)?.enter).toBe(false);
   });
@@ -203,12 +203,12 @@ describe('valid-parentheses stack trace (signature: drop in, match the top)', ()
   });
 
   it('Example 2: a mismatch rejects both and stops', () => {
-    const frames = stack({ s: '([)]' });
+    const frames = stack({ s: '[{]}' });
     const km = frames.find((f) => f.keyMoment)!;
     expect(km).toMatchObject({
       step: 'check-top',
       keyMoment: { label: 'Mismatch' },
-      narration: ") can't close the [ on top: wrong kind.",
+      narration: "] can't close the { on top: wrong kind.",
     });
     expect(stackOf(km).items.at(-1)?.state).toBe('rejected');
     expect(sOf(km).cells.map((c) => c.state)).toEqual(['done', 'rejected', 'rejected', 'default']);
@@ -262,10 +262,10 @@ describe('valid-parentheses remove-pairs trace (signature: collapse until stuck)
   });
 
   it('Example 2: nothing collapses, "Stuck: nothing left to remove"', () => {
-    const frames = removePairs({ s: '([)]' });
+    const frames = removePairs({ s: '[{]}' });
     expect(frames.some((f) => f.step === 'remove')).toBe(false);
     const stuck = frames.find((f) => f.keyMoment?.label === 'Stuck: nothing left to remove');
-    expect(stuck?.narration).toBe('Pass 1 removed nothing: "([)]" is stuck.');
+    expect(stuck?.narration).toBe('Pass 1 removed nothing: "[{]}" is stuck.');
     expect(frames.at(-1)?.compare).toMatchObject({ mine: 4, optimal: 3 });
   });
 
@@ -276,12 +276,12 @@ describe('valid-parentheses remove-pairs trace (signature: collapse until stuck)
   });
 
   it('one pass with nothing to remove reads exactly len(s) characters (one per window step)', () => {
-    for (const s of ['([)]', '((((', '([{', '}{', '((', ')(}{][']) {
+    for (const s of ['[{]}', '((((', '([{', '}{', '((', ')(}{][']) {
       const frames = removePairs({ s });
       expect(frames.filter((f) => f.step === 'pass-done')).toHaveLength(1);
       expect(frames.at(-1)?.counter.value).toBe(s.length);
     }
-    const scans = removePairs({ s: '([)]' })
+    const scans = removePairs({ s: '[{]}' })
       .filter((f) => f.step === 'scan')
       .map((f) => f.counter.value);
     expect(scans).toEqual([2, 3, 4]);
@@ -290,7 +290,7 @@ describe('valid-parentheses remove-pairs trace (signature: collapse until stuck)
   it('every example costs at least the stack, and more on Examples 1 and 2 (truthful "more work")', () => {
     const cost = (s: string) => removePairs({ s }).at(-1)!.compare!;
     expect(cost('([]{})').mine).toBeGreaterThan(cost('([]{})').optimal);
-    expect(cost('([)]').mine).toBeGreaterThan(cost('([)]').optimal);
+    expect(cost('[{]}').mine).toBeGreaterThan(cost('[{]}').optimal);
     // "((": one stuck pass reads both characters, as does the stack: equal work, never less.
     expect(cost('((')).toMatchObject({ mine: 2, optimal: 2 });
   });
@@ -331,7 +331,7 @@ describe('valid-parentheses reference and result details', () => {
     ['()', true],
     ['([]{})', true],
     ['{[()()]}', true],
-    ['([)]', false],
+    ['[{]}', false],
     ['((', false],
     [']', false],
     ['())(', false],
@@ -343,7 +343,7 @@ describe('valid-parentheses reference and result details', () => {
   it('explains the result', () => {
     expect(validParenthesesDetails('([]{})')).toEqual(['all 3 pairs matched']);
     expect(validParenthesesDetails('')).toEqual(['empty string: nothing to match']);
-    expect(validParenthesesDetails('([)]')).toEqual(["index 2: ) can't close ["]);
+    expect(validParenthesesDetails('[{]}')).toEqual(["index 2: ] can't close {"]);
     expect(validParenthesesDetails(']')).toEqual(['index 0: ] has nothing to close']);
     expect(validParenthesesDetails('((')).toEqual(['never closed: ( at 0 and ( at 1']);
   });

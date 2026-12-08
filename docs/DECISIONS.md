@@ -387,3 +387,64 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
   mismatch stops with "Executable doesn't exist"). Main is only as tested as the pull request that merged into it:
   a pull request that is behind main is not re-tested after the merge (GitHub's "require branches to be up to date"
   setting closes that). Billed minutes stay about the same; wall time drops.
+
+## D-052 Original example and test inputs (CR-5.1, CR-5.2)
+- Context: CT-6 says examples and tests are never LeetCode's example values. Four examples were LeetCode's own or one
+  element off, and the sweep (every example and `tests.json` case of all 13 problems, plus the custom inputs typed by
+  the e2e and unit tests, against the examples on each problem's leetcode.com page) found more. Compared from the
+  published problem statements as of 2026-12-08; "one element off" = one array element, interval, pair, cell or
+  character added, removed or changed.
+- Found and replaced (old → new, same idea):
+
+  | Problem | Where | Was | LeetCode match | Now |
+  |---|---|---|---|---|
+  | invert-binary-tree | Example 2 + tests | `[2,1,3]` | 226 Example 2, identical | `[6,4,9]` → `[6,9,4]` (same 3-node shape) |
+  | course-schedule | Example 1 + tests | `4, [[1,0],[2,0],[3,1],[3,2]]` | 210 Example 2, identical | `4, [[1,0],[3,0],[2,1],[2,3]]` (diamond: Intro 0 → Data Struct 1 and Databases 3 → Sys Design 2) |
+  | course-schedule | tests | `2, [[1,0],[0,1]]` | 207 Example 2, identical | `3, [[2,1],[1,2]]` → false (2-cycle, one free course) |
+  | course-schedule | tests | `6, [[1,0],[2,0],[3,1],[3,2],[5,4]]` | 210 Example 2 plus one pair | `6, [[1,0],[3,0],[2,1],[2,3],[4,5]]` |
+  | number-of-islands | Example 1 + tests | `["11000","11010","00100","00011"]` | 200 Example 2, one cell off | `["11001","10000","00010","01100"]` → 4 (an L-island of 3, a lone cell, a rock touching land only at a corner, a pair) |
+  | valid-parentheses | Example 2, watch-outs + tests | `"([)]"` | 20 Example 5, identical | `"[{]}"` (interleaved: `]` arrives while `{` is open) |
+  | reverse-linked-list | Example 1 + tests | `[1,2,3,4]` | 206 Example 1 minus one node | `[14,27,31,48]` |
+  | longest-common-subsequence | Edge example + tests | `"abc","xyz"` | 1143 Example 3 (`"abc","def"`): text1 identical | `"kiwi","plum"` → 0 |
+  | merge-intervals | Example 2 + tests | `[[2,4],[4,7]]` | 56 Example 3 (`[[4,7],[1,4]]`): one interval off | `[[3,6],[6,9]]` → `[[3,9]]` (back-to-back bookings, day 6) |
+  | merge-intervals | tests | `[[5,7],[1,3],[2,6]]` | 56 Example 1's first two intervals plus one | `[[5,7],[1,2],[2,6]]` → `[[1,7]]` |
+  | e2e / unit custom inputs | problems-smoke, problem.spec, Problem.test, redteam ui probe, the `int[]` placeholder | Two Sum `[2,7,11,15], 9`; Stock `[7,1,5,3,6,4]`; Rotated `[4,5,6,7,0,1,2], 0`; `"pwwkew"`; `[4,2,7,1,3]`; `"abcde","ace"`; Top K `[1,1,1,2,2,3], 2` | each problem's Example 1, identical or one node off | `[5,9,14,20], 23`; `[6,2,8,4,9,3]`; `[6,8,9,1,3,4], 1`; `"qrrstq"`; `[8,3,9,1,5]`; `"stone","tune"`; `[6,6,6,4,4,9], 2`; placeholder `3, 8, 11, 5` |
+
+- Left unchanged as trivial edges (CR-5 says so): `[]` / `""` inputs, `numCourses = 1, []` (210 Example 3), single
+  elements such as top-k `[5], k=1` (347 Example 2 is `[1], k=1`), `n = 1`.
+- Unit-test fixtures that copied the old examples (number-of-islands, course-schedule, reverse-linked-list,
+  merge-intervals, grid primitive) now use the new ones; their expected frames were re-derived from the traces and checked by hand (same
+  step sequences, new cells and names). The S26 watch-out output hashes in edge-cases.test.ts were re-taken for the
+  seven problems whose examples changed.
+- SPEC.md §9 still prints the old values for these examples (lines 511, 562, 576, 588, 601, 630, and the P02 watch-out
+  at 506). SPEC.md is left as written; CR-5 supersedes those values, and `content/` is the source of truth for them.
+- Trade-off: the comparison is by hand against the statements as published today; LeetCode can add examples later.
+
+## D-053 Player help panel; About build note, credits and footer (CR-5.3 to CR-5.6)
+- The "?" is a 24px round button after the step count, inside the readout (`.sw-read`), with a −4px vertical margin
+  so the player bar keeps its height (VS-61 fixed phone bar, AC-9 card height). It opens the kit `Dialog` (new
+  `size="lg"`: max-w-2xl, body scrolls in a focusable region) titled "Player help" with the FR-24..FR-28 shortcut
+  table and the §6.1 legend, moved unchanged from About (`web/src/problem/PlayerHelp.tsx`). Keys pressed inside any
+  dialog no longer reach the player (`keyToAction`), so ←/→ in the panel don't step the animation behind it.
+- About keeps one line under "How a problem works" pointing to the panel. FR-43 lists the shortcuts table and legend
+  as About sections; CR-5.6 moves them, so FR-43 is delivered as amended by CR-5.
+- "How Stepwise was built" is back (CR-5.3 supersedes CR-2/D-048) as two sentences naming Ankur Zilpelwar, with a
+  link to `https://github.com/azilpelwar/stepwise` (`REPO_URL` in `web/src/components/nav.ts`). That repository is
+  private today, so the link shows GitHub's 404 to visitors until it is made public. FR-44's 3–5 sentences and
+  build-document links stay deferred by the human's choice.
+- Credits opens with "Not affiliated with LeetCode." on its own line. The footer keeps the FR-2 sentence word for word
+  and adds "More apps by Ankur Zilpelwar: zilpelwar.com" (link). Links inside text are always underlined (axe
+  `link-in-text-block`).
+
+## D-054 Production ports and the host proxy (CR-5.7, CR-5.8)
+- `docker-compose.prod.yml` (used only on the host, with the base file) publishes nginx as `127.0.0.1:8080:80` and
+  removes the API's `3000:3000`. Docker's published ports bypass ufw, so a firewall rule alone would leave
+  `0.0.0.0:8080` open; a loopback bind closes it. A fresh clone still starts with plain `docker compose up`.
+- `HOST_PROXY_CIDR=172.30.240.1/32` (the default): a host proxy connecting to `127.0.0.1:8080` reaches nginx from the
+  compose gateway. Checked in this sandbox with the override and stock nginx images (2026-12-08): `docker compose ps`
+  shows `127.0.0.1:8080->80/tcp` and no 3000; `curl http://127.0.0.1:8080/` → 200 and nginx logged peer
+  `172.30.240.1`; the host's own non-loopback address on 8080 and 3000 → connection refused (with the base file
+  alone, 8080 on that address → 200).
+- CI job `fresh-clone` runs `make fresh-clone` on `ubuntu-latest` and checks the override's published ports with
+  `docker compose config`. It cannot see the real host: DNS, TLS, the proxy and the firewall are checked by hand
+  (`docs/DEPLOY.md` step 5).

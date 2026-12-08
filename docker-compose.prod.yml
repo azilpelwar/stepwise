@@ -1,0 +1,19 @@
+# Production override for the host that serves stepwise.zilpelwar.com (NFR-7, D-045, docs/DEPLOY.md):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# A fresh clone still starts with plain `docker compose up` (the base file alone). This file only changes how ports
+# are published, so the host reverse proxy is the only way in:
+# - web (nginx, the UI and /api): published on the host's loopback only. Docker's own port publishing writes iptables
+#   rules that bypass ufw/firewalld, so a firewall rule alone does not close a port published on 0.0.0.0; binding to
+#   127.0.0.1 does. The host proxy connects to 127.0.0.1:8080 and reaches nginx from the compose gateway
+#   (172.30.240.1), which is the default HOST_PROXY_CIDR, so visitors keep their own rate-limit buckets.
+# - app (the API on :3000): not published at all. nginx reaches it on the compose network; nothing on the host or the
+#   internet needs it directly.
+services:
+  app:
+    ports: !reset []
+
+  web:
+    ports: !override
+      - '127.0.0.1:8080:80'

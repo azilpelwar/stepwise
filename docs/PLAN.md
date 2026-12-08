@@ -141,3 +141,30 @@ Shared files the orchestrator owns: `src/app.ts`, `src/config.ts`, `src/plugins/
 | P10 n 1-8 for every approach | 618 |
 | Footer text exact | 77 |
 | Catalogue description exact "13 interview problems, explained step by step." | 81 |
+
+## CR integration
+
+### CR-5 (docs/CHANGE-REQUESTS.md) — 2026-12-08
+
+Every slice CR-5 touches is built (✅ on main): content for P02, P06, P07, P08, P09, P11, P12; the Problem screen
+player; About; the app shell footer; CI. No new slice, no migration, no API change (content re-seeds on its new
+hash). Retrofit, in the order done:
+
+1. Content: new example/test inputs, scenarios and narration (`content/problems/*`), verifier green (`make verify`).
+2. Unit tests that copied the old examples re-derived from the traces; S26 watch-out hashes re-taken.
+3. e2e and unit custom inputs that were LeetCode examples replaced; `int[]` placeholder changed.
+4. Player help panel (`web/src/problem/PlayerHelp.tsx`, kit `Dialog size="lg"`), About and footer.
+5. EN-27 baselines regenerated in the pinned image (`make visual UPDATE=1`), AC-9 re-measured.
+6. CI `fresh-clone` job, `docker-compose.prod.yml`, `docs/DEPLOY.md`.
+
+Checklist:
+
+- [x] CR-5.1 Four named examples original — content/problems — test web/src/viz/problems/*/<slug>.test.ts "passes every engine check on the examples" + `make verify`
+- [x] CR-5.2 Sweep, matches replaced and listed (D-052) — content, e2e, unit — test e2e/problems-smoke.spec.ts custom runs, Problem.test.tsx "runs a valid input"
+- [x] CR-5.3 Two-sentence build note + repo link — About — test About.test.tsx "says how Stepwise was built in two sentences"
+- [x] CR-5.4 "Not affiliated with LeetCode." in Credits — About — test About.test.tsx "says plainly"
+- [x] CR-5.5 Footer link to zilpelwar.com — AppLayout — test AppLayout.test.tsx "links the author's other apps"
+- [x] CR-5.6 Help panel from "?" on the player; About pointer — Problem player, About — test PlayerHelp.test.tsx, e2e/problem-player.spec.ts "the "?" on the player opens the help panel"
+- [x] CR-5.7 `make fresh-clone` in CI on a normal runner — CI — job `fresh-clone` (passed on PR 15, 2026-12-08)
+- [x] CR-5.8 Host-proxy steps + loopback-only 8080 — docs/DEPLOY.md, docker-compose.prod.yml — CI job `fresh-clone` "Production ports" step; sandbox check D-054
+- [x] CR-5.9 Spec audit counts updated — docs/SPEC-AUDIT.md — `make spec-audit`
