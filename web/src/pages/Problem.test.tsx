@@ -47,8 +47,10 @@ describe('Problem screen: states', () => {
   });
 
   it('moves an old slug link to /p/<id>, keeping the deep-link params (D-057)', async () => {
-    const r = await open('/p/two-sum?view=solution&lang=typescript');
-    await waitFor(() => expect(r.router.state.location.pathname).toBe('/p/1'));
+    // The slug load, the redirect and the id load each take a turn, so wait on the address, then the page.
+    const r = renderRoute('/p/two-sum?view=solution&lang=typescript');
+    await waitFor(() => expect(r.router.state.location.pathname).toBe('/p/1'), { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: /Two Sum/ }, { timeout: 5000 });
     expect(search(r).get('view')).toBe('solution');
     expect(search(r).get('lang')).toBe('typescript');
   });
