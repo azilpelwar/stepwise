@@ -12,13 +12,13 @@ vi.mock('@/api/client', async (orig) => ({ ...(await orig<typeof import('@/api/c
 
 function serve(detail: unknown = TWO_SUM) {
   vi.mocked(apiGet).mockImplementation((path: string) =>
-    path === '/problems/two-sum'
+    path === '/problems/1' || path === '/problems/two-sum'
       ? Promise.resolve(detail as never)
       : Promise.reject(new ApiError(404, 'not_found', 'Problem not found')),
   );
 }
 
-async function open(path = '/p/two-sum') {
+async function open(path = '/p/1') {
   const r = renderRoute(path);
   await screen.findByRole('heading', { level: 1, name: /Two Sum/ });
   return r;
@@ -42,8 +42,22 @@ afterEach(() => {
 describe('Problem screen: states', () => {
   it('shows a Stage 1 shaped skeleton while loading', () => {
     vi.mocked(apiGet).mockReturnValue(new Promise(() => {}));
-    renderRoute('/p/two-sum');
+    renderRoute('/p/1');
     expect(screen.getByRole('status', { name: 'Loading problem' })).toBeInTheDocument();
+  });
+
+  it('moves an old slug link to /p/<id>, keeping the deep-link params (D-057)', async () => {
+    // The slug load, the redirect and the id load each take a turn, so wait on the address, then the page.
+    const r = renderRoute('/p/two-sum?view=solution&lang=typescript');
+    await waitFor(() => expect(r.router.state.location.pathname).toBe('/p/1'), { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: /Two Sum/ }, { timeout: 5000 });
+    expect(search(r).get('view')).toBe('solution');
+    expect(search(r).get('lang')).toBe('typescript');
+  });
+
+  it('shows the not-found view for an unknown id', async () => {
+    renderRoute('/p/999');
+    expect(await screen.findByRole('heading', { name: 'Problem not found' })).toBeInTheDocument();
   });
 
   it('shows the not-found view for an unknown slug (EC-1)', async () => {
@@ -57,7 +71,7 @@ describe('Problem screen: states', () => {
     vi.mocked(apiGet)
       .mockRejectedValueOnce(new ApiError(0, 'network_error', 'Could not reach the server.'))
       .mockRejectedValueOnce(new ApiError(0, 'network_error', 'Could not reach the server.'));
-    renderRoute('/p/two-sum');
+    renderRoute('/p/1');
     expect(await screen.findByRole('alert', {}, { timeout: 3000 })).toHaveTextContent('Could not reach the server.');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { level: 1, name: /Two Sum/ })).toBeInTheDocument();
@@ -305,7 +319,7 @@ describe('Problem screen: reveal and Stage 2', () => {
 
 describe('Problem screen: custom input (FR-40, FR-41, EC-8, EC-9, EC-23)', () => {
   it('shows field errors and does not run invalid input', async () => {
-    await open('/p/two-sum?view=solution');
+    await open('/p/1?view=solution');
     const panel = within(screen.getByTestId('input-panel'));
     await userEvent.click(panel.getByRole('button', { name: 'Custom' }));
     const nums = panel.getByLabelText('nums');
@@ -325,7 +339,7 @@ describe('Problem screen: custom input (FR-40, FR-41, EC-8, EC-9, EC-23)', () =>
   });
 
   it('runs a valid input without a scenario or names, and puts it in the URL', async () => {
-    const r = await open('/p/two-sum?view=solution');
+    const r = await open('/p/1?view=solution');
     const panel = within(screen.getByTestId('input-panel'));
     await userEvent.click(panel.getByRole('button', { name: 'Custom' }));
     await userEvent.clear(panel.getByLabelText('nums'));
@@ -341,7 +355,7 @@ describe('Problem screen: custom input (FR-40, FR-41, EC-8, EC-9, EC-23)', () =>
   });
 
   it('a custom input keeps the full explainer: the page passes the problem’s watchOut, so Watch out stays (FR-14)', async () => {
-    await open('/p/two-sum?view=solution');
+    await open('/p/1?view=solution');
     const panel = within(screen.getByTestId('input-panel'));
     await userEvent.click(panel.getByRole('button', { name: 'Custom' }));
     await userEvent.clear(panel.getByLabelText('nums'));
@@ -362,7 +376,7 @@ describe('Problem screen: custom input (FR-40, FR-41, EC-8, EC-9, EC-23)', () =>
     vi.spyOn(twoSum.approaches['hash-map']!, 'trace').mockImplementation((input, o) =>
       (input.nums as number[]).length === 3 ? Array.from({ length: 2001 }, () => real(input, o)[0]!) : real(input, o),
     );
-    await open('/p/two-sum?view=solution');
+    await open('/p/1?view=solution');
     const panel = within(screen.getByTestId('input-panel'));
     await userEvent.click(panel.getByRole('button', { name: 'Custom' }));
     await userEvent.clear(panel.getByLabelText('nums'));
@@ -379,7 +393,7 @@ describe('Problem screen: custom input (FR-40, FR-41, EC-8, EC-9, EC-23)', () =>
 
 describe('Problem screen: deep links (FR-49, EC-2, EC-18)', () => {
   it('view=solution opens Stage 2 directly, remembers the slug, and honours approach, lang, ex and frame', async () => {
-    await open('/p/two-sum?view=solution&approach=brute-force&lang=typescript&ex=2&frame=3');
+    await open('/p/1?view=solution&approach=brute-force&lang=typescript&ex=2&frame=3');
     expect(screen.getByRole('tab', { name: 'TypeScript' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('button', { name: 'Brute force' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('problem-bar')).toHaveTextContent('Example 2');
@@ -388,19 +402,19 @@ describe('Problem screen: deep links (FR-49, EC-2, EC-18)', () => {
   });
 
   it('malformed values fall back without crashing', async () => {
-    await open('/p/two-sum?view=nope&approach=zzz&lang=java&ex=9&frame=-4');
+    await open('/p/1?view=nope&approach=zzz&lang=java&ex=9&frame=-4');
     expect(screen.getByRole('heading', { name: 'Solution hidden' })).toBeInTheDocument();
     expect(screen.getByTestId('example-1')).toHaveAttribute('aria-pressed', 'true');
     expect(readout()).toBe('Step 1 of 6');
   });
 
   it('a frame past the end opens the last frame', async () => {
-    await open('/p/two-sum?view=solution&frame=999');
+    await open('/p/1?view=solution&frame=999');
     expect(readout()).toMatch(/^Step (\d+) of \1$/);
   });
 
   it('an invalid `in` falls back to Example 1 with the notice', async () => {
-    await open(`/p/two-sum?view=solution&in=${encodeInput({ nums: [1, 1, 1], target: 2 })}`);
+    await open(`/p/1?view=solution&in=${encodeInput({ nums: [1, 1, 1], target: 2 })}`);
     expect(screen.getByText('The shared input could not be loaded.')).toBeInTheDocument();
     expect(screen.getByTestId('problem-bar')).toHaveTextContent('Example 1');
   });
@@ -424,11 +438,11 @@ describe('Problem screen: header actions (FR-49, FR-50, EC-15)', () => {
   it('Copy link copies a URL with the frame', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    await open('/p/two-sum?view=solution');
+    await open('/p/1?view=solution');
     await userEvent.keyboard('{ArrowRight}{ArrowRight}');
     await userEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     expect(writeText).toHaveBeenCalledWith(
-      expect.stringMatching(/\/p\/two-sum\?view=solution&approach=hash-map&lang=python&ex=1&frame=2$/),
+      expect.stringMatching(/\/p\/1\?view=solution&approach=hash-map&lang=python&ex=1&frame=2$/),
     );
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
@@ -438,9 +452,7 @@ describe('Problem screen: header actions (FR-49, FR-50, EC-15)', () => {
     await open();
     await userEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     const box = await screen.findByLabelText('Press Ctrl+C to copy');
-    expect((box as HTMLInputElement).value).toMatch(
-      /\/p\/two-sum\?view=problem&approach=hash-map&lang=python&ex=1&frame=0$/,
-    );
+    expect((box as HTMLInputElement).value).toMatch(/\/p\/1\?view=problem&approach=hash-map&lang=python&ex=1&frame=0$/);
     expect(box).toHaveFocus();
   });
 

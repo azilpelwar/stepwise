@@ -24,7 +24,6 @@ describe('storage keys (D-021)', () => {
       bookmarks: 'stepwise.bookmarks',
       lastOpened: 'stepwise.lastOpened',
       explainerPlayed: 'stepwise.explainerPlayed',
-      theme: 'theme',
     });
   });
 });
@@ -54,17 +53,9 @@ describe('storage with a working localStorage', () => {
 
   it('reads values written by an earlier page view', () => {
     localStorage.setItem('stepwise.viewed', '["two-sum"]');
-    localStorage.setItem('theme', 'dark');
+    localStorage.setItem('stepwise.lastOpened', 'two-sum');
     expect(getSet(STORAGE_KEYS.viewed)).toEqual(['two-sum']);
-    expect(getString(STORAGE_KEYS.theme)).toBe('dark');
-  });
-
-  it('keeps theme as a raw string (the pre-paint script reads it directly)', () => {
-    setString(STORAGE_KEYS.theme, 'light');
-    expect(localStorage.getItem('theme')).toBe('light');
-    removeKey(STORAGE_KEYS.theme);
-    expect(localStorage.getItem('theme')).toBeNull();
-    expect(getString(STORAGE_KEYS.theme)).toBeNull();
+    expect(getString(STORAGE_KEYS.lastOpened)).toBe('two-sum');
   });
 
   it('notifies subscribers on writes and stops after unsubscribe', () => {
@@ -122,10 +113,10 @@ describe('storage when localStorage throws (FR-51, EC-12)', () => {
     expect(getSet(STORAGE_KEYS.bookmarks)).toEqual([]);
     expect(() => toggleInSet(STORAGE_KEYS.bookmarks, 'two-sum')).not.toThrow();
     expect(hasInSet(STORAGE_KEYS.bookmarks, 'two-sum')).toBe(true);
-    expect(() => setString(STORAGE_KEYS.theme, 'dark')).not.toThrow();
-    expect(getString(STORAGE_KEYS.theme)).toBe('dark');
-    expect(() => removeKey(STORAGE_KEYS.theme)).not.toThrow();
-    expect(getString(STORAGE_KEYS.theme)).toBeNull();
+    expect(() => setString(STORAGE_KEYS.lastOpened, 'two-sum')).not.toThrow();
+    expect(getString(STORAGE_KEYS.lastOpened)).toBe('two-sum');
+    expect(() => removeKey(STORAGE_KEYS.lastOpened)).not.toThrow();
+    expect(getString(STORAGE_KEYS.lastOpened)).toBeNull();
   });
 
   it('survives the localStorage property itself throwing', () => {

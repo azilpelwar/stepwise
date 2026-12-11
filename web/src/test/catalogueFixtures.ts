@@ -19,6 +19,7 @@ export const PATTERNS: Pattern[] = [
 
 export const PROBLEMS: ProblemListItem[] = [
   {
+    id: 1,
     slug: 'two-sum',
     lcNumber: 1,
     title: 'Two Sum',
@@ -29,6 +30,7 @@ export const PROBLEMS: ProblemListItem[] = [
     scenarioTitle: 'Spend a gift card exactly',
   },
   {
+    id: 2,
     slug: 'top-k-frequent-elements',
     lcNumber: 347,
     title: 'Top K Frequent Elements',
@@ -39,6 +41,7 @@ export const PROBLEMS: ProblemListItem[] = [
     scenarioTitle: 'Most ordered dishes',
   },
   {
+    id: 6,
     slug: 'valid-parentheses',
     lcNumber: 20,
     title: 'Valid Parentheses',

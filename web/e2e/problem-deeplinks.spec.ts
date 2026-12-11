@@ -10,6 +10,12 @@ test.use({ reducedMotion: 'reduce' });
 const readout = (page: Page) => page.getByTestId('readout').first();
 
 test.describe('Problem deep links (FR-49, Flow C)', () => {
+  test('an old slug link moves to the short /p/<id> address and keeps its params (D-057)', async ({ page }) => {
+    await page.goto('/p/longest-substring-without-repeating-characters?view=solution&lang=javascript');
+    await expect(page).toHaveURL('/p/4?view=solution&approach=window-jump&lang=javascript&ex=1');
+    await expect(page.getByRole('heading', { level: 1, name: /Longest Substring/ })).toBeVisible();
+  });
+
   test('Flow C: Copy link encodes stage, approach, language, example and frame; the recipient opens the same frame', async ({
     page,
     context,
@@ -28,7 +34,7 @@ test.describe('Problem deep links (FR-49, Flow C)', () => {
     await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
     const link = await page.evaluate(() => navigator.clipboard.readText());
     const url = new URL(link);
-    expect(url.pathname).toBe('/p/two-sum');
+    expect(url.pathname).toBe('/p/1');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       view: 'solution',
       approach: 'brute-force',
@@ -150,10 +156,10 @@ test.describe('Problem page states and header (FR-7, EC-1, EC-12, EC-13, EC-15)'
   });
 
   test('EC-13: API unreachable shows the error and "Try again" recovers', async ({ page }) => {
-    await page.route('**/api/problems/two-sum', (route) => route.abort());
-    await page.goto('/p/two-sum');
+    await page.route('**/api/problems/1', (route) => route.abort());
+    await page.goto('/p/1');
     await expect(page.getByRole('alert')).toBeVisible({ timeout: 10_000 });
-    await page.unroute('**/api/problems/two-sum');
+    await page.unroute('**/api/problems/1');
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Two Sum/ })).toBeVisible();
   });
@@ -196,6 +202,6 @@ test.describe('Problem page states and header (FR-7, EC-1, EC-12, EC-13, EC-15)'
     const field = page.getByRole('textbox', { name: 'Press Ctrl+C to copy' });
     await expect(field).toBeVisible();
     await expect(field).toBeFocused();
-    await expect(field).toHaveValue(/\/p\/two-sum\?view=problem/);
+    await expect(field).toHaveValue(/\/p\/1\?view=problem/);
   });
 });

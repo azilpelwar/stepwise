@@ -24,12 +24,13 @@ export async function catalogRoutes(app: FastifyInstance): Promise<void> {
     return body;
   });
 
-  // The slug is checked in the service, so a malformed one gets the same 404 as an unknown one (D-011).
-  r.get<{ Params: { slug: string } }>(
-    '/problems/:slug',
+  // `:ref` is the problem's public id (`/problems/4`, D-057) or its slug (old links). It is checked in the service,
+  // so a malformed one gets the same 404 as an unknown one (D-011).
+  r.get<{ Params: { ref: string } }>(
+    '/problems/:ref',
     { schema: { response: { 200: problemDetail } } },
     async (req, reply) => {
-      const { etag, body } = await service.getProblem(req.params.slug);
+      const { etag, body } = await service.getProblem(req.params.ref);
       setEtag(reply, etag);
       return body;
     },
@@ -39,5 +40,5 @@ export async function catalogRoutes(app: FastifyInstance): Promise<void> {
 
   methodNotAllowed(app, '/patterns');
   methodNotAllowed(app, '/problems');
-  methodNotAllowed(app, '/problems/:slug');
+  methodNotAllowed(app, '/problems/:ref');
 }

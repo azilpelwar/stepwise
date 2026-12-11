@@ -50,13 +50,14 @@ Every problem, ordered by pattern `sortOrder`, then problem `sortOrder`, then `l
 
 ```json
 [
-  { "slug": "two-sum", "lcNumber": 1, "title": "Two Sum", "difficulty": "easy", "pattern": "arrays-hashing",
+  { "id": 1, "slug": "two-sum", "lcNumber": 1, "title": "Two Sum", "difficulty": "easy", "pattern": "arrays-hashing",
     "sortOrder": 1, "approachCount": 2, "scenarioTitle": "Spend a gift card exactly" }
 ]
 ```
 
 | Field | Type | Notes |
 |---|---|---|
+| id | integer | Stepwise's own short, permanent problem id, 1-9999; the web page is `/p/<id>` (D-057) |
 | slug | string | equals the LeetCode slug (CT-8) |
 | lcNumber | integer | |
 | title | string | |
@@ -66,13 +67,16 @@ Every problem, ordered by pattern `sortOrder`, then problem `sortOrder`, then `l
 | approachCount | integer | 1-3 |
 | scenarioTitle | string | Example 1's scenario title |
 
-### `GET /api/problems/:slug` (FR-55)
+### `GET /api/problems/:ref` (FR-55)
 
-`:slug` must match `^[a-z0-9-]{1,80}$`; anything else, or an unknown slug → `404 {"error":"not_found","message":"Problem not found"}` (FR-57: malformed slugs are also "not found", never 400, D-011).
+`:ref` is the problem's `id` (`/api/problems/1`, digits `^[1-9][0-9]{0,3}$`) or its slug (`/api/problems/two-sum`,
+`^[a-z0-9-]{1,80}$`); both answer the same body and ETag (D-057). Anything else, or an unknown id or slug →
+`404 {"error":"not_found","message":"Problem not found"}` (FR-57: malformed refs are also "not found", never 400,
+D-011). `/api/problems/01` is a 404: each problem has exactly one id spelling.
 
 ```jsonc
 {
-  "slug": "two-sum", "lcNumber": 1, "title": "Two Sum", "difficulty": "easy",
+  "id": 1, "slug": "two-sum", "lcNumber": 1, "title": "Two Sum", "difficulty": "easy",
   "pattern": { "slug": "arrays-hashing", "name": "Arrays & Hashing" },
   "leetcodeUrl": "https://leetcode.com/problems/two-sum/",
   "summary": "…",                     // ≤ 600 chars (FR-8, AC-7)

@@ -1,5 +1,5 @@
 /**
- * Deep links (FR-49, EC-2, EC-18): `/p/:slug?view=<problem|solution>&approach=<key>&lang=<language>&ex=<1|2|3>
+ * Deep links (FR-49, EC-2, EC-18): `/p/:id?view=<problem|solution>&approach=<key>&lang=<language>&ex=<1|2|3>
  * &frame=<n>` or `&in=<base64url JSON>` instead of `ex`. Every malformed value falls back; parsing never throws.
  */
 import type { Json, Language, ProblemInput } from '@/viz/engine/types';
@@ -121,10 +121,10 @@ export function linkParams(s: {
 /** "Copy link" URL: the same params plus the current frame (Flow C). */
 export function shareUrl(
   origin: string,
-  slug: string,
+  id: number,
   s: { stage: 1 | 2; approach: string; lang: Language; selection: Selection; frame: number },
 ): string {
   const p = linkParams(s);
   p.set('frame', String(s.frame));
-  return `${origin}/p/${encodeURIComponent(slug)}?${p.toString()}`;
+  return `${origin}/p/${id}?${p.toString()}`;
 }

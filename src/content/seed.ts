@@ -11,10 +11,10 @@ export type SeedResult =
 async function writeProblem(client: pg.PoolClient, p: LoadedProblem): Promise<void> {
   const { rows } = await client.query<{ id: number }>(
     `INSERT INTO problems (slug, lc_number, title, difficulty, pattern_slug, sort_order, summary, hint, io, watch_out,
-                           constraints, leetcode_url, content_hash, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, now())
+                           constraints, leetcode_url, content_hash, public_id, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, now())
      ON CONFLICT (slug) DO UPDATE SET
-       lc_number = EXCLUDED.lc_number, title = EXCLUDED.title, difficulty = EXCLUDED.difficulty,
+       public_id = EXCLUDED.public_id, lc_number = EXCLUDED.lc_number, title = EXCLUDED.title, difficulty = EXCLUDED.difficulty,
        pattern_slug = EXCLUDED.pattern_slug, sort_order = EXCLUDED.sort_order, summary = EXCLUDED.summary,
        hint = EXCLUDED.hint, io = EXCLUDED.io, watch_out = EXCLUDED.watch_out, constraints = EXCLUDED.constraints,
        leetcode_url = EXCLUDED.leetcode_url, content_hash = EXCLUDED.content_hash, updated_at = now()
@@ -33,6 +33,7 @@ async function writeProblem(client: pg.PoolClient, p: LoadedProblem): Promise<vo
       p.constraints,
       p.leetcodeUrl,
       p.contentHash,
+      p.id,
     ],
   );
   const problemId = rows[0]!.id;

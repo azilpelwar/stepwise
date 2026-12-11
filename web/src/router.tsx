@@ -16,7 +16,7 @@ export const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { path: '/', element: <Catalogue /> },
-          { path: '/p/:slug', element: <Problem /> },
+          { path: '/p/:ref', element: <Problem /> },
           { path: '/about', element: <AboutRoute /> },
           { path: '*', element: <NotFound /> },
         ],

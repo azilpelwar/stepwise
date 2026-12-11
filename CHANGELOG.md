@@ -5,6 +5,18 @@ versions follow [Semantic Versioning](https://semver.org/). Change requests afte
 
 ## [Unreleased]
 
+### Changed
+
+- Problem pages have short, permanent addresses: `/p/4` instead of
+  `/p/longest-substring-without-repeating-characters` (D-057). Each problem's id is stored in its `meta.json` and
+  guarded by the append-only ledger `content/problem-ids.json`; old slug links still open and move to `/p/<id>`.
+  API: `id` added to `GET /api/problems` items and `GET /api/problems/:ref`, which now accepts the id or the slug
+  (backward compatible). Migration `003_problem_public_id.sql` adds `problems.public_id` (it empties the content
+  cache tables; the seeder refills them at startup). Saved bookmarks and progress are unaffected.
+
+- Theme always follows the OS light/dark setting and updates live when it changes. The manual theme toggle and
+  the saved `theme` preference are removed; an old saved value is cleared on load (D-056, changes FR-52). No API change.
+
 ### Added
 
 - Live site on GitHub Pages at stepwise.zilpelwar.com (D-055): `.github/workflows/pages.yml` deploys on every merge

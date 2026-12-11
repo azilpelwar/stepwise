@@ -46,8 +46,8 @@ describe('GET /api/patterns', () => {
       // A temporary second problem in a later pattern, inside a transaction the test rolls back.
       await client.query(
         `INSERT INTO problems (slug, lc_number, title, difficulty, pattern_slug, sort_order, summary, hint, io,
-                               constraints, leetcode_url, content_hash)
-         VALUES ('tmp', 99999, 'Tmp', 'easy', 'graphs', 1, 's', 'h', '{}', '{}', 'u', 'x')`,
+                               constraints, leetcode_url, content_hash, public_id)
+         VALUES ('tmp', 99999, 'Tmp', 'easy', 'graphs', 1, 's', 'h', '{}', '{}', 'u', 'x', 9999)`,
       );
       const { listPatterns } = await import('../src/modules/catalog/repo.js');
       const rows = await listPatterns(client);
@@ -68,6 +68,7 @@ describe('GET /api/problems', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual([
       {
+        id: 1,
         slug: 'two-sum',
         lcNumber: 1,
         title: 'Two Sum',
@@ -87,8 +88,8 @@ describe('GET /api/problems', () => {
       const insert = (slug: string, lc: number, pattern: string, order: number) =>
         client.query(
           `INSERT INTO problems (slug, lc_number, title, difficulty, pattern_slug, sort_order, summary, hint, io,
-                                 constraints, leetcode_url, content_hash)
-           VALUES ($1, $2, $1, 'easy', $3, $4, 's', 'h', '{}', '{}', 'u', 'x')`,
+                                 constraints, leetcode_url, content_hash, public_id)
+           VALUES ($1, $2, $1, 'easy', $3, $4, 's', 'h', '{}', '{}', 'u', 'x', $2)`,
           [slug, lc, pattern, order],
         );
       await insert('dp-one', 900, 'dynamic-programming', 1);
@@ -112,6 +113,7 @@ describe('GET /api/problems/:slug', () => {
     expect(res.headers['content-type']).toBe('application/json; charset=utf-8');
     const p = res.json();
     expect(Object.keys(p)).toEqual([
+      'id',
       'slug',
       'lcNumber',
       'title',
@@ -127,6 +129,7 @@ describe('GET /api/problems/:slug', () => {
       'approaches',
     ]);
     expect(p).toMatchObject({
+      id: 1,
       slug: 'two-sum',
       lcNumber: 1,
       title: 'Two Sum',
@@ -281,6 +284,20 @@ describe('GET /api/problems/:slug', () => {
         }
       }
     }
+  });
+
+  it('returns the same problem by its id as by its slug (D-057)', async () => {
+    const byId = await get('/api/problems/1');
+    const bySlug = await get('/api/problems/two-sum');
+    expect(byId.statusCode).toBe(200);
+    expect(byId.body).toBe(bySlug.body);
+    expect(byId.headers.etag).toBe(bySlug.headers.etag);
+  });
+
+  it('returns the FR-57 404 for an id no problem has (D-057)', async () => {
+    const res = await get('/api/problems/9999');
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual(NOT_FOUND);
   });
 
   it('returns 404 with the exact body for an unknown slug (FR-57)', async () => {

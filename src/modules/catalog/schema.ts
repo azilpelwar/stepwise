@@ -15,6 +15,7 @@ export const patternItem = z.object({
 export const patternList = z.array(patternItem);
 
 export const problemListItem = z.object({
+  id: z.number().int(),
   slug: z.string(),
   lcNumber: z.number().int(),
   title: z.string(),
@@ -45,6 +46,7 @@ const scenario = z.object({
 });
 
 export const problemDetail = z.object({
+  id: z.number().int(),
   slug: z.string(),
   lcNumber: z.number().int(),
   title: z.string(),

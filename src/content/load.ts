@@ -6,6 +6,7 @@ import {
   iconsFile,
   metaSchema,
   patternsFile,
+  problemIdsFile,
   SLUG,
   SUMMARY_MAX,
   testsSchema,
@@ -52,6 +53,8 @@ export interface LoadedExample {
   scenario: Scenario;
 }
 export interface LoadedProblem {
+  /** Stepwise's own problem number (meta.json `id`, D-057). */
+  id: number;
   slug: string;
   lcNumber: number;
   title: string;
@@ -179,6 +182,9 @@ async function loadProblem(
 
   if (!SLUG.test(slugName) || slugName.length > 80) {
     issues.add(`content/problems/${slugName}`, '(directory)', 'problem directory name must match ^[a-z0-9-]+$');
+  } else if (!/[a-z]/.test(slugName)) {
+    // /p/<digits> is a problem id (D-057), so a slug must never be all digits.
+    issues.add(`content/problems/${slugName}`, '(directory)', 'problem directory name must contain a letter');
     return null;
   }
 
@@ -323,6 +329,7 @@ async function loadProblem(
   if (issues.list.length !== before || !pattern) return null;
 
   const problem: Omit<LoadedProblem, 'contentHash'> = {
+    id: meta.id,
     slug: slugName,
     lcNumber: meta.lcNumber,
     title: meta.title,
@@ -367,6 +374,22 @@ export async function loadContent(root: string): Promise<ContentBundle> {
   }
   const patternMap = new Map(patterns.map((p) => [p.slug, p]));
 
+  // The id ledger (D-057): every id ever assigned, append-only.
+  const idsRaw = await readJson(path.join(root, 'problem-ids.json'), 'content/problem-ids.json', issues);
+  const idsParsed = idsRaw === undefined ? null : problemIdsFile.safeParse(idsRaw);
+  const ledgerById = new Map<number, string>();
+  const ledgerBySlug = new Map<string, number>();
+  if (idsParsed && !idsParsed.success) issues.zod('content/problem-ids.json', idsParsed.error);
+  else if (idsParsed) {
+    for (const { id, slug } of idsParsed.data.problems) {
+      // The first entry wins: a later duplicate can never take over an id or a slug.
+      if (ledgerById.has(id)) issues.add('content/problem-ids.json', 'problems', `id ${id} is listed twice`);
+      else ledgerById.set(id, slug);
+      if (ledgerBySlug.has(slug)) issues.add('content/problem-ids.json', 'problems', `slug ${slug} is listed twice`);
+      else ledgerBySlug.set(slug, id);
+    }
+  }
+
   const problemsDir = path.join(root, 'problems');
   const slugs = (await exists(problemsDir))
     ? (await readdir(problemsDir, { withFileTypes: true }))
@@ -382,9 +405,28 @@ export async function loadContent(root: string): Promise<ContentBundle> {
   }
 
   // Uniqueness across problems.
+  const seenId = new Map<number, string>();
   const seenLc = new Map<number, string>();
   const seenOrder = new Map<string, string>();
   for (const p of problems) {
+    const id = seenId.get(p.id);
+    if (id) issues.add(`content/problems/${p.slug}/meta.json`, 'id', `already used by ${id}`);
+    seenId.set(p.id, p.slug);
+    if (idsParsed?.success) {
+      const owner = ledgerById.get(p.id);
+      const assigned = ledgerBySlug.get(p.slug);
+      if (assigned !== undefined && assigned !== p.id) {
+        issues.add(`content/problems/${p.slug}/meta.json`, 'id', `must stay ${assigned} (ids never change, D-057)`);
+      } else if (owner !== undefined && owner !== p.slug) {
+        issues.add(`content/problems/${p.slug}/meta.json`, 'id', `${p.id} belongs to ${owner} (ids are never reused)`);
+      } else if (owner === undefined) {
+        issues.add(
+          `content/problems/${p.slug}/meta.json`,
+          'id',
+          `${p.id} is not in content/problem-ids.json (add { "id": ${p.id}, "slug": "${p.slug}" })`,
+        );
+      }
+    }
     const lc = seenLc.get(p.lcNumber);
     if (lc) issues.add(`content/problems/${p.slug}/meta.json`, 'lcNumber', `already used by ${lc}`);
     seenLc.set(p.lcNumber, p.slug);

@@ -12,7 +12,7 @@ async function expectAxeClean(page: Page) {
 }
 
 async function setTheme(page: Page, theme: 'light' | 'dark') {
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.emulateMedia({ colorScheme: theme });
 }
 
 test.describe('About (FR-43)', () => {
@@ -62,7 +62,9 @@ test.describe('About (FR-43)', () => {
     await page.screenshot({ path: `${SHOTS}/about-dark.png`, fullPage: true });
   });
 
-  test('works without localStorage: every section renders, theme toggles, no error (FR-51)', async ({ page }) => {
+  test('works without localStorage: every section renders, theme follows the OS, no error (FR-51)', async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(() => {
@@ -78,13 +80,8 @@ test.describe('About (FR-43)', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Licence' })).toBeVisible();
     await expect(page.getByTestId('about-help-pointer')).toBeVisible();
     const html = page.locator('html');
-    const before = await html.getAttribute('data-theme');
-    const after = before === 'dark' ? 'light' : 'dark';
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('button', { name: `Switch to ${after} theme` })
-      .click();
-    await expect(html).toHaveAttribute('data-theme', after);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(html).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByRole('alert')).toHaveCount(0);
     expect(errors).toEqual([]);
   });

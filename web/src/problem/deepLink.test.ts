@@ -93,8 +93,8 @@ describe('linkParams / shareUrl', () => {
     const custom = linkParams({ ...base, stage: 1, selection: { kind: 'custom', input: { nums: [1, 2], target: 3 } } });
     expect(custom.get('view')).toBe('problem');
     expect(decodeInput(custom.get('in')!)).toEqual({ nums: [1, 2], target: 3 });
-    expect(shareUrl('https://x.test', 'two-sum', { ...base, selection: { kind: 'example', idx: 0 }, frame: 12 })).toBe(
-      'https://x.test/p/two-sum?view=solution&approach=hash-map&lang=python&ex=1&frame=12',
+    expect(shareUrl('https://x.test', 1, { ...base, selection: { kind: 'example', idx: 0 }, frame: 12 })).toBe(
+      'https://x.test/p/1?view=solution&approach=hash-map&lang=python&ex=1&frame=12',
     );
   });
 });

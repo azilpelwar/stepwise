@@ -29,6 +29,13 @@ content/
 | `description` | one sentence, ≤ 200 |
 | `sortOrder` | integer ≥ 1, unique |
 
+## problem-ids.json
+
+The append-only ledger of every problem id ever assigned (D-057): `{ "problems": [{ "id": 1, "slug": "two-sum" }, …] }`.
+Never edit or remove an entry, also when a problem is deleted. Loading fails when a problem's `id` is not in the
+ledger under its slug, when a slug's id changed, or when an id is listed twice. Problem directory names must contain
+a letter (an all-digit `/p/<ref>` is always an id).
+
 ## summary.md
 
 Plain text (trimmed), 1–600 characters (FR-8). `` `code` `` in backticks marks identifiers; nothing else is markup,
@@ -38,6 +45,7 @@ and the web renders it as text (NFR-5).
 
 | Field | Rule |
 |---|---|
+| `id` | Stepwise's permanent problem id, 1-9999 (D-057): the page is `/p/<id>`. Never change or reuse one. A new problem takes the next unused number and gets a line in `content/problem-ids.json` |
 | `lcNumber` | integer ≥ 1, unique across problems |
 | `title` | ≤ 100, as on leetcode.com (CT-8) |
 | `difficulty` | `easy` \| `medium` \| `hard` |

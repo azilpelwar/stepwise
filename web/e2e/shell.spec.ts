@@ -24,21 +24,18 @@ test.describe('App shell (FR-1, FR-2, FR-52)', () => {
     await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
   });
 
-  test('theme follows the OS until chosen, then the choice survives a reload', async ({ page }) => {
+  test('theme always follows the OS, live, with no manual toggle (D-056)', async ({ page }) => {
+    // An old saved choice from the removed toggle is ignored and cleared.
+    await page.addInitScript(() => localStorage.setItem('theme', 'light'));
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await page.evaluate(() => localStorage.getItem('theme'))).toBeNull();
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Switch to dark theme' }).click();
+    await page.emulateMedia({ colorScheme: 'dark' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('dark');
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    // A chosen theme no longer follows the OS.
-    await page.emulateMedia({ colorScheme: 'light' });
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('button', { name: /theme/i })).toHaveCount(0);
   });
 
   test('unknown route shows the not-found view and passes axe', async ({ page }) => {

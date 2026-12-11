@@ -18,7 +18,13 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     localStorage.clear();
     __resetStorageForTests();
     vi.mocked(apiGet).mockImplementation((path: string) =>
-      Promise.resolve((path === '/patterns' ? PATTERNS : path === '/problems/two-sum' ? TWO_SUM : PROBLEMS) as never),
+      Promise.resolve(
+        (path === '/patterns'
+          ? PATTERNS
+          : path === '/problems/1' || path === '/problems/two-sum'
+            ? TWO_SUM
+            : PROBLEMS) as never,
+      ),
     );
   });
   afterEach(() => vi.mocked(apiGet).mockReset());
@@ -49,41 +55,24 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Problems' })).toBeInTheDocument();
   });
 
-  it.each(['/', '/p/two-sum', '/no-such-page'])('shows the exact footer on %s', (path) => {
+  it.each(['/', '/p/1', '/no-such-page'])('shows the exact footer on %s', (path) => {
     renderRoute(path);
     expect(screen.getByRole('contentinfo')).toHaveTextContent(FOOTER);
   });
 
-  it('links the author\'s other apps in the footer (CR-5.5)', () => {
+  it("links the author's other apps in the footer (CR-5.5)", () => {
     renderRoute('/');
     const footer = screen.getByRole('contentinfo');
     expect(footer).toHaveTextContent('More apps by Ankur Zilpelwar: zilpelwar.com');
-    expect(within(footer).getByRole('link', { name: 'zilpelwar.com' })).toHaveAttribute('href', 'https://zilpelwar.com');
+    expect(within(footer).getByRole('link', { name: 'zilpelwar.com' })).toHaveAttribute(
+      'href',
+      'https://zilpelwar.com',
+    );
   });
 
-  it('toggles the theme and remembers the choice', async () => {
+  it('has no manual theme control: the theme follows the OS (D-056)', () => {
     renderRoute('/');
-    const nav = screen.getByRole('navigation', { name: 'Main' });
-    await userEvent.click(within(nav).getByRole('button', { name: 'Switch to dark theme' }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(localStorage.getItem('theme')).toBe('dark');
-    expect(within(nav).getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
-  });
-
-  it('toggles the theme without error when localStorage throws', async () => {
-    const boom = () => {
-      throw new DOMException('blocked', 'SecurityError');
-    };
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(boom);
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(boom);
-    try {
-      renderRoute('/');
-      const nav = screen.getByRole('navigation', { name: 'Main' });
-      await userEvent.click(within(nav).getByRole('button', { name: 'Switch to dark theme' }));
-      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    } finally {
-      vi.restoreAllMocks();
-    }
+    expect(screen.queryByRole('button', { name: /theme/i })).not.toBeInTheDocument();
   });
 
   it('shows the not-found view for an unknown route', () => {
@@ -92,8 +81,8 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     expect(screen.getByRole('link', { name: 'Back to all problems' })).toHaveAttribute('href', '/');
   });
 
-  it('routes /p/:slug to the Problem screen inside the shell, with Problems active', async () => {
-    renderRoute('/p/two-sum');
+  it('routes /p/:id to the Problem screen inside the shell, with Problems active', async () => {
+    renderRoute('/p/1');
     expect(screen.getByRole('status', { name: 'Loading problem' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 1, name: /Two Sum/ })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
