@@ -3,6 +3,14 @@ import type { ApiErrorBody } from './types';
 /** Base path of the API. Vite (dev) and nginx (Docker) proxy it to the API and keep the prefix (D-012). */
 export const API_BASE = '/api';
 
+/**
+ * D-055: the GitHub Pages build (VITE_STATIC_API=1) has no API server. Its deploy job saves the real API's responses
+ * as files (`/api/problems` → `/api/problems.json`), so each path gets a `.json` suffix there. Docker and dev: unchanged.
+ */
+export function apiUrl(path: string, staticApi = import.meta.env.VITE_STATIC_API === '1'): string {
+  return staticApi ? `${API_BASE}${path}.json` : `${API_BASE}${path}`;
+}
+
 /** A failed request, with the API's `error` code and `message` (or a network/parse fallback). */
 export class ApiError extends Error {
   constructor(
@@ -31,7 +39,7 @@ function isErrorBody(v: unknown): v is ApiErrorBody {
 export async function apiGet<T>(path: string, init: { signal?: AbortSignal } = {}): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}${path}`, {
+    res = await fetch(apiUrl(path), {
       method: 'GET',
       headers: { accept: 'application/json' },
       signal: init.signal,
