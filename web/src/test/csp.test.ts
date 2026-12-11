@@ -3,7 +3,15 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { buildCsp, CSP_SNIPPET_FILE, inlineScriptHashes, NGINX_CSP_PATH, nginxCspSnippet } from '../../vite-csp';
+import {
+  buildCsp,
+  CSP_SNIPPET_FILE,
+  inlineScriptHashes,
+  NGINX_CSP_PATH,
+  nginxCspSnippet,
+  pagesCsp,
+  withCspMeta,
+} from '../../vite-csp';
 
 /** NFR-5 / D-019: the web container's Content-Security-Policy (red-team finding RT-4: nginx sent none). */
 const webDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -88,5 +96,24 @@ describe('nginx wiring', () => {
 
   it('an over-long deep link gets the app (EC-2), not nginx’s bare 414 page', () => {
     expect(read('nginx.conf')).toMatch(/^\s*error_page 414 \/index\.html;$/m);
+  });
+});
+
+describe('GitHub Pages CSP meta tag (D-055)', () => {
+  const csp = buildCsp(["'sha256-abc='"]);
+
+  it('keeps every directive except frame-ancestors, which a meta policy ignores', () => {
+    const d = directives(pagesCsp(csp));
+    expect(d['frame-ancestors']).toBeUndefined();
+    expect(d['script-src']).toEqual(["'self'", "'sha256-abc='"]);
+    expect(d['default-src']).toEqual(["'self'"]);
+    expect(d['style-src']).toEqual(["'self'"]);
+  });
+
+  it('puts the tag first in <head>, before the inline theme script', () => {
+    const html = withCspMeta('<html><head>\n<script>x</script></head></html>', csp);
+    const meta = html.indexOf('http-equiv="Content-Security-Policy"');
+    expect(meta).toBeGreaterThan(-1);
+    expect(meta).toBeLessThan(html.indexOf('<script>'));
   });
 });

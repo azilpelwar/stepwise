@@ -448,3 +448,18 @@ notice. Accepted risks: A-1 nginx 400 on `/p/..%2F..`, A-2 private-network clien
 - CI job `fresh-clone` runs `make fresh-clone` on `ubuntu-latest` and checks the override's published ports with
   `docker compose config`. It cannot see the real host: DNS, TLS, the proxy and the firewall are checked by hand
   (`docs/DEPLOY.md` step 5).
+
+## D-055 Live site on GitHub Pages (S-14, NFR-7)
+Context: S-14 asks for the app at stepwise.zilpelwar.com. The product is a free portfolio piece with no revenue; the
+owner chose GitHub Pages ($0, no server to run) over a free Oracle VM (idle instances can be reclaimed) and a paid VPS
+(2026-12-11). The API is read-only: three GET routes over the files in `content/`.
+Decision: `.github/workflows/pages.yml` runs on every merge to `main` and on demand. It starts the real stack with
+`docker compose up --build`, builds the web app with `VITE_STATIC_API=1`, saves the API's answers with
+`deploy/pages-snapshot.mjs` as `/api/patterns.json`, `/api/problems.json` and `/api/problems/<slug>.json`, and
+publishes `web/dist` with `actions/deploy-pages`. In that build `apiUrl()` adds `.json`; the Docker and dev builds are
+unchanged. `web/vite-csp.ts` puts the D-019 policy in a `<meta>` tag (minus `frame-ancestors`, which browsers ignore
+in a meta policy) and writes `404.html` = `index.html` for deep links. The workflow skips itself while the repository
+is private. DNS: Cloudflare CNAME `stepwise` → `azilpelwar.github.io`, DNS only, so GitHub issues the certificate.
+Trade-off: the live site has no running API, so NFR-5's headers and the rate limit exist only on the Docker stack;
+the site can be framed; deep links answer 404 with the app. `docker compose up` remains the way to run the full
+product, and `docs/DEPLOY.md` keeps the self-hosting steps.

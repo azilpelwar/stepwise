@@ -12,8 +12,9 @@ committed. Not affiliated with LeetCode.
 
 ![Two Sum, hash map approach: the key moment "Found the pair", with 8 linked from the seen map to its cell](docs/screenshots/two-sum-keymoment.png)
 
-**Live URL:** https://stepwise.zilpelwar.com (planned, **not yet deployed**: DNS, TLS and the host reverse proxy are
-a human deploy step, D-018). Until then, run it locally with the quick start below.
+**Live: [stepwise.zilpelwar.com](https://stepwise.zilpelwar.com)**. The live site is the same web app on GitHub
+Pages, published on every merge to `main` with the content the real API serves (D-055). The full stack (Postgres,
+API, nginx) runs locally with the quick start below.
 
 ## Quick start
 
@@ -81,7 +82,7 @@ UI dev server: `npm --prefix web run dev` (http://localhost:5173, proxies `/api`
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Every ambiguity resolved during the build (D-001 onward) |
 | [`docs/SPEC-AUDIT.md`](docs/SPEC-AUDIT.md) | Spec vs delivered, row by row, with evidence |
 | [`docs/REDTEAM.md`](docs/REDTEAM.md) | The latest red-team run |
-| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Host reverse proxy for stepwise.zilpelwar.com, `HOST_PROXY_CIDR`, port checks |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Live site on GitHub Pages (deploys, DNS), and self-hosting the full stack behind a reverse proxy |
 | [`docs/CHANGE-REQUESTS.md`](docs/CHANGE-REQUESTS.md) | Change requests after SPEC.md v2.0 (CR-5 onward; CR-1 to CR-4 in the changelog) |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed, release by release |
 
@@ -109,12 +110,14 @@ answered a short preflight up front and reviews the result.
 Every spec-audit row that is not `delivered` (from `./scripts/spec-audit.sh --gaps`), one line each, plus deployment
 requirements:
 
-- **Deployment requirement (D-045, D-054, NFR-7):** on the host, start the stack with
+- **Self-hosting requirement (D-045, D-054, NFR-7):** to serve the full stack from your own host, start the stack with
   `docker-compose.prod.yml` so port 8080 is bound to `127.0.0.1` (reachable only through the host proxy) and the API
   port is not published; nginx trusts `X-Forwarded-For` only from `HOST_PROXY_CIDR` (default `172.30.240.1/32`).
   Exact steps: [`docs/DEPLOY.md`](docs/DEPLOY.md).
-- **S-14 (`missing`):** not yet served at stepwise.zilpelwar.com; deploying behind the host proxy is a human step
-  ([`docs/DEPLOY.md`](docs/DEPLOY.md)).
+- **S-14 (`missing` until the first Pages deploy is checked):** stepwise.zilpelwar.com is served by GitHub Pages
+  (D-055), a static copy of the API's answers, not the running API. Pages cannot send response headers, so the CSP
+  is a `<meta>` tag without `frame-ancestors`, and nginx's rate limit and other headers apply only to the Docker
+  stack ([`docs/DEPLOY.md`](docs/DEPLOY.md)).
 - **AC-9, VS-60 (`partial`):** the Two Sum prototype diff passes its thresholds; awaiting human sign-off of
   `.harness/screenshots/ac9/` (D-024, D-042).
 - **P11 (`partial`):** the two-row approach's exit animation is unit-tested but not yet observed in a browser.

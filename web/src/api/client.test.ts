@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiGet } from './client';
+import { ApiError, apiGet, apiUrl } from './client';
 
 function mockFetch(impl: () => Promise<Response>) {
   const fn = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(impl);
@@ -38,5 +38,18 @@ describe('apiGet', () => {
       throw new TypeError('Failed to fetch');
     });
     await expect(apiGet('/problems')).rejects.toMatchObject({ status: 0, code: 'network_error' });
+  });
+});
+
+describe('apiUrl', () => {
+  it('keeps the API path as is when an API server answers (Docker, dev)', () => {
+    expect(apiUrl('/problems', false)).toBe('/api/problems');
+    expect(apiUrl('/problems/two-sum', false)).toBe('/api/problems/two-sum');
+  });
+
+  it('points at the saved JSON files in the static Pages build', () => {
+    expect(apiUrl('/patterns', true)).toBe('/api/patterns.json');
+    expect(apiUrl('/problems', true)).toBe('/api/problems.json');
+    expect(apiUrl('/problems/two-sum', true)).toBe('/api/problems/two-sum.json');
   });
 });

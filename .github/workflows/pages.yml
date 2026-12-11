@@ -1,0 +1,73 @@
+# Publishes the live site, https://stepwise.zilpelwar.com, on GitHub Pages (D-055, docs/DEPLOY.md).
+#
+# Runs on every merge to main and from the Actions tab ("Run workflow"). The real stack starts here with the same
+# `docker compose up --build` a fresh clone uses; its API's answers are saved as JSON files next to the web app's
+# static build (VITE_STATIC_API=1), so the live site serves exactly what the API serves, without a server.
+# Pull requests are already checked by ci.yml, so this workflow does not run the test suite again.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  # One deploy at a time; a newer merge waits for the running deploy instead of cancelling it halfway.
+  group: pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # GitHub Pages needs a public repository on the free plan: until then this workflow does nothing.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web --no-audit --no-fund
+
+      - name: Start the real stack (Postgres, API, nginx)
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Build the web app for Pages
+        run: npm --prefix web run build
+        env:
+          VITE_STATIC_API: '1'
+
+      - name: Save the API's answers next to the build
+        run: node deploy/pages-snapshot.mjs http://localhost:3000 web/dist
+
+      - name: Check the build
+        run: |
+          test -f web/dist/index.html
+          test -f web/dist/404.html
+          grep -q 'http-equiv="Content-Security-Policy"' web/dist/index.html
+          test "$(jq length web/dist/api/problems.json)" = "$(ls content/problems | wc -l)"
+          jq -e '.slug == "two-sum"' web/dist/api/problems/two-sum.json
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

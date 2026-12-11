@@ -7,6 +7,11 @@ versions follow [Semantic Versioning](https://semver.org/). Change requests afte
 
 ### Added
 
+- Live site on GitHub Pages at stepwise.zilpelwar.com (D-055): `.github/workflows/pages.yml` deploys on every merge
+  to `main` and from "Run workflow". It boots the real stack, saves the API's answers as JSON
+  (`deploy/pages-snapshot.mjs`) and publishes the static web build (`VITE_STATIC_API=1`: `/api/<path>.json`, CSP as
+  a meta tag, `404.html` for deep links). Docker and dev builds unchanged; no migration, no API change.
+
 - **CR-5** Player help panel: a "?" button after the step count opens the shortcuts table and the colour/mark legend
   (moved from About). Footer adds "More apps by Ankur Zilpelwar: zilpelwar.com". About gets back a two-sentence "How
   Stepwise was built" with a link to the repository, and Credits opens with "Not affiliated with LeetCode." (D-053).
