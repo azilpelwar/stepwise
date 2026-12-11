@@ -7,13 +7,13 @@ works at 375px, keyboard only, axe clean.
 | Screen | Route | Auth | API calls | Lead | Primary action |
 |---|---|---|---|---|---|
 | Catalogue | `/` | none | `GET /api/patterns`, `GET /api/problems` | the problem list grouped by pattern | "Continue" (last opened problem) or "Start with Two Sum" |
-| Problem | `/p/:slug` | none | `GET /api/problems/:slug` | Stage 1: explainer at frame 0. Stage 2: visualization card | Stage 1: "Reveal solution". Stage 2: Play / Pause |
+| Problem | `/p/:id` (old `/p/:slug` links move to it, D-057) | none | `GET /api/problems/:id` | Stage 1: explainer at frame 0. Stage 2: visualization card | Stage 1: "Reveal solution". Stage 2: Play / Pause |
 | About | `/about` | none | none | "What Stepwise is" | none (links only) |
 | Not found | any other route, unknown slug | none | none | "Problem not found" | "Back to all problems" |
 
 ## Navigation
 
-Top bar (bottom bar below `md`): "Problems" → `/`, "About" → `/about`. No theme toggle: the theme follows the OS (D-056). Catalogue rows → `/p/:slug`.
+Top bar (bottom bar below `md`): "Problems" → `/`, "About" → `/about`. No theme toggle: the theme follows the OS (D-056). Catalogue rows → `/p/:id`.
 No login or logout.
 
 ## Catalogue (`/`) — FR-3 to FR-6, FR-45, FR-50
@@ -29,7 +29,7 @@ No login or logout.
 - States: loading = skeleton rows; empty = "No problems match these filters" + "Clear filters"; error = API
   message + "Try again"; success = list.
 
-## Problem (`/p/:slug`) — FR-7 to FR-42, FR-49, VS-35, EC-1..EC-23
+## Problem (`/p/:id`) — FR-7 to FR-42, FR-49, VS-35, EC-1..EC-23
 
 - Header band (FR-7), stage indicator.
 - **Stage 1** (FR-8–FR-18): problem card (summary, IO rows hover-linked to the explainer, constraints collapsible,

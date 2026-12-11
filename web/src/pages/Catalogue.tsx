@@ -34,7 +34,7 @@ import {
 import { PERF_MARKS, markAfterPaint } from '@/lib/perf';
 import { STORAGE_KEYS } from '@/lib/storage';
 
-const FIRST_PROBLEM = { slug: 'two-sum', title: 'Two Sum' };
+const FIRST_PROBLEM = { id: 1, title: 'Two Sum' };
 
 const DIFFICULTY_OPTIONS: { value: Difficulty | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -114,12 +114,12 @@ export function Catalogue() {
       <span id={continueHintId} className="text-sm text-ds-muted">
         Last opened: <span className="font-medium text-ds-text">{lastOpened.title}</span>
       </span>
-      <LinkButton to={`/p/${lastOpened.slug}`} aria-describedby={continueHintId}>
+      <LinkButton to={`/p/${lastOpened.id}`} aria-describedby={continueHintId}>
         Continue
       </LinkButton>
     </>
   ) : (
-    <LinkButton to={`/p/${FIRST_PROBLEM.slug}`}>Start with {FIRST_PROBLEM.title}</LinkButton>
+    <LinkButton to={`/p/${FIRST_PROBLEM.id}`}>Start with {FIRST_PROBLEM.title}</LinkButton>
   );
 
   return (
@@ -282,7 +282,7 @@ function ProblemRow({
   return (
     <li className="flex items-center gap-2 px-3 py-1.5 transition-colors duration-200 hover:bg-ds-canvas sm:px-4">
       <Link
-        to={`/p/${problem.slug}`}
+        to={`/p/${problem.id}`}
         className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-ds px-2 py-2"
       >
         <span className="w-10 shrink-0 text-sm text-ds-muted tabular-nums">#{problem.lcNumber}</span>

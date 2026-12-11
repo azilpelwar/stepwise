@@ -66,7 +66,7 @@ describe('Catalogue', () => {
       renderRoute('/');
       await loaded();
       const link = screen.getByRole('link', { name: /^#1\s*Two Sum/ });
-      expect(link).toHaveAttribute('href', '/p/two-sum');
+      expect(link).toHaveAttribute('href', '/p/1');
       expect(link).toHaveTextContent('#1');
       expect(link).toHaveTextContent('Easy');
       expect(link).toHaveTextContent('2 approaches');
@@ -86,7 +86,7 @@ describe('Catalogue', () => {
     it('offers "Start with Two Sum" when nothing was opened yet', async () => {
       renderRoute('/');
       await loaded();
-      expect(screen.getByRole('link', { name: 'Start with Two Sum' })).toHaveAttribute('href', '/p/two-sum');
+      expect(screen.getByRole('link', { name: 'Start with Two Sum' })).toHaveAttribute('href', '/p/1');
       expect(screen.queryByRole('link', { name: 'Continue' })).not.toBeInTheDocument();
     });
 
@@ -95,7 +95,7 @@ describe('Catalogue', () => {
       renderRoute('/');
       await loaded();
       const cont = screen.getByRole('link', { name: 'Continue' });
-      expect(cont).toHaveAttribute('href', '/p/valid-parentheses');
+      expect(cont).toHaveAttribute('href', '/p/6');
       expect(cont).toHaveAccessibleDescription('Last opened: Valid Parentheses');
     });
 

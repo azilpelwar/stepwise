@@ -52,7 +52,7 @@ test.describe('Problem: Flow A (FR-7..FR-35)', () => {
     await setTheme(page, 'light');
     await page.goto('/');
     await page.getByRole('link', { name: /^#1\s*Two Sum/ }).click();
-    await expect(page).toHaveURL('/p/two-sum');
+    await expect(page).toHaveURL('/p/1');
 
     // Header (FR-7)
     await expect(page.getByRole('heading', { level: 1, name: /Two Sum/ })).toBeVisible();

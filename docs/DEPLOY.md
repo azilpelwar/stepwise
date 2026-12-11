@@ -16,7 +16,7 @@ merge to main ─▶ .github/workflows/pages.yml
 The API is read-only and has three GET routes over the files in `content/`, so a copy of its answers taken at build
 time is exactly what it would serve. The static build reads `/api/<path>.json` instead of `/api/<path>`
 (`web/src/api/client.ts`), carries the CSP as a `<meta>` tag, and ships `404.html` = `index.html` so deep links such
-as `/p/two-sum?view=solution` open the app (`web/vite-csp.ts`).
+as `/p/1?view=solution` open the app (`web/vite-csp.ts`).
 
 ### One-time setup
 
@@ -53,10 +53,11 @@ Pull requests are checked by `ci.yml` before they merge, so the Pages workflow d
 ```sh
 curl -sSI https://stepwise.zilpelwar.com/ | head -1                          # → HTTP/2 200
 curl -sS https://stepwise.zilpelwar.com/api/problems.json | jq length         # → 13
-curl -sSI https://stepwise.zilpelwar.com/p/two-sum | head -1                  # → HTTP/2 404 (404.html is the app; it loads)
+curl -sSI https://stepwise.zilpelwar.com/p/1 | head -1                        # → HTTP/2 404 (404.html is the app; it loads)
 ```
 
-Then open https://stepwise.zilpelwar.com/p/two-sum in a browser: the problem opens (deep link through `404.html`).
+Then open https://stepwise.zilpelwar.com/p/1 in a browser: the problem opens (deep link through `404.html`). An old
+link such as `/p/two-sum` opens too and its address changes to `/p/1` (D-057).
 
 ### What the Pages site does not have
 

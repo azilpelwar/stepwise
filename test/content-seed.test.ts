@@ -57,6 +57,73 @@ async function expectIssue(edit: (dir: string) => Promise<void>, expected: strin
 const editMeta = (fn: Parameters<typeof editJson>[2]) => (dir: string) => editJson(dir, META, fn);
 
 describe('content validator', () => {
+  describe('problem ids (D-057)', () => {
+    it('gives every real problem a unique id that the ledger records', async () => {
+      const bundle = await loadContent(CONTENT_DIR);
+      const ledger = JSON.parse(await readFile(path.join(CONTENT_DIR, 'problem-ids.json'), 'utf8')) as {
+        problems: Array<{ id: number; slug: string }>;
+      };
+      const ids = bundle.problems.map((p) => p.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const p of bundle.problems) expect(ledger.problems).toContainEqual({ id: p.id, slug: p.slug });
+    });
+
+    it('rejects a changed id', async () => {
+      await expectIssue(
+        editMeta((m) => (m.id = 42)),
+        'content/problems/two-sum/meta.json: id: must stay 1 (ids never change, D-057)',
+      );
+    });
+
+    it("rejects a new problem that reuses another problem's id, even a deleted one's", async () => {
+      const dir = await tmpContent();
+      await rm(path.join(dir, 'problems/top-k-frequent-elements'), { recursive: true });
+      await cp(path.join(dir, 'problems/two-sum'), path.join(dir, 'problems/two-sum-copy'), { recursive: true });
+      await editJson(dir, 'problems/two-sum-copy/meta.json', (m) => {
+        m.id = 2;
+        m.lcNumber = 9999;
+        m.sortOrder = 3;
+      });
+      await editJson(dir, 'problem-ids.json', (l) => l.problems.push({ id: 2, slug: 'two-sum-copy' }));
+      const issues = await issuesOf(dir);
+      expect(issues).toContain('content/problem-ids.json: problems: id 2 is listed twice');
+      expect(issues).toContain(
+        'content/problems/two-sum-copy/meta.json: id: 2 belongs to top-k-frequent-elements (ids are never reused)',
+      );
+    });
+
+    it('rejects a new id that is not in the ledger', async () => {
+      const dir = await tmpContent();
+      await cp(path.join(dir, 'problems/two-sum'), path.join(dir, 'problems/two-sum-copy'), { recursive: true });
+      await editJson(dir, 'problems/two-sum-copy/meta.json', (m) => {
+        m.id = 14;
+        m.lcNumber = 9999;
+        m.sortOrder = 3;
+      });
+      expect(await issuesOf(dir)).toContain(
+        'content/problems/two-sum-copy/meta.json: id: 14 is not in content/problem-ids.json (add { "id": 14, "slug": "two-sum-copy" })',
+      );
+    });
+
+    it('rejects two problems with the same id', async () => {
+      const dir = await tmpContent();
+      await cp(path.join(dir, 'problems/two-sum'), path.join(dir, 'problems/two-sum-copy'), { recursive: true });
+      await editJson(dir, 'problems/two-sum-copy/meta.json', (m) => {
+        m.lcNumber = 9999;
+        m.sortOrder = 3;
+      });
+      expect(await issuesOf(dir)).toContain('content/problems/two-sum-copy/meta.json: id: already used by two-sum');
+    });
+
+    it('rejects an all-digit problem slug (it would read as an id)', async () => {
+      const dir = await tmpContent();
+      await cp(path.join(dir, 'problems/two-sum'), path.join(dir, 'problems/123'), { recursive: true });
+      expect(await issuesOf(dir)).toContain(
+        'content/problems/123: (directory): problem directory name must contain a letter',
+      );
+    });
+  });
+
   it('accepts the real content/ tree', async () => {
     const bundle = await loadContent(CONTENT_DIR);
     expect(bundle.patterns).toHaveLength(8);
@@ -410,9 +477,11 @@ describe('seeder (CT-5)', () => {
     const dir = await tmpFixture();
     await cp(path.join(dir, 'problems/two-sum'), path.join(dir, 'problems/two-sum-copy'), { recursive: true });
     await editJson(dir, 'problems/two-sum-copy/meta.json', (m) => {
+      m.id = 9999;
       m.lcNumber = 9999;
       m.sortOrder = 2;
     });
+    await editJson(dir, 'problem-ids.json', (l) => l.problems.push({ id: 9999, slug: 'two-sum-copy' }));
     expect((await seedContent(pool, await loadContent(dir))).status).toBe('seeded');
     expect(await count('problems')).toBe(2);
     expect(await count('snippets')).toBe(12);

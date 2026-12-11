@@ -1,12 +1,16 @@
 /**
- * Problem screen (`/p/:slug`, docs/SCREENS.md): loads the problem (FR-55) and its lazy module chunk (NFR-1).
+ * Problem screen (`/p/:id`, docs/SCREENS.md): loads the problem (FR-55) and its lazy module chunk (NFR-1).
+ * Old links by slug (`/p/two-sum`) still load, then the address is replaced with `/p/<id>` (D-057).
  * Loading → skeleton shaped like Stage 1; 404 → Not found (EC-1); other errors → the API message + Try again
  * (EC-13); success → `ProblemView`.
  */
 import { lazy, Suspense, useEffect } from 'react';
-import { useParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { Navigate, useLocation, useParams } from 'react-router';
 import { ApiError } from '@/api/client';
+import type { ProblemListItem } from '@/api/types';
 import { Alert, Button, Card, PageShell, Skeleton } from '@/components/ui';
+import { problemsQueryKey } from '@/hooks/useCatalog';
 import { useProblem, useProblemModule } from '@/hooks/useProblem';
 import { NotFound } from './NotFound';
 
@@ -79,9 +83,18 @@ function ProblemError({ message, onRetry, retrying }: { message: string; onRetry
   );
 }
 
+/** `ref` is all digits for an id (slugs always contain a letter, D-057). */
+const isIdRef = (ref: string) => /^[0-9]+$/.test(ref);
+
 export function Problem() {
-  const { slug = '' } = useParams();
-  const problem = useProblem(slug);
+  const { ref = '' } = useParams();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const problem = useProblem(ref);
+  // The module chunk is keyed by slug. Known at once for a slug link, or for an id when the catalogue list is
+  // already cached (the usual path); on a cold /p/<id> it is known when the problem arrives.
+  const cachedList = isIdRef(ref) ? queryClient.getQueryData<ProblemListItem[]>(problemsQueryKey) : undefined;
+  const slug = isIdRef(ref) ? (cachedList?.find((p) => String(p.id) === ref)?.slug ?? problem.data?.slug) : ref;
   const mod = useProblemModule(slug);
   useEffect(() => {
     loadProblemView().catch(() => {});
@@ -110,6 +123,10 @@ export function Problem() {
       />
     );
   }
+  // An old slug link (or any other spelling) moves to the canonical /p/<id>, keeping the deep-link params.
+  if (problem.data && ref !== String(problem.data.id)) {
+    return <Navigate replace to={`/p/${problem.data.id}${location.search}${location.hash}`} />;
+  }
   if (problem.isPending || mod.isPending) return <ProblemSkeleton />;
   if (!mod.data) {
     return (
@@ -120,7 +137,7 @@ export function Problem() {
   }
   return (
     <Suspense fallback={<ProblemSkeleton />}>
-      <ProblemView key={slug} problem={problem.data} module={mod.data} />
+      <ProblemView key={problem.data.slug} problem={problem.data} module={mod.data} />
     </Suspense>
   );
 }

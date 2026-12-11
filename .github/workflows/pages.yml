@@ -49,6 +49,7 @@ jobs:
           grep -q 'http-equiv="Content-Security-Policy"' web/dist/index.html
           test "$(jq length web/dist/api/problems.json)" = "$(ls content/problems | wc -l)"
           jq -e '.slug == "two-sum"' web/dist/api/problems/two-sum.json
+          jq -e '.id == 1 and .slug == "two-sum"' web/dist/api/problems/1.json
 
       - name: Stop the stack
         if: always()

@@ -276,7 +276,7 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   }, [traceAtEnd, approach, defaultApproach, slug]);
 
   // FR-49, EC-2: on open, a URL that carries parameters is normalized once (replace): the frame is dropped and
-  // every bad value is replaced by the one the page fell back to. A bare /p/:slug stays bare.
+  // every bad value is replaced by the one the page fell back to. A bare /p/:id stays bare.
   useEffect(() => {
     if (searchParams.toString() === '') return;
     const canonical = linkParams({
@@ -462,7 +462,7 @@ export function ProblemView({ problem, module }: { problem: ProblemDetail; modul
   };
 
   const copyLink = async () => {
-    const url = shareUrl(window.location.origin, slug, {
+    const url = shareUrl(window.location.origin, problem.id, {
       stage,
       approach,
       lang,

@@ -8,6 +8,8 @@ import type { ProblemDetail } from './schema.js';
 /** Business rules for the read-only catalogue: 503 before seeding, 404 for unknown slugs, ETag values. */
 
 export const SLUG_PARAM = /^[a-z0-9-]{1,80}$/;
+/** A public problem id (D-057): 1–9999, no leading zero, so each problem has exactly one id URL. */
+export const ID_PARAM = /^[1-9][0-9]{0,3}$/;
 
 const starting = () => new AppError(503, ErrorCode.starting, 'Content is still loading');
 const problemNotFound = () => notFound('Problem not found');
@@ -39,14 +41,21 @@ export async function listProblems() {
   });
 }
 
-/** Returns the full problem (FR-55) or throws 404 `Problem not found` (FR-57; malformed slugs too, D-011). */
-export async function getProblem(slug: string): Promise<{ etag: string; body: ProblemDetail }> {
-  if (!SLUG_PARAM.test(slug)) throw problemNotFound();
-  return withReadSnapshot((db) => readProblem(db, slug));
+/**
+ * Returns the full problem (FR-55) by its public id (`/api/problems/4`, D-057) or its slug (old links), or throws 404
+ * `Problem not found` (FR-57; malformed refs too, D-011). All-digit refs are ids: slugs always contain a letter.
+ */
+export async function getProblem(ref: string): Promise<{ etag: string; body: ProblemDetail }> {
+  if (/^[0-9]+$/.test(ref)) {
+    if (!ID_PARAM.test(ref)) throw problemNotFound();
+    return withReadSnapshot((db) => readProblem(db, { id: Number(ref) }));
+  }
+  if (!SLUG_PARAM.test(ref)) throw problemNotFound();
+  return withReadSnapshot((db) => readProblem(db, { slug: ref }));
 }
 
-async function readProblem(db: pg.PoolClient, slug: string): Promise<{ etag: string; body: ProblemDetail }> {
-  const p = await repo.getProblem(slug, db);
+async function readProblem(db: pg.PoolClient, ref: repo.ProblemRef): Promise<{ etag: string; body: ProblemDetail }> {
+  const p = await repo.getProblem(ref, db);
   if (!p) {
     if (!(await repo.getContentState(db))) throw starting();
     throw problemNotFound();
@@ -57,6 +66,7 @@ async function readProblem(db: pg.PoolClient, slug: string): Promise<{ etag: str
   const inputOrder = p.io.inputs.map((i) => i.name);
 
   const body = {
+    id: p.publicId,
     slug: p.slug,
     lcNumber: p.lcNumber,
     title: p.title,

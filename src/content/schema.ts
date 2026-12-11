@@ -35,6 +35,15 @@ export const patternsFile = z.strictObject({
 });
 export type PatternsFile = z.infer<typeof patternsFile>;
 
+/**
+ * content/problem-ids.json (D-057): the ledger of every problem id ever assigned. Append-only: an entry stays after
+ * its problem is deleted, so an id is never reused and never moves to another problem.
+ */
+export const problemIdsFile = z.strictObject({
+  problems: z.array(z.strictObject({ id: z.number().int().min(1).max(9999), slug })).min(1),
+});
+export type ProblemIdsFile = z.infer<typeof problemIdsFile>;
+
 export const iconsFile = z.object({ icons: z.array(z.string().min(1)).min(1) });
 
 const identifier = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'must be an identifier');
@@ -88,6 +97,8 @@ export const approachSchema = z.strictObject({
 });
 
 export const metaSchema = z.strictObject({
+  /** Stepwise's own short, stable problem number: the public URL is /p/<id> (D-057). Never reused or changed. */
+  id: z.number().int().min(1).max(9999),
   lcNumber: z.number().int().min(1),
   title: text(100),
   difficulty: z.enum(['easy', 'medium', 'hard']),

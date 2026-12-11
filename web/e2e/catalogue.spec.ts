@@ -41,13 +41,13 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Problems' })).toBeVisible();
     await expect(page.getByText('13 interview problems, explained step by step.')).toBeVisible();
     await expect(page.getByTestId('progress')).toHaveText(`0 of ${problems.length} viewed`);
-    await expect(page.getByRole('link', { name: 'Start with Two Sum' })).toHaveAttribute('href', '/p/two-sum');
+    await expect(page.getByRole('link', { name: 'Start with Two Sum' })).toHaveAttribute('href', '/p/1');
 
     const section = page.getByRole('region', { name: 'Arrays & Hashing' });
     await expect(section.getByRole('heading', { level: 2, name: 'Arrays & Hashing' })).toBeVisible();
     const row = twoSumRow(page);
     const twoSum = problems.find((p) => p.slug === 'two-sum')!;
-    await expect(row).toHaveAttribute('href', '/p/two-sum');
+    await expect(row).toHaveAttribute('href', '/p/1');
     await expect(row).toContainText(twoSum.scenarioTitle);
     await expect(row).toContainText(`${twoSum.approachCount} approach`);
     await expect(row).toContainText(/easy/i);

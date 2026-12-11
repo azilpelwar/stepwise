@@ -102,8 +102,11 @@ describe('GET /api/problems/:slug on every published problem', () => {
         expect(steps).toContain('return');
       }
     }
-    // Nothing internal leaks (content hash, db ids, timestamps).
-    expect(res.body).not.toMatch(/content_hash|contentHash|"id":|created_at|createdAt/);
+    // Nothing internal leaks (content hash, db ids, timestamps). The one `"id"` is the public id from content
+    // (D-057), first in the body; any other `"id":` would be a database id.
+    expect(res.body).not.toMatch(/content_hash|contentHash|public_id|publicId|created_at|createdAt/);
+    expect(res.body.match(/"id":/g)).toHaveLength(1);
+    expect(res.body.startsWith(`{"id":${p.id},`)).toBe(true);
   });
 
   it.each([
@@ -153,7 +156,11 @@ describe('GET /api/problems/:slug on every published problem', () => {
     ['encoded slash', '/api/problems/two-sum%2F'],
     ['zero-width space', '/api/problems/%E2%80%8Btwo-sum'],
     ['dash only', '/api/problems/-'],
-    ['LeetCode number', '/api/problems/1'],
+    // Stepwise ids are its own numbers (D-057), not LeetCode's: LCS is LeetCode 1143, Stepwise 13.
+    ['LeetCode number', '/api/problems/1143'],
+    ['id with a leading zero', '/api/problems/01'],
+    ['id zero', '/api/problems/0'],
+    ['id too long', '/api/problems/10000'],
     ['whitespace only', '/api/problems/%20%20'],
   ])('returns the FR-57 404 for a near-miss slug (%s)', async (_name, url) => {
     const res = await get(url);

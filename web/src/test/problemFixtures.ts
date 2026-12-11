@@ -2,6 +2,7 @@
 import type { ProblemDetail } from '@/api/types';
 
 export const TWO_SUM = {
+  id: 1,
   slug: 'two-sum',
   lcNumber: 1,
   title: 'Two Sum',

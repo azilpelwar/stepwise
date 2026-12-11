@@ -21,6 +21,7 @@ const pattern = (slug: string, sortOrder: number): Pattern => ({
 });
 
 const problem = (over: Partial<ProblemListItem>): ProblemListItem => ({
+  id: 1,
   slug: 'two-sum',
   lcNumber: 1,
   title: 'Two Sum',

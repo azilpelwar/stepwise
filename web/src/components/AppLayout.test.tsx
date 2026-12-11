@@ -18,7 +18,13 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     localStorage.clear();
     __resetStorageForTests();
     vi.mocked(apiGet).mockImplementation((path: string) =>
-      Promise.resolve((path === '/patterns' ? PATTERNS : path === '/problems/two-sum' ? TWO_SUM : PROBLEMS) as never),
+      Promise.resolve(
+        (path === '/patterns'
+          ? PATTERNS
+          : path === '/problems/1' || path === '/problems/two-sum'
+            ? TWO_SUM
+            : PROBLEMS) as never,
+      ),
     );
   });
   afterEach(() => vi.mocked(apiGet).mockReset());
@@ -49,7 +55,7 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Problems' })).toBeInTheDocument();
   });
 
-  it.each(['/', '/p/two-sum', '/no-such-page'])('shows the exact footer on %s', (path) => {
+  it.each(['/', '/p/1', '/no-such-page'])('shows the exact footer on %s', (path) => {
     renderRoute(path);
     expect(screen.getByRole('contentinfo')).toHaveTextContent(FOOTER);
   });
@@ -75,8 +81,8 @@ describe('App shell (FR-1, FR-2, FR-52)', () => {
     expect(screen.getByRole('link', { name: 'Back to all problems' })).toHaveAttribute('href', '/');
   });
 
-  it('routes /p/:slug to the Problem screen inside the shell, with Problems active', async () => {
-    renderRoute('/p/two-sum');
+  it('routes /p/:id to the Problem screen inside the shell, with Problems active', async () => {
+    renderRoute('/p/1');
     expect(screen.getByRole('status', { name: 'Loading problem' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 1, name: /Two Sum/ })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });

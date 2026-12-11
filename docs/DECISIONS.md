@@ -473,3 +473,20 @@ for OS changes and updates `data-theme` live, firing `themechange` so the visual
 `ThemeToggle` button and the `theme` storage key are gone from the app (the harness design kit copy is untouched).
 Trade-off: a visitor who wants the other theme must change their OS setting. Tests force a theme with Playwright's
 `emulateMedia({ colorScheme })` instead of localStorage.
+
+## D-057 Short, permanent problem ids in URLs: /p/<id>
+Context: problem pages lived at `/p/<LeetCode slug>` (e.g. `/p/longest-substring-without-repeating-characters`). The
+owner asked (2026-12-11) for a short id per problem in the URL, and for that id never to change when problems are
+added, re-ordered, edited or the app is deployed somewhere else.
+Decision: each problem's id is written in its `content/problems/<slug>/meta.json` (`"id"`), never derived from
+order, the database or the host. The 13 problems got 1-13 once, in the catalogue order of 2026-12-11; a new problem
+takes the next unused number. `content/problem-ids.json` is an append-only ledger of every id ever assigned: the
+loader (so startup and tests) fails when an id is duplicated, changes for a problem, is missing from the ledger, or
+was assigned to another problem (deleted ones included). Slugs must contain a letter, so an all-digit ref is always
+an id. Stepwise numbers, not LeetCode numbers: they stay short and dense (LeetCode would give `/p/1143`) and do not
+read as LeetCode's numbering. The DB stores it as `problems.public_id` (migration 003; the identity `id` column is
+internal and can change on a re-seed). The API adds `id` to both catalogue shapes and serves
+`GET /api/problems/:ref` by id or slug. The web links to `/p/<id>`; an old `/p/<slug>` link loads the problem and
+replaces the address with `/p/<id>`, keeping the query string. The Pages snapshot saves both `<id>.json` and
+`<slug>.json`. Bookmarks, viewed and revealed marks in localStorage stay keyed by slug, so nobody loses them.
+Trade-off: two URLs reach each problem (one redirects); a new problem needs one extra line in the ledger.

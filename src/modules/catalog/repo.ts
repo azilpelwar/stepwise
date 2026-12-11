@@ -42,6 +42,7 @@ export async function listPatterns(db: Db = pool): Promise<PatternRow[]> {
 }
 
 export interface ProblemListRow {
+  id: number;
   slug: string;
   lcNumber: number;
   title: string;
@@ -55,7 +56,7 @@ export interface ProblemListRow {
 /** Every problem in pattern order, then sortOrder, then lcNumber (FR-45, FR-54). */
 export async function listProblems(db: Db = pool): Promise<ProblemListRow[]> {
   const { rows } = await db.query<ProblemListRow>(
-    `SELECT pr.slug, pr.lc_number AS "lcNumber", pr.title, pr.difficulty, pr.pattern_slug AS pattern,
+    `SELECT pr.public_id AS id, pr.slug, pr.lc_number AS "lcNumber", pr.title, pr.difficulty, pr.pattern_slug AS pattern,
             pr.sort_order AS "sortOrder",
             (SELECT count(*)::int FROM approaches a WHERE a.problem_id = pr.id) AS "approachCount",
             (SELECT e.scenario->>'title' FROM examples e WHERE e.problem_id = pr.id AND e.idx = 1) AS "scenarioTitle"
@@ -67,7 +68,10 @@ export async function listProblems(db: Db = pool): Promise<ProblemListRow[]> {
 }
 
 export interface ProblemRow {
+  /** Internal row id (identity), only for joining children. */
   id: number;
+  /** Public, stable problem id from content (D-057). */
+  publicId: number;
   slug: string;
   lcNumber: number;
   title: string;
@@ -83,15 +87,19 @@ export interface ProblemRow {
   contentHash: string;
 }
 
-export async function getProblem(slug: string, db: Db = pool): Promise<ProblemRow | null> {
+/** One problem by its public id (D-057) or by its slug (old links). */
+export type ProblemRef = { id: number } | { slug: string };
+
+export async function getProblem(ref: ProblemRef, db: Db = pool): Promise<ProblemRow | null> {
+  const byId = 'id' in ref;
   const { rows } = await db.query<ProblemRow>(
-    `SELECT pr.id, pr.slug, pr.lc_number AS "lcNumber", pr.title, pr.difficulty, pr.pattern_slug AS "patternSlug",
+    `SELECT pr.id, pr.public_id AS "publicId", pr.slug, pr.lc_number AS "lcNumber", pr.title, pr.difficulty, pr.pattern_slug AS "patternSlug",
             pa.name AS "patternName", pr.leetcode_url AS "leetcodeUrl", pr.summary, pr.hint,
             pr.watch_out AS "watchOut", pr.io, pr.constraints, pr.content_hash AS "contentHash"
        FROM problems pr
        JOIN patterns pa ON pa.slug = pr.pattern_slug
-      WHERE pr.slug = $1`,
-    [slug],
+      WHERE ${byId ? 'pr.public_id = $1' : 'pr.slug = $1'}`,
+    [byId ? ref.id : ref.slug],
   );
   return rows[0] ?? null;
 }

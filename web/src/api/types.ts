@@ -26,6 +26,8 @@ export interface Pattern {
 
 /** `GET /api/problems` item (FR-54). `pattern` is the pattern slug (D-022). */
 export interface ProblemListItem {
+  /** Stepwise's short, permanent problem id: the page is /p/<id> (D-057). */
+  id: number;
   slug: string;
   lcNumber: number;
   title: string;
@@ -96,8 +98,10 @@ export interface Example {
   scenario: Scenario;
 }
 
-/** `GET /api/problems/:slug` (FR-55). */
+/** `GET /api/problems/:ref` (FR-55), `:ref` = id or slug (D-057). */
 export interface ProblemDetail {
+  /** Stepwise's short, permanent problem id (D-057). */
+  id: number;
   slug: string;
   lcNumber: number;
   title: string;
