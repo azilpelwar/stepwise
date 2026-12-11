@@ -156,10 +156,10 @@ test.describe('Problem page states and header (FR-7, EC-1, EC-12, EC-13, EC-15)'
   });
 
   test('EC-13: API unreachable shows the error and "Try again" recovers', async ({ page }) => {
-    await page.route('**/api/problems/two-sum', (route) => route.abort());
-    await page.goto('/p/two-sum');
+    await page.route('**/api/problems/1', (route) => route.abort());
+    await page.goto('/p/1');
     await expect(page.getByRole('alert')).toBeVisible({ timeout: 10_000 });
-    await page.unroute('**/api/problems/two-sum');
+    await page.unroute('**/api/problems/1');
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Two Sum/ })).toBeVisible();
   });
@@ -202,6 +202,6 @@ test.describe('Problem page states and header (FR-7, EC-1, EC-12, EC-13, EC-15)'
     const field = page.getByRole('textbox', { name: 'Press Ctrl+C to copy' });
     await expect(field).toBeVisible();
     await expect(field).toBeFocused();
-    await expect(field).toHaveValue(/\/p\/two-sum\?view=problem/);
+    await expect(field).toHaveValue(/\/p\/1\?view=problem/);
   });
 });

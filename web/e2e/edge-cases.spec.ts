@@ -249,7 +249,8 @@ test.describe('EC-8 broken guarantees', () => {
 test.describe('EC-21 problem without watchOut', () => {
   for (const p of PROBLEMS) {
     test(`${p.slug}: three chapters, three markers, 6+ frames`, async ({ page }) => {
-      await page.route(`**/api/problems/${p.slug}`, async (route) => {
+      // The slug link loads by slug, then by id after the move to /p/<id> (D-057): change every detail answer.
+      await page.route('**/api/problems/*', async (route) => {
         const res = await route.fetch({ headers: { ...route.request().headers(), 'if-none-match': '' } });
         const body = { ...(await res.json()), watchOut: null };
         await route.fulfill({ response: res, json: body });
