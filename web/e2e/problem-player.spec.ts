@@ -339,7 +339,7 @@ test.describe('Player with motion', () => {
     await play(page).click();
     const step = await readout(page).innerText();
     const theme = await page.locator('html').getAttribute('data-theme');
-    await page.getByRole('button', { name: /^Switch to (dark|light) theme$/ }).click();
+    await page.emulateMedia({ colorScheme: theme === 'dark' ? 'light' : 'dark' });
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', theme ?? '');
     await expect(readout(page)).toHaveText(step);
     await expect(play(page)).toHaveText(/Play/);

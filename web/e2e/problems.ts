@@ -169,13 +169,8 @@ export function solutionUrl(slug: string, approach: string, input?: Record<strin
   return `/p/${slug}?${q.toString()}`;
 }
 
-/** Theme and "explainer already played" before the app boots, so nothing autoplays. */
+/** OS theme and "explainer already played" before the app boots, so nothing autoplays. */
 export async function prepare(page: Page, theme: 'light' | 'dark', slug: string): Promise<void> {
-  await page.addInitScript(
-    ([t, s]) => {
-      localStorage.setItem('theme', t);
-      localStorage.setItem('stepwise.explainerPlayed', JSON.stringify([s]));
-    },
-    [theme, slug] as const,
-  );
+  await page.emulateMedia({ colorScheme: theme });
+  await page.addInitScript((s) => localStorage.setItem('stepwise.explainerPlayed', JSON.stringify([s])), slug);
 }

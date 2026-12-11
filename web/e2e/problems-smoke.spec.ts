@@ -290,12 +290,12 @@ async function shot(page: Page, name: string, toBottom = false) {
 }
 
 async function prepare(page: Page, theme: 'light' | 'dark', slug: string, played = true) {
+  await page.emulateMedia({ colorScheme: theme });
   await page.addInitScript(
-    ([t, s, p]) => {
-      if (!localStorage.getItem('theme')) localStorage.setItem('theme', t);
+    ([s, p]) => {
       if (p) localStorage.setItem('stepwise.explainerPlayed', JSON.stringify([s]));
     },
-    [theme, slug, played] as const,
+    [slug, played] as const,
   );
 }
 
@@ -405,7 +405,7 @@ for (const c of CASES) {
         expect((await sub.boundingBox())!.height).toBeLessThan(56);
         await shot(page, `${c.slug}-keymoment`);
 
-        await page.evaluate(() => localStorage.setItem('theme', 'dark'));
+        await page.emulateMedia({ colorScheme: 'dark' });
         await page.reload();
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
         await expect(page.getByRole('heading', { name: 'Watch the solution' })).toBeVisible();

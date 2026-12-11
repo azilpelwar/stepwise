@@ -2,7 +2,7 @@ import type { NavItem } from '@/components/ui';
 
 export const APP_NAME = 'Stepwise';
 
-/** Nav from docs/SCREENS.md: "Problems" and "About", plus the theme toggle (no login, no logout). */
+/** Nav from docs/SCREENS.md: "Problems" and "About" (no login, no logout). The theme follows the OS (D-056). */
 export const NAV: NavItem[] = [
   { to: '/', label: 'Problems', icon: 'home' },
   { to: '/about', label: 'About', icon: 'info' },

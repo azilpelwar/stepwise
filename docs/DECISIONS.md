@@ -463,3 +463,13 @@ is private. DNS: Cloudflare CNAME `stepwise` → `azilpelwar.github.io`, DNS onl
 Trade-off: the live site has no running API, so NFR-5's headers and the rate limit exist only on the Docker stack;
 the site can be framed; deep links answer 404 with the app. `docker compose up` remains the way to run the full
 product, and `docs/DEPLOY.md` keeps the self-hosting steps.
+
+## D-056 Theme always follows the OS; no manual toggle (changes FR-52)
+Context: FR-52 said the theme follows the OS until the user picks one, and the pick persists in `theme`. The owner
+asked (2026-12-11) for the theme to follow the system setting only, with no manual choice.
+Decision: the pre-paint script in `web/index.html` sets `data-theme` from `prefers-color-scheme` and removes any old
+`theme` key from localStorage. `followSystemTheme()` (`web/src/design/tokens.ts`, called once in `main.tsx`) listens
+for OS changes and updates `data-theme` live, firing `themechange` so the visualization redraws (EC-14). The
+`ThemeToggle` button and the `theme` storage key are gone from the app (the harness design kit copy is untouched).
+Trade-off: a visitor who wants the other theme must change their OS setting. Tests force a theme with Playwright's
+`emulateMedia({ colorScheme })` instead of localStorage.

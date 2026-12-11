@@ -163,7 +163,7 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
   });
 
   test('dark theme passes axe; screenshot', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(twoSumRow(page)).toBeVisible();
@@ -257,14 +257,8 @@ test.describe('Catalogue (FR-3 to FR-6, FR-50)', () => {
     await bookmark.click();
     await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
     const html = page.locator('html');
-    const before = await html.getAttribute('data-theme');
-    expect(before === 'light' || before === 'dark').toBe(true);
-    const after = before === 'dark' ? 'light' : 'dark';
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('button', { name: `Switch to ${after} theme` })
-      .click();
-    await expect(html).toHaveAttribute('data-theme', after);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(html).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByRole('alert')).toHaveCount(0);
     expect(errors).toEqual([]);
   });

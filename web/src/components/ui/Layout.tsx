@@ -1,6 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Icon, type IconName } from './Icon';
-import { applyTheme, getAppliedTheme, getSystemTheme, readStoredTheme, type ThemeName } from '../../design/tokens';
 
 /* ---------- Brand mark ---------- */
 
@@ -21,41 +20,6 @@ export function BrandMark({ size = 28 }: { size?: number }) {
         />
       ))}
     </span>
-  );
-}
-
-/* ---------- Theme toggle ---------- */
-
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<ThemeName>(() => getAppliedTheme());
-  const next: ThemeName = theme === 'dark' ? 'light' : 'dark';
-
-  // Follow the OS theme until the user picks one (FR-52).
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => {
-      if (readStoredTheme()) return;
-      const sys = getSystemTheme();
-      document.documentElement.setAttribute('data-theme', sys);
-      setTheme(sys);
-    };
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        applyTheme(next);
-        setTheme(next);
-      }}
-      aria-label={`Switch to ${next} theme`}
-      className="rounded-ds p-2 text-ds-muted transition-colors hover:bg-ds-canvas hover:text-ds-text"
-    >
-      <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
-    </button>
   );
 }
 
@@ -92,7 +56,7 @@ function useNavHeightVar(ref: RefObject<HTMLElement | null>) {
 }
 
 /**
- * Sticky top bar on the card surface: brand left, nav centre-right, theme toggle + account at the end.
+ * Sticky top bar on the card surface: brand left, nav centre-right, account at the end.
  * On small screens the nav moves to a fixed bottom bar. Pass your router's link component through
  * `renderLink` so navigation stays client-side (e.g. React Router's NavLink).
  */
@@ -153,15 +117,9 @@ export function AppShell({
                 )}
               </span>
             ))}
-            <div className="ml-4 flex items-center gap-3 border-l border-ds-border pl-4">
-              <ThemeToggle />
-              {account}
-            </div>
+            {account && <div className="ml-4 flex items-center gap-3 border-l border-ds-border pl-4">{account}</div>}
           </nav>
-          <div className="flex items-center gap-3 md:hidden">
-            <ThemeToggle />
-            {account}
-          </div>
+          {account && <div className="flex items-center gap-3 md:hidden">{account}</div>}
         </div>
       </header>
 

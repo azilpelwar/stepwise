@@ -13,7 +13,7 @@ works at 375px, keyboard only, axe clean.
 
 ## Navigation
 
-Top bar (bottom bar below `md`): "Problems" → `/`, "About" → `/about`, theme toggle. Catalogue rows → `/p/:slug`.
+Top bar (bottom bar below `md`): "Problems" → `/`, "About" → `/about`. No theme toggle: the theme follows the OS (D-056). Catalogue rows → `/p/:slug`.
 No login or logout.
 
 ## Catalogue (`/`) — FR-3 to FR-6, FR-45, FR-50

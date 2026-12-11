@@ -289,10 +289,9 @@ for (const vp of [
         colorScheme: theme,
         baseURL: test.info().project.use.baseURL,
       });
-      await ctx.addInitScript((t) => {
-        localStorage.setItem('theme', t);
+      await ctx.addInitScript(() => {
         localStorage.setItem('stepwise.explainerPlayed', JSON.stringify(['two-sum']));
-      }, theme);
+      });
       const proto = await ctx.newPage();
       const app = await ctx.newPage();
       await routePrototype(proto);

@@ -4,7 +4,6 @@
  * - Never throws: a blocked, missing or full localStorage (private mode, disabled cookies, quota) is swallowed,
  *   and the app keeps working for the visit from an in-memory copy, just without persistence (FR-51, EC-12).
  * - Sets of slugs are stored as JSON arrays of strings. Anything unreadable reads as an empty set.
- * - `theme` stays a raw string ('light' | 'dark'): the pre-paint script in index.html reads it directly.
  */
 
 export const STORAGE_KEYS = {
@@ -15,7 +14,6 @@ export const STORAGE_KEYS = {
   bookmarks: 'stepwise.bookmarks',
   lastOpened: 'stepwise.lastOpened',
   explainerPlayed: 'stepwise.explainerPlayed',
-  theme: 'theme',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

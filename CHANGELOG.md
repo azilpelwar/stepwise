@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/). Change requests afte
 
 ## [Unreleased]
 
+### Changed
+
+- Theme always follows the OS light/dark setting and updates live when it changes. The manual theme toggle and
+  the saved `theme` preference are removed; an old saved value is cleared on load (D-056, changes FR-52). No API change.
+
 ### Added
 
 - Live site on GitHub Pages at stepwise.zilpelwar.com (D-055): `.github/workflows/pages.yml` deploys on every merge

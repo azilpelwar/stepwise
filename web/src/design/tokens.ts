@@ -3,8 +3,6 @@
  * Copied to web/src/design/tokens.ts by /scaffold. Values mirror tokens.css: change both together.
  */
 
-import { getString, setString, STORAGE_KEYS } from '../lib/storage';
-
 export type ThemeName = 'light' | 'dark';
 
 export interface Palette {
@@ -71,19 +69,14 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-// ---- Theme plumbing (used by ThemeToggle and the pre-paint script in index.html) ----
+// ---- Theme plumbing: the theme always follows the OS (D-056). index.html sets it before paint. ----
 
-export const THEME_STORAGE_KEY = STORAGE_KEYS.theme;
-
-export function readStoredTheme(): ThemeName | null {
-  const v = getString(STORAGE_KEYS.theme);
-  return v === 'light' || v === 'dark' ? v : null;
-}
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 export function getSystemTheme(): ThemeName {
   return typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
+    window.matchMedia(DARK_QUERY).matches
     ? 'dark'
     : 'light';
 }
@@ -93,10 +86,18 @@ export function getAppliedTheme(): ThemeName {
   return v === 'light' || v === 'dark' ? v : getSystemTheme();
 }
 
-/** Set <html data-theme>, remember the choice, and notify non-React listeners (charts). */
+/** Set <html data-theme> and notify non-React listeners (charts, the visualization). */
 export function applyTheme(theme: ThemeName): void {
   document.documentElement.setAttribute('data-theme', theme);
-  // storage.ts swallows a blocked localStorage: the choice then lasts for this page view (FR-51).
-  setString(STORAGE_KEYS.theme, theme);
   window.dispatchEvent(new CustomEvent<ThemeName>('themechange', { detail: theme }));
+}
+
+/** Apply the OS theme now and on every OS change. Returns the unsubscribe function. */
+export function followSystemTheme(): () => void {
+  applyTheme(getSystemTheme());
+  if (typeof window.matchMedia !== 'function') return () => {};
+  const mq = window.matchMedia(DARK_QUERY);
+  const onChange = () => applyTheme(getSystemTheme());
+  mq.addEventListener?.('change', onChange);
+  return () => mq.removeEventListener?.('change', onChange);
 }
