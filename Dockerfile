@@ -16,6 +16,9 @@ COPY --chown=node:node package.json ./
 COPY --chown=node:node migrations ./migrations
 # Content source of truth, validated and seeded at startup (CT-5, D-005).
 COPY --chown=node:node content ./content
+# The app runs with plain `node`, so drop the npm CLI the base image ships: its bundled packages (tar, cross-spawn and
+# others) are what the weekly image scan flags, and they are never used at runtime.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 USER node
 EXPOSE 3000
 CMD ["node", "dist/server.js"]
