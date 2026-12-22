@@ -1,0 +1,54 @@
+# After a merge: runs ci.yml on main only when the merged code differs from what the pull request already passed.
+# Skipped when the merged pull request's head commit passed CI and has the same git tree as the merge commit. In every
+# other case, including a direct push or an API answer that is missing or unclear, the checks run.
+name: CI on main
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.compare.outputs.run }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          decide() { echo "$2"; echo "$2" >> "$GITHUB_STEP_SUMMARY"; echo "run=$1" >> "$GITHUB_OUTPUT"; exit 0; }
+
+          # GitHub can take a few seconds to link a new merge commit to its pull request.
+          pr=''
+          for _ in 1 2 3 4; do
+            pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq \
+              "[.[] | select(.merged_at != null and .merge_commit_sha == \"$SHA\")][0] // empty | \"\(.number) \(.head.sha)\"") || pr=''
+            [ -n "$pr" ] && break
+            sleep 5
+          done
+          [ -n "$pr" ] || decide true "Checks run: no merged pull request found for $SHA."
+          read -r number head <<< "$pr"
+
+          merged_tree=$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha) || merged_tree=''
+          head_tree=$(gh api "repos/$REPO/git/commits/$head" --jq .tree.sha) || head_tree=''
+          [ -n "$merged_tree" ] && [ "$merged_tree" = "$head_tree" ] ||
+            decide true "Checks run: the merged code is not the same as the head of #$number."
+
+          # The newest run counts: an older green run does not cover a later red, cancelled or unfinished one.
+          result=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$head&event=pull_request&per_page=1" \
+            --jq '.workflow_runs[0].conclusion // "none"') || result=''
+          [ "$result" = success ] ||
+            decide true "Checks run: CI on the head of #$number did not pass (${result:-unknown})."
+
+          decide false "Checks skipped: main has exactly the code that passed CI in #$number."
+
+  ci:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    uses: ./.github/workflows/ci.yml
