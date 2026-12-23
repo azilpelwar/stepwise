@@ -1,17 +1,47 @@
-# Copied by /scaffold to .github/dependabot.yml. Remove the /web entries for an API-only project.
+# Version updates: once a month, one pull request for minor and patch updates and one for majors, per entry.
+# Dependabot does not rebase open pull requests, so a merge to main does not re-run CI on all of them.
+# Security updates ignore the schedule, the groups and the ignored majors below: they open as soon as an alert does
+# (they must be on in Settings > Advanced Security).
+#
+# Not updated here: TypeScript majors (typescript-eslint must support them first) and Node majors (the runtime is
+# Node 22, so @types/node and the image stay on 22).
+# @playwright/test stays out of the groups: it only passes together with a new image tag in docker-compose.e2e.yml
+# (docker/e2e-run.sh), so inside a group it would turn every other update red.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    schedule: { interval: monthly }
+    rebase-strategy: disabled
+    ignore:
+      - { dependency-name: typescript, update-types: ['version-update:semver-major'] }
+      - { dependency-name: '@types/node', update-types: ['version-update:semver-major'] }
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+      major: { update-types: [major] }
   - package-ecosystem: npm
     directory: /web
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    schedule: { interval: monthly }
+    rebase-strategy: disabled
+    ignore:
+      - { dependency-name: typescript, update-types: ['version-update:semver-major'] }
+      - { dependency-name: '@types/node', update-types: ['version-update:semver-major'] }
+    groups:
+      minor-and-patch: { update-types: [minor, patch], exclude-patterns: ['@playwright/test'] }
+      major: { update-types: [major], exclude-patterns: ['@playwright/test'] }
   - package-ecosystem: docker
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    rebase-strategy: disabled
+    ignore:
+      - { dependency-name: node, update-types: ['version-update:semver-major'] }
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+      major: { update-types: [major] }
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    rebase-strategy: disabled
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+      major: { update-types: [major] }

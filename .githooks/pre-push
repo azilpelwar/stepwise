@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Runs `SKIP_E2E=1 make check` before every push (browser tests run in CI). `npm install` / `npm ci` turns it on
+# through the "prepare" script in package.json. It checks the working tree, uncommitted changes included.
+#
+# The API tests need Postgres in Docker. If Docker is off (the default in cloud sessions) the hook starts it and waits
+# up to 15 s. Without a database it runs every check that does not need one, says so, and lets those decide the push.
+set -euo pipefail
+
+# Git lists the refs being pushed on stdin. Deleting a remote branch pushes no code, so there is nothing to check.
+pushes_code=0
+while read -r _ local_sha _ _; do
+  case "$local_sha" in *[!0]*) pushes_code=1 ;; esac
+done
+[ "$pushes_code" = 1 ] || exit 0
+
+cd "$(git rev-parse --show-toplevel)"
+# Git sets GIT_DIR and friends for hooks; the checks must not inherit them.
+unset $(git rev-parse --local-env-vars)
+mkdir -p .harness
+
+docker_up() { docker info >/dev/null 2>&1; }
+
+start_docker() {
+  command -v docker >/dev/null 2>&1 || return 1
+  docker_up && return 0
+  if [ "$(uname)" = Darwin ]; then
+    open -ga Docker >/dev/null 2>&1 || return 1
+  elif [ "$(id -u)" = 0 ] && command -v dockerd >/dev/null 2>&1; then
+    # Detached from the push: it keeps running, so the next push finds it on.
+    nohup dockerd >.harness/dockerd.log 2>&1 </dev/null &
+  else
+    return 1
+  fi
+  echo "pre-push: Docker is off, starting it (up to 15 s)"
+  local deadline=$((SECONDS + 15))
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    docker_up && return 0
+    sleep 1
+  done
+  return 1
+}
+
+[ -d node_modules ] || npm ci --no-audit --no-fund
+[ -d web/node_modules ] || npm ci --prefix web --no-audit --no-fund
+
+if ! start_docker; then
+  reason="Docker is not available"
+elif ! make -s db; then
+  reason="Postgres did not start (see above)"
+else
+  SKIP_E2E=1 make -s check
+  exit
+fi
+
+# The same steps as scripts/check.sh, without the API tests (`npm test` migrates the test database first).
+echo "⚠️  pre-push: $reason. Running only the checks that need no database; the API tests are NOT run here, CI runs them."
+echo "▶ lint";      npm run -s lint
+echo "▶ typecheck"; npm run -s typecheck
+echo "▶ no focused or skipped tests"
+if grep -rnE "\b(it|test|describe)\.(only|skip)\(|\bx(it|describe)\(" test web/src web/e2e; then
+  echo "❌ remove .only/.skip above (a skipped test hides a failure)"; exit 1
+fi
+echo "▶ spec audit";    ./scripts/spec-audit.sh
+echo "▶ web lint";      npm --prefix web run -s lint
+echo "▶ web typecheck"; npm --prefix web run -s typecheck
+echo "▶ web tests";     npm --prefix web test --silent
+echo "⚠️  pre-push: passed without the API tests ($reason)."
