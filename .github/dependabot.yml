@@ -3,8 +3,9 @@
 # Security updates ignore the schedule, the groups and the ignored majors below: they open as soon as an alert does
 # (they must be on in Settings > Advanced Security).
 #
-# Not updated here: TypeScript majors (typescript-eslint must support them first) and Node majors (the runtime is
-# Node 22, so @types/node and the image stay on 22).
+# Not updated here: TypeScript majors (typescript-eslint must support them first), Node majors (the runtime is
+# Node 22, so @types/node and the image stay on 22), and Tailwind majors (Tailwind 4 needs a migration: its PostCSS
+# plugin moved to @tailwindcss/postcss, and the web app stays on Tailwind 3 until someone does that by hand).
 # @playwright/test stays out of the groups: it only passes together with a new image tag in docker-compose.e2e.yml
 # (docker/e2e-run.sh), so inside a group it would turn every other update red.
 version: 2
@@ -26,6 +27,7 @@ updates:
     ignore:
       - { dependency-name: typescript, update-types: ['version-update:semver-major'] }
       - { dependency-name: '@types/node', update-types: ['version-update:semver-major'] }
+      - { dependency-name: tailwindcss, update-types: ['version-update:semver-major'] }
     groups:
       minor-and-patch: { update-types: [minor, patch], exclude-patterns: ['@playwright/test'] }
       major: { update-types: [major], exclude-patterns: ['@playwright/test'] }
