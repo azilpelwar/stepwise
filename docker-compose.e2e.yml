@@ -19,7 +19,7 @@ services:
       retries: 30
 
   e2e:
-    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
     working_dir: /work
     # Chromium needs more shared memory than Docker's 64 MB default.
     ipc: host
